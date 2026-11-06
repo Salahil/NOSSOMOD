@@ -28,7 +28,7 @@ function handleElytra(player) {
         // Custo de mana baixo para voo contínuo
         if (consumeMana(player, 0.2)) { 
             // Aplica força na direção que olha
-            player.applyKnockback(view.x, view.z, 0.5, 0.0); // O parametro Y do KB é estranho, as vezes melhor usar applyImpulse se disponível na versão
+            player.applyKnockback(view.x, view.z, 0.6, view.y * 0.4); // O parametro Y do KB é estranho, as vezes melhor usar applyImpulse se disponível na versão
             
             // Partícula legal
             player.dimension.spawnParticle("minecraft:end_rod", player.location);

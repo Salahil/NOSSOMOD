@@ -10,7 +10,7 @@ system.runInterval(() => {
 
 // Ganha mana ao matar mobs
 world.afterEvents.entityDie.subscribe((event) => {
-    const attacker = event.damageSource.damagingEntity;
+    const attacker = event.damageSource?.damagingEntity;
     if (attacker?.typeId === "minecraft:player") {
         addMana(attacker, 5);
     }

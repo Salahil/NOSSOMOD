@@ -19,15 +19,15 @@
 			"minecraft:geometry": "geometry.enchanting_table",
 			"minecraft:material_instances": {
 				"*": {
-					"texture": "enormousbedrock:rune_altar_side",
+					"texture": "enchanting_table_side",
 					"render_method": "opaque"
 				},
 				"up": {
-					"texture": "enormousbedrock:rune_altar_top",
+					"texture": "enchanting_table_top",
 					"render_method": "opaque"
 				},
 				"down": {
-					"texture": "enormousbedrock:rune_altar_bottom",
+					"texture": "enchanting_table_bottom",
 					"render_method": "opaque"
 				}
 			},

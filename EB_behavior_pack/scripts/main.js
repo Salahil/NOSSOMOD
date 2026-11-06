@@ -9,7 +9,7 @@ import "./systems/combat.js";
 import "./systems/passive.js";
 
 // Crafting / rituais
-import "./systems/crafting/rune_altar_new.js";
+import "./systems/crafting/rune_altar.js";
 import "./systems/crafting/runes.js";
 
 // Mundo (hell core e derivados)

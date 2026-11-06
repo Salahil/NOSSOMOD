@@ -5,14 +5,14 @@
     "enormousbedrock:hell_core": {
       "textures": "textures/blocks/hell_core"
     },
-    "enormousbedrock:rune_altar_top": {
-      "textures": "textures/blocks/rune_altar_top"
+    "enchanting_table_top": {
+      "textures": "textures/blocks/enchanting_table_top"
     },
-    "enormousbedrock:rune_altar_side": {
-      "textures": "textures/blocks/rune_altar_side"
+    "enchanting_table_side": {
+      "textures": "textures/blocks/enchanting_table_side"
     },
-    "enormousbedrock:rune_altar_bottom": {
-      "textures": "textures/blocks/rune_altar_bottom"
+    "enchanting_table_bottom": {
+      "textures": "textures/blocks/enchanting_table_bottom"
     },
     "enormousbedrock:empty_spawner": {
       "textures": "textures/blocks/empty_spawner"

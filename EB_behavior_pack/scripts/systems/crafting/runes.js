@@ -21,7 +21,7 @@ system.runInterval(() => {
 
 function getAnvilOnHellCore(dim, loc) {
     let anvil = dim.getBlock(loc);
-    if (anvil.typeId !== "minecraft:anvil") {
+    if (anvil?.typeId !== "minecraft:anvil") {
         anvil = dim.getBlock({ x: loc.x, y: loc.y - 1, z: loc.z });
     }
     if (anvil?.typeId !== "minecraft:anvil") return null;

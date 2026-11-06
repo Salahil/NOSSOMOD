@@ -1,150 +1,115 @@
-import { world, system } from "@minecraft/server";
+import { world, system, ItemStack } from "@minecraft/server";
 import { CONFIG } from "../../config.js";
 import { HELL_CORE_ID, ADJACENT_OFFSETS, PISTON_FACE_OFFSET, blockPosAdd } from "../../lib/hell_core.js";
 import { safeGetBlock, setBlockId } from "../../lib/blocks.js";
 
 const IMMOVABLE = new Set(CONFIG.pistonBuff.immovableBlocks);
 
-// Mapa para trackear a última posição conhecida dos hell_cores
-const hellCorePositions = new Map();
-
-// Função para gerar uma chave única para cada posição
-function posKey(dimId, pos) {
-    return `${dimId}:${pos.x},${pos.y},${pos.z}`;
-}
-
-// Função para verificar se é um pistão
 function isPiston(block) {
-    return block?.typeId?.includes("piston");
+    return block?.typeId === "minecraft:piston" || block?.typeId === "minecraft:sticky_piston";
 }
 
-// Função para verificar se o bloco pode ser substituído (ar, água, lava)
-function canPlaceBlockAt(dim, pos) {
-    const block = safeGetBlock(dim, pos.x, pos.y, pos.z);
-    if (!block) return false;
-    const id = block.typeId;
-    return id === "minecraft:air" || 
-           id === "minecraft:water" || 
-           id === "minecraft:flowing_water" ||
-           id === "minecraft:lava" || 
-           id === "minecraft:flowing_lava";
+function hasAdjacentHellCore(dimension, pos) {
+    for (const off of ADJACENT_OFFSETS) {
+        const adjPos = blockPosAdd(pos, off);
+        const adjBlock = safeGetBlock(dimension, adjPos.x, adjPos.y, adjPos.z);
+        if (adjBlock?.typeId === HELL_CORE_ID) return true;
+    }
+    return false;
 }
 
-// Verifica a situação de pistão + hell_core + bloco imóvel e faz o "empurrão"
-function checkAndPushImmovable(dimension, pistonBlock, pistonFace) {
-    const dir = PISTON_FACE_OFFSET[pistonFace];
+// Quebra o bloco imóvel e dropa ele como item flutuando
+function crushImmovableBlock(dimension, targetPos) {
+    const targetBlock = safeGetBlock(dimension, targetPos.x, targetPos.y, targetPos.z);
+    if (!targetBlock || !IMMOVABLE.has(targetBlock.typeId)) return false;
+
+    const blockTypeId = targetBlock.typeId;
+
+    // 1. Remove o bloco (substitui por ar)
+    setBlockId(dimension, targetPos, "minecraft:air");
+
+    // 2. Spawna o item do bloco (inclusive Bedrock!) no centro de onde ele estava
+    const dropLoc = { x: targetPos.x + 0.5, y: targetPos.y + 0.5, z: targetPos.z + 0.5 };
+    try {
+        const itemStack = new ItemStack(blockTypeId, 1);
+        dimension.spawnItem(itemStack, dropLoc);
+    } catch (e) {
+        console.warn("[HellCorePiston] Não foi possível criar ItemStack para: " + blockTypeId);
+    }
+
+    // 3. Efeitos visuais e sonoros de "trituração"
+    try {
+        dimension.spawnParticle("minecraft:huge_explosion_emitter", dropLoc);
+        dimension.playSound("random.anvil_land", dropLoc, { pitch: 0.5, volume: 1.0 });
+        dimension.playSound("mob.wither.break_block", dropLoc, { pitch: 0.8, volume: 1.0 });
+    } catch {}
+
+    return true;
+}
+
+// Tenta quebrar o bloco na frente do pistão (distância 1 ou 2, caso o braço estique)
+function tryCrushFromPiston(dimension, pistonBlock) {
+    const face = pistonBlock.permutation.getState("facing_direction");
+    const dir = PISTON_FACE_OFFSET[face];
     if (!dir) return;
 
-    // Posição onde o pistão empurra
-    const pushedPos = blockPosAdd(pistonBlock.location, dir);
-    const pushedBlock = safeGetBlock(dimension, pushedPos.x, pushedPos.y, pushedPos.z);
-    
-    // Verifica se o bloco a ser empurrado é imóvel
-    if (!pushedBlock || !IMMOVABLE.has(pushedBlock.typeId)) return;
+    // Checa colado no pistão (distância 1)
+    const pos1 = blockPosAdd(pistonBlock.location, dir);
+    if (crushImmovableBlock(dimension, pos1)) return;
 
-    // Posição onde o bloco iria ser empurrado
-    const targetPos = blockPosAdd(pushedPos, dir);
-    
-    // Verifica se o local de destino está livre
-    if (!canPlaceBlockAt(dimension, targetPos)) return;
-
-    // Faz o "empurrão": move o bloco imóvel
-    const savedBlockType = pushedBlock.typeId;
-    const savedBlockPermutation = pushedBlock.permutation;
-    
-    // Remove o bloco original
-    setBlockId(dimension, pushedPos, "minecraft:air");
-    
-    // Coloca o bloco na nova posição
-    const targetBlock = safeGetBlock(dimension, targetPos.x, targetPos.y, targetPos.z);
-    if (targetBlock) {
-        targetBlock.setPermutation(savedBlockPermutation);
-    }
-    
-    // Adiciona efeitos visuais/som
-    try {
-        dimension.spawnParticle("minecraft:villager_angry", {
-            x: targetPos.x + 0.5,
-            y: targetPos.y + 0.5,
-            z: targetPos.z + 0.5
-        });
-        dimension.playSound("dig.stone", targetPos, { pitch: 0.6, volume: 0.8 });
-    } catch {}
+    // Checa onde a cabeça do pistão alcança ao abrir (distância 2)
+    const pos2 = blockPosAdd(pos1, dir);
+    crushImmovableBlock(dimension, pos2);
 }
 
-// Sistema de eventos do pistão
+// GATILHO 1: Pistão abriu (útil para máquinas de mineração com 1 bloco de espaço)
 world.afterEvents.pistonActivate.subscribe((event) => {
     const { dimension, isExpanding, piston } = event;
-    
-    // Se não está expandindo, não faz nada
     if (!isExpanding) return;
-    
+
     const pistonBlock = piston?.block;
     if (!pistonBlock) return;
-    
-    // Verifica se tem hell_core adjacente ao pistão
-    let hasAdjacentHellCore = false;
-    for (const off of ADJACENT_OFFSETS) {
-        const adjPos = blockPosAdd(pistonBlock.location, off);
-        const adjBlock = safeGetBlock(dimension, adjPos.x, adjPos.y, adjPos.z);
-        if (adjBlock?.typeId === HELL_CORE_ID) {
-            hasAdjacentHellCore = true;
-            break;
-        }
-    }
-    
-    if (!hasAdjacentHellCore) return;
-    
-    // Verifica a face do pistão e tenta empurrar
-    const face = pistonBlock.permutation.getState("facing_direction");
-    if (face === undefined) return;
-    
-    checkAndPushImmovable(dimension, pistonBlock, face);
+
+    if (!hasAdjacentHellCore(dimension, pistonBlock.location)) return;
+
+    tryCrushFromPiston(dimension, pistonBlock);
 });
 
-// Sistema para trackear o movimento dos hell_cores
-system.runInterval(() => {
-    const currentHellCores = new Map();
+// GATILHO 2: Jogador coloca o Hell Core ou um bloco de Redstone/Tocha do lado do pistão encostado na Bedrock
+world.afterEvents.playerPlaceBlock.subscribe((event) => {
+    const { block, dimension } = event;
+    
+    // Se colocou o próprio Hell Core ou um ativador de redstone
+    const triggers = [HELL_CORE_ID, "minecraft:redstone_block", "minecraft:redstone_torch"];
+    if (!triggers.includes(block.typeId)) return;
 
-    for (const player of world.getAllPlayers()) {
-        const dimension = player.dimension;
-        const px = Math.floor(player.location.x);
-        const py = Math.floor(player.location.y);
-        const pz = Math.floor(player.location.z);
+    for (const off of ADJACENT_OFFSETS) {
+        const adjPos = blockPosAdd(block.location, off);
+        const adjBlock = safeGetBlock(dimension, adjPos.x, adjPos.y, adjPos.z);
 
-        for (let dx = -16; dx <= 16; dx += 4) {
-            for (let dy = -8; dy <= 8; dy += 4) {
-                for (let dz = -16; dz <= 16; dz += 4) {
-                    const pos = { x: px + dx, y: py + dy, z: pz + dz };
-                    const block = safeGetBlock(dimension, pos.x, pos.y, pos.z);
-
-                    if (block?.typeId === HELL_CORE_ID) {
-                        const key = posKey(dimension.id, pos);
-                        currentHellCores.set(key, { dimension, pos, block });
-                    }
-                }
-            }
+        if (isPiston(adjBlock) && hasAdjacentHellCore(dimension, adjPos)) {
+            tryCrushFromPiston(dimension, adjBlock);
         }
     }
+});
 
-    for (const [key, data] of currentHellCores) {
-        if (!hellCorePositions.has(key)) {
-            for (const off of ADJACENT_OFFSETS) {
-                const adjPos = blockPosAdd(data.pos, off);
-                const adjBlock = safeGetBlock(data.dimension, adjPos.x, adjPos.y, adjPos.z);
+// GATILHO 3: Jogador aciona Alavanca ou Botão colado no pistão
+world.afterEvents.playerInteractWithBlock.subscribe((event) => {
+    const { block } = event;
+    if (!block) return;
 
-                if (isPiston(adjBlock)) {
-                    const face = adjBlock.permutation.getState("facing_direction");
-                    if (face !== undefined) {
-                        checkAndPushImmovable(data.dimension, adjBlock, face);
-                    }
-                }
-            }
+    const id = block.typeId;
+    if (id !== "minecraft:lever" && !id.includes("button")) return;
+
+    const dimension = block.dimension;
+    for (const off of ADJACENT_OFFSETS) {
+        const adjPos = blockPosAdd(block.location, off);
+        const adjBlock = safeGetBlock(dimension, adjPos.x, adjPos.y, adjPos.z);
+
+        if (isPiston(adjBlock) && hasAdjacentHellCore(dimension, adjPos)) {
+            system.runTimeout(() => {
+                tryCrushFromPiston(dimension, adjBlock);
+            }, 2);
         }
     }
-
-    hellCorePositions.clear();
-    for (const [key, data] of currentHellCores) {
-        hellCorePositions.set(key, true);
-    }
-}, 6);
+});
