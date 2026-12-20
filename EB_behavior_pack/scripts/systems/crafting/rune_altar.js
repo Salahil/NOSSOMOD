@@ -5,22 +5,17 @@
 import { world, system, ItemStack } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { CONFIG } from "../../config.js";
-import { HELL_CORE_ID } from "../../lib/hell_core.js";
+import { HELL_CORE_ID, PISTON_FACE_OFFSET, blockPosAdd } from "../../lib/hell_core.js";
 import { safeGetBlock, setBlockId } from "../../lib/blocks.js";
+import { RUNE_ALTAR_BLOCK_ID, ENCHANT_BOOK_ID, activeAltars, altarKey, unregisterAltar, shatterAltar, playRend } from "../../lib/altar.js";
+import { icon, inventoryButtons, counts, inputButton, stillHeld, GRID_SIZE } from "../../lib/station_inventory.js";
 
-export const RUNE_ALTAR_BLOCK_ID = "enormousbedrock:rune_altar";
+export { RUNE_ALTAR_BLOCK_ID };
+
 const ENCHANT_TABLE_ID = "minecraft:enchanting_table";
 const EMPTY_RUNE_ID = CONFIG.runeForge?.emptyRune || "enormousbedrock:empty_rune";
-const ENCHANT_BOOK_ID = "enormousbedrock:enchant_book";
-
-// Guarda apenas as coordenadas dos altares ativos (ZERO varredura de blocos no mapa!)
-const activeAltars = new Map(); 
 // Guarda as opções sorteadas para o jogador não ficar fechando e abrindo a janela de graça
 const playerRollCache = new Map();
-
-function altarKey(dimId, loc) {
-    return `${dimId}:${loc.x},${loc.y},${loc.z}`;
-}
 
 function hasHellCoreBelow(dim, loc) {
     const below = safeGetBlock(dim, loc.x, loc.y - 1, loc.z);
@@ -75,15 +70,6 @@ function generateRuneOptions() {
     return options;
 }
 
-// Procura um item no inventário do jogador
-function findSlotWithItem(container, validIds) {
-    for (let i = 0; i < container.size; i++) {
-        const item = container.getItem(i);
-        if (item && validIds.includes(item.typeId)) return i;
-    }
-    return -1;
-}
-
 // Consome 1 unidade de um slot do inventário
 function consumeOneFromSlot(container, slot) {
     const item = container.getItem(slot);
@@ -122,7 +108,7 @@ function registerAltar(dim, loc) {
         const existing = dim.getEntities({
             type: ENCHANT_BOOK_ID,
             location: { x: loc.x + 0.5, y: loc.y + 0.85, z: loc.z + 0.5 },
-            maxDistance: 1.2
+            maxDistance: 0.7
         });
         if (existing.length === 0) {
             dim.spawnEntity(ENCHANT_BOOK_ID, { x: loc.x + 0.5, y: loc.y + 0.85, z: loc.z + 0.5 });
@@ -130,26 +116,10 @@ function registerAltar(dim, loc) {
     } catch {}
 }
 
-function unregisterAltar(dim, loc) {
-    const key = altarKey(dim.id, loc);
-    activeAltars.delete(key);
-    try {
-        const books = dim.getEntities({
-            type: ENCHANT_BOOK_ID,
-            location: { x: loc.x + 0.5, y: loc.y + 0.85, z: loc.z + 0.5 },
-            maxDistance: 1.5
-        });
-        for (const b of books) b.remove();
-    } catch {}
-}
-
 // Abre a interface do Altar de Runas para o jogador
-function openRuneAltarMenu(player, dim, loc) {
+async function openRuneAltarMenu(player, dim, loc) {
     const container = player.getComponent("minecraft:inventory")?.container;
     if (!container) return;
-
-    const runeSlot = findSlotWithItem(container, [EMPTY_RUNE_ID]);
-    const soulSlot = findSlotWithItem(container, ["minecraft:soul_sand", "minecraft:soul_soil"]);
 
     let options = playerRollCache.get(player.id);
     if (!options || options.length === 0) {
@@ -157,130 +127,176 @@ function openRuneAltarMenu(player, dim, loc) {
         playerRollCache.set(player.id, options);
     }
 
-    const hasRuneText = runeSlot !== -1 ? "§a✔ Runa Vazia no inventário" : "§c✖ Falta: Runa Vazia";
-    const hasSoulText = soulSlot !== -1 ? "§a✔ Areia/Terra da Alma no inventário" : "§c✖ Falta: Areia da Alma";
-
-    const form = new ActionFormData()
-        .title("§5§lAltar de Runas")
-        .body(
-            `§7Infundir poder infernal em uma Runa Vazia:\n\n` +
-            `${hasRuneText}\n` +
-            `${hasSoulText}\n` +
-            `§bSeu Nível de XP atual: §f${player.level}\n\n` +
-            `§7Escolha o Tier de infusão abaixo:`
-        );
-
-    for (const opt of options) {
-        const canAfford = player.level >= opt.cost && runeSlot !== -1 && soulSlot !== -1;
-        const color = canAfford ? "§a" : "§c";
-        form.button(`§5Tier ${opt.tier} §8- §d${getRuneName(opt.runeId)}\n${color}Custo: ${opt.cost} Níveis de XP`);
+    let currentRuneSlot, currentSoulSlot, chosen, pending;
+    while (!chosen) {
+        if (!stillHeld(container, pending)) return;
+        const rune = currentRuneSlot === undefined ? undefined : container.getItem(currentRuneSlot);
+        const sand = currentSoulSlot === undefined ? undefined : container.getItem(currentSoulSlot);
+        if ((currentRuneSlot !== undefined && rune?.typeId !== EMPTY_RUNE_ID) ||
+            (currentSoulSlot !== undefined && sand?.typeId !== "minecraft:soul_sand")) return;
+        const form = new ActionFormData().title("§8Altar de Runas").body("");
+        const cells = inventoryButtons(form, container, [currentRuneSlot, currentSoulSlot, pending?.index]);
+        for (const opt of options) {
+            const color = player.level >= opt.cost ? "§2" : "§4";
+            form.button(rune && sand ? "§5§kRunas§r   " + color + opt.cost : "",
+                rune && sand ? icon(rune) : "");
+        }
+        inputButton(form, rune, pending, 39);
+        inputButton(form, sand, pending, 40);
+        counts(form, cells);
+        const res = await form.show(player);
+        if (res.canceled || res.selection === undefined || !player.isValid || player.dimension.id !== dim.id) return;
+        const p = player.location;
+        if (Math.hypot(p.x - loc.x - 0.5, p.y - loc.y - 0.5, p.z - loc.z - 0.5) > CONFIG.runeForge.maxDistanceFromTable ||
+            safeGetBlock(dim, loc.x, loc.y, loc.z)?.typeId !== RUNE_ALTAR_BLOCK_ID || !hasHellCoreBelow(dim, loc)) return;
+        const cell = cells[res.selection];
+        if (pending) {
+            if (res.selection === pending.target) {
+                if (res.selection === 39) currentRuneSlot = pending.index;
+                else currentSoulSlot = pending.index;
+                pending = undefined;
+            } else if (cell) pending = undefined;
+            continue;
+        }
+        if (res.selection === GRID_SIZE + 3 && rune) currentRuneSlot = undefined;
+        else if (res.selection === GRID_SIZE + 4 && sand) currentSoulSlot = undefined;
+        else if (cell?.item?.typeId === EMPTY_RUNE_ID && !rune) pending = { ...cell, target: 39 };
+        else if (cell?.item?.typeId === "minecraft:soul_sand" && !sand) pending = { ...cell, target: 40 };
+        else if (rune && sand) chosen = options[res.selection - GRID_SIZE];
     }
-
-    form.show(player).then((res) => {
-        if (res.canceled || res.selection === undefined) return;
-
-        const chosen = options[res.selection];
-        if (!chosen) return;
-
-        // Revalida o inventário na hora do clique (evita trapaça)
-        const currentRuneSlot = findSlotWithItem(container, [EMPTY_RUNE_ID]);
-        const currentSoulSlot = findSlotWithItem(container, ["minecraft:soul_sand", "minecraft:soul_soil"]);
-
-        if (currentRuneSlot === -1) {
-            player.onScreenDisplay.setActionBar("§cVocê precisa ter uma Runa Vazia no inventário!");
-            player.playSound("note.bass");
-            return;
-        }
-        if (currentSoulSlot === -1) {
-            player.onScreenDisplay.setActionBar("§cVocê precisa de Areia da Alma ou Terra da Alma no inventário!");
-            player.playSound("note.bass");
-            return;
-        }
-        if (player.level < chosen.cost) {
-            player.onScreenDisplay.setActionBar(`§cXP insuficiente! Precisa de ${chosen.cost} níveis.`);
-            player.playSound("note.bass");
-            return;
-        }
-
-        // Consome os níveis, a Runa Vazia e a Areia da Alma
-        player.addLevels(-chosen.cost);
-        consumeOneFromSlot(container, currentRuneSlot);
-        consumeOneFromSlot(container, currentSoulSlot);
-
-        // Entrega a Runa Forjada
-        giveItemToPlayer(player, new ItemStack(chosen.runeId, 1));
-
-        // Sorteia novas opções para a próxima vez
-        playerRollCache.set(player.id, generateRuneOptions());
-
-        // Efeitos visuais e sonoros no altar
-        const center = { x: loc.x + 0.5, y: loc.y + 1.0, z: loc.z + 0.5 };
-        try {
-            dim.playSound("block.enchanting_table.use", center, { pitch: 1.2, volume: 1.5 });
-            for (let i = 0; i < 15; i++) {
-                dim.spawnParticle("minecraft:soul_particle", {
-                    x: center.x + (Math.random() - 0.5),
-                    y: center.y + Math.random() * 0.8,
-                    z: center.z + (Math.random() - 0.5)
-                });
-            }
-        } catch {}
-
-        player.onScreenDisplay.setActionBar(`§a§lRuna Forjada: §d${getRuneName(chosen.runeId)}!`);
-    });
-}
-
-// INTERAÇÃO: Quando clica na Mesa de Encantamento ou no Altar de Runas sobre um Hell Core
-world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
-    const { player, block, isFirstEvent } = event;
-    if (!isFirstEvent || !player || !block || player.isSneaking) return;
-
-    if (!isAltarOrTable(block)) return;
-
-    const dim = block.dimension;
-    const loc = block.location;
-
-    if (!hasHellCoreBelow(dim, loc)) {
-        if (block.typeId === RUNE_ALTAR_BLOCK_ID) {
-            event.cancel = true;
-            system.run(() => {
-                player.onScreenDisplay.setActionBar("§cO Altar de Runas precisa de um Núcleo do Inferno (Hell Core) embaixo!");
-            });
-        }
+    if (container.getItem(currentRuneSlot)?.typeId !== EMPTY_RUNE_ID ||
+        container.getItem(currentSoulSlot)?.typeId !== "minecraft:soul_sand") return;
+    if (player.level < chosen.cost) {
+        player.onScreenDisplay.setActionBar(`§cXP insuficiente! Precisa de ${chosen.cost} níveis.`);
+        player.playSound("note.bass");
         return;
     }
 
-    // Cancela a abertura da mesa de encantamento vanilla e abre a nossa UI no tick seguinte!
-    event.cancel = true;
-    system.run(() => {
-        if (block.typeId === ENCHANT_TABLE_ID) {
-            try { setBlockId(dim, loc, RUNE_ALTAR_BLOCK_ID); } catch {}
+    const reward = new ItemStack(chosen.runeId, 1);
+    // Consome os níveis, a Runa Vazia e a Areia da Alma
+    player.addLevels(-chosen.cost);
+    consumeOneFromSlot(container, currentRuneSlot);
+    consumeOneFromSlot(container, currentSoulSlot);
+
+    // Entrega a Runa Forjada
+    giveItemToPlayer(player, reward);
+
+    // Sorteia novas opções para a próxima vez
+    playerRollCache.set(player.id, generateRuneOptions());
+
+    // Efeitos visuais e sonoros no altar
+    const center = { x: loc.x + 0.5, y: loc.y + 1.0, z: loc.z + 0.5 };
+    try {
+        dim.playSound("block.enchanting_table.use", center, { pitch: 1.2, volume: 1.5 });
+        for (let i = 0; i < 15; i++) {
+            dim.spawnParticle("enormousbedrock:soul", {
+                x: center.x + (Math.random() - 0.5),
+                y: center.y + Math.random() * 0.8,
+                z: center.z + (Math.random() - 0.5)
+            });
         }
-        registerAltar(dim, loc);
-        openRuneAltarMenu(player, dim, loc);
+    } catch {}
+
+    player.onScreenDisplay.setActionBar(`§a§lRuna Forjada: §d${getRuneName(chosen.runeId)}!`);
+
+}
+
+// Toque Suave pode ignorar a tabela de loot. Intercepte antes da coleta
+// e confirme o tipo no tick de escrita para não destruir um bloco substituto.
+world.beforeEvents.playerBreakBlock.subscribe(event => {
+    if (event.cancel || event.block.typeId !== RUNE_ALTAR_BLOCK_ID) return;
+    event.cancel = true;
+    const { dimension, location } = event.block;
+    system.run(() => shatterAltar(dimension, location));
+});
+
+// Algumas versões chegam a mover o bloco mesmo com movement_type "popped".
+// Se o destino também tiver um núcleo, a falta de suporte não basta para detectá-lo.
+world.afterEvents.pistonActivate.subscribe(({ piston, dimension, isExpanding }) => {
+    if (!activeAltars.size) return;
+    let facing, attached;
+    try {
+        facing = PISTON_FACE_OFFSET[piston.block.permutation.getState("facing_direction")];
+        if (!facing) return;
+        attached = piston.getAttachedBlocksLocations();
+    } catch {
+        // Um pistão descarregado não tem posições disponíveis para inspeção.
+        return;
+    }
+    const dir = isExpanding ? facing : { x: -facing.x, y: -facing.y, z: -facing.z };
+    for (const src of attached) {
+        if (!activeAltars.has(altarKey(dimension.id, src))) continue;
+        const dest = blockPosAdd(src, dir);
+        if (activeAltars.has(altarKey(dimension.id, dest))) continue;
+        system.runTimeout(() => {
+            const previous = safeGetBlock(dimension, src.x, src.y, src.z);
+            if (!previous || previous.typeId === RUNE_ALTAR_BLOCK_ID) return;
+            unregisterAltar(dimension, src);
+            shatterAltar(dimension, dest);
+        }, 4);
+    }
+});
+
+function syncAltar(block) {
+    if (!isAltarOrTable(block)) return false;
+    const dim = block.dimension;
+    const loc = block.location;
+    const base = safeGetBlock(dim, loc.x, loc.y - 1, loc.z);
+    if (!base) return false;
+    if (base.typeId !== HELL_CORE_ID) {
+        if (block.typeId === RUNE_ALTAR_BLOCK_ID) shatterAltar(dim, loc);
+        return false;
+    }
+    if (block.typeId === ENCHANT_TABLE_ID) {
+        if (!setBlockId(dim, loc, RUNE_ALTAR_BLOCK_ID) || block.typeId !== RUNE_ALTAR_BLOCK_ID) return false;
+        try {
+            dim.playSound("enormousbedrock.altar_lament", block.center(), { volume: 0.55 });
+        } catch {}
+    }
+    registerAltar(dim, loc);
+    return true;
+}
+
+// O tick do bloco recupera altares de saves antigos e cobre remoção por comando.
+system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
+    blockComponentRegistry.registerCustomComponent("enormousbedrock:altar_tick", {
+        onTick({ block }) {
+            if (!activeAltars.has(altarKey(block.dimension.id, block.location))) syncAltar(block);
+        }
     });
 });
 
-// COLOCAÇÃO DE BLOCO: Ativa automaticamente quando coloca Mesa sobre Hell Core (ou vice-versa)
-world.afterEvents.playerPlaceBlock.subscribe((event) => {
-    const { block, dimension } = event;
-    const loc = block.location;
+const menus = new Set();
+world.afterEvents.playerLeave.subscribe(({ playerId }) => {
+    playerRollCache.delete(playerId);
+    menus.delete(playerId);
+});
 
-    if (isAltarOrTable(block) && hasHellCoreBelow(dimension, loc)) {
-        if (block.typeId === ENCHANT_TABLE_ID) {
-            try { setBlockId(dimension, loc, RUNE_ALTAR_BLOCK_ID); } catch {}
+world.beforeEvents.playerInteractWithBlock.subscribe(event => {
+    const { player, block } = event;
+    if (!event.isFirstEvent || player.isSneaking || !isAltarOrTable(block)) return;
+    const dim = block.dimension;
+    const loc = block.location;
+    if (block.typeId === ENCHANT_TABLE_ID && !hasHellCoreBelow(dim, loc)) return;
+    event.cancel = true;
+    const id = player.id;
+    if (menus.has(id)) return;
+    menus.add(id);
+    system.run(async () => {
+        try {
+            if (player.isValid && block.isValid && syncAltar(block)) await openRuneAltarMenu(player, dim, loc);
+        } catch (err) {
+            if (player.isValid) console.warn("[Altar] " + err);
+        } finally {
+            menus.delete(id);
         }
-        registerAltar(dimension, loc);
-    } else if (block.typeId === HELL_CORE_ID) {
-        const aboveLoc = { x: loc.x, y: loc.y + 1, z: loc.z };
-        const aboveBlock = safeGetBlock(dimension, aboveLoc.x, aboveLoc.y, aboveLoc.z);
-        if (isAltarOrTable(aboveBlock)) {
-            if (aboveBlock.typeId === ENCHANT_TABLE_ID) {
-                try { setBlockId(dimension, aboveLoc, RUNE_ALTAR_BLOCK_ID); } catch {}
-            }
-            registerAltar(dimension, aboveLoc);
-        }
-    }
+    });
+});
+
+world.afterEvents.playerPlaceBlock.subscribe(({ block, dimension }) => {
+    const { x, y, z } = block.location;
+    if (block.typeId === HELL_CORE_ID) syncAltar(safeGetBlock(dimension, x, y + 1, z));
+    else if (isAltarOrTable(block)) syncAltar(block);
 });
 
 // QUEBRA DE BLOCO: Remove o livro flutuante e limpa da memória
@@ -292,36 +308,33 @@ world.afterEvents.playerBreakBlock.subscribe((event) => {
     if (brokenId === RUNE_ALTAR_BLOCK_ID || brokenId === ENCHANT_TABLE_ID) {
         unregisterAltar(dimension, loc);
     } else if (brokenId === HELL_CORE_ID) {
-        const aboveLoc = { x: loc.x, y: loc.y + 1, z: loc.z };
-        unregisterAltar(dimension, aboveLoc);
-        const aboveBlock = safeGetBlock(dimension, aboveLoc.x, aboveLoc.y, aboveLoc.z);
-        if (aboveBlock?.typeId === RUNE_ALTAR_BLOCK_ID) {
-            try { setBlockId(dimension, aboveLoc, ENCHANT_TABLE_ID); } catch {}
-        }
+        syncAltar(safeGetBlock(dimension, loc.x, loc.y + 1, loc.z));
     }
 });
 
-// LOOP SUPER LEVE: Só processa os altares registrados em `activeAltars` (Zero scan de blocos!)
 system.runInterval(() => {
-    if (activeAltars.size === 0) return;
-
     const now = system.currentTick;
-    const toRemove = [];
-
-    for (const [key, altar] of activeAltars.entries()) {
+    for (const [key, altar] of activeAltars) {
         const { dim, loc } = altar;
         const block = safeGetBlock(dim, loc.x, loc.y, loc.z);
-
-        // Se o bloco não existe mais ou tiraram o Hell Core debaixo, desativa
-        if (!isAltarOrTable(block) || !hasHellCoreBelow(dim, loc)) {
+        if (!block) {
+            activeAltars.delete(key);
+            continue;
+        }
+        if (block.typeId !== RUNE_ALTAR_BLOCK_ID) {
+            // Pistões podem destruir diretamente a estação sem evento de mineração.
             unregisterAltar(dim, loc);
-            toRemove.push(key);
+            playRend(dim, loc);
+            continue;
+        }
+        if (!hasHellCoreBelow(dim, loc)) {
+            syncAltar(block);
             continue;
         }
 
         // Partículas místicas saindo do altar
         try {
-            dim.spawnParticle("enormousbedrock:rune_altar_particle", {
+            dim.spawnParticle("enormousbedrock:soul", {
                 x: loc.x + 0.5 + (Math.random() - 0.5),
                 y: loc.y + 0.6 + Math.random(),
                 z: loc.z + 0.5 + (Math.random() - 0.5)
@@ -345,6 +358,4 @@ system.runInterval(() => {
             } catch {}
         }
     }
-
-    for (const k of toRemove) activeAltars.delete(k);
-}, 10); // Roda a cada 0.5s apenas nos altares existentes!
+}, 10);

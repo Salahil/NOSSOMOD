@@ -1,4 +1,4 @@
-import { world, system, ItemStack, EquipmentSlot } from "@minecraft/server";
+import { world, system, ItemStack, EquipmentSlot, GameMode } from "@minecraft/server";
 import { CONFIG } from "../../config.js";
 
 const GOLDEN_EGG_ID = CONFIG.goldenEgg.item;
@@ -95,14 +95,14 @@ function resolveSpawnEggId(entityTypeId) {
 
 // Prepare a recompensa antes da operação irreversível. Tudo ocorre no
 // mesmo tick, sem ceder o controle entre o débito e a alteração do alvo.
-function exchangeEgg(player, entityId, changeTarget) {
+function exchangeEgg(player, spawnEggId, changeTarget) {
     const equip = player.getComponent("equippable");
     const original = equip?.getEquipment(EquipmentSlot.Mainhand);
     if (original?.typeId !== GOLDEN_EGG_ID || original.amount < 1) return false;
 
     let reward;
     try {
-        reward = new ItemStack(resolveSpawnEggId(entityId), 1);
+        reward = new ItemStack(spawnEggId, 1);
     } catch {
         player.onScreenDisplay.setActionBar("§cSem ovo de invocação para esta criatura.");
         return false;
@@ -143,42 +143,37 @@ function exchangeEgg(player, entityId, changeTarget) {
     }
 }
 
-function getSpawnerEntityTypeId(block) {
-    try {
-        const comp = block.getComponent("minecraft:spawner");
-        if (comp && comp.entityType && comp.entityType.id) {
-            return comp.entityType.id;
-        }
-    } catch (e) {
-        console.warn("[GoldenEgg] getSpawnerEntityTypeId componente spawner falhou: " + e);
-    }
-    try {
-        const perm = block.permutation;
-        if (!perm || !perm.getState) return null;
-        const candidates = [
-            "spawner_entity_identifier",
-            "minecraft:entity_type",
-            "entity_type",
-            "SpawnData"
-        ];
-        for (const key of candidates) {
-            try {
-                const v = perm.getState(key);
-                if (typeof v === "string" && v.length > 0) return v;
-            } catch {}
-        }
-    } catch (e) {
-        console.warn("[GoldenEgg] getSpawnerEntityTypeId permutation state falhou: " + e);
-    }
-    try {
-        const data = block.getDynamicProperty?.("spawner_entity_identifier") ||
-                     block.getDynamicProperty?.("entity_type");
-        if (typeof data === "string" && data) return data;
-    } catch (e) {
-        console.warn("[GoldenEgg] getSpawnerEntityTypeId dynamic prop falhou: " + e);
-    }
-    return null;
+// A API 2.0 não expõe o NBT do gerador. Guarde o ovo usado numa
+// interação vanilla bem-sucedida, sem inferir a espécie por proximidade.
+function spawnerKey(block) {
+    const { x, y, z } = block.location;
+    return `eb_spawner_${block.dimension.id}_${x}_${y}_${z}`;
 }
+
+function forgetSpawner(block) {
+    world.setDynamicProperty(spawnerKey(block), undefined);
+}
+
+world.afterEvents.playerInteractWithBlock.subscribe(({ block, beforeItemStack }) => {
+    if (block.typeId !== VANILLA_SPAWNER_ID) return;
+    const id = beforeItemStack?.typeId;
+    if (id?.endsWith("_spawn_egg")) world.setDynamicProperty(spawnerKey(block), id);
+});
+
+world.afterEvents.playerBreakBlock.subscribe(({ block, brokenBlockPermutation, itemStackBeforeBreak, player }) => {
+    if (brokenBlockPermutation.type.id !== VANILLA_SPAWNER_ID) return;
+    forgetSpawner(block);
+    if (!itemStackBeforeBreak?.typeId.endsWith("_pickaxe") || player.getGameMode() !== GameMode.Survival ||
+        !world.gameRules.doTileDrops) return;
+    const enchantable = itemStackBeforeBreak.getComponent("minecraft:enchantable");
+    if (!enchantable?.hasEnchantment("silk_touch")) return;
+    const { x, y, z } = block.location;
+    block.dimension.spawnItem(new ItemStack(VANILLA_SPAWNER_ID, 1), { x: x + 0.5, y: y + 0.5, z: z + 0.5 });
+});
+
+world.afterEvents.blockExplode.subscribe(({ block, explodedBlockPermutation }) => {
+    if (explodedBlockPermutation.type.id === VANILLA_SPAWNER_ID) forgetSpawner(block);
+});
 
 world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
     const { player, block } = event;
@@ -190,38 +185,90 @@ world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
     system.run(() => {
         if (!player.isValid || player.selectedSlotIndex !== slot || !block.isValid ||
             block.typeId !== VANILLA_SPAWNER_ID || player.dimension.id !== block.dimension.id) return;
-        const id = getSpawnerEntityTypeId(block);
-        if (!id) {
-            player.onScreenDisplay.setActionBar("§cNão foi possível identificar a criatura do gerador.");
+        const id = world.getDynamicProperty(spawnerKey(block));
+        if (typeof id !== "string" || !id.endsWith("_spawn_egg")) {
+            player.onScreenDisplay.setActionBar("§cUse primeiro um ovo de invocação para configurar o gerador.");
             return;
         }
         if (exchangeEgg(player, id, () => {
+            // Trocar de tipo remove os dados da criatura. A etapa intermediária
+            // mantém uma gaiola recuperável caso a conversão precise ser repetida.
             block.setType(EMPTY_SPAWNER_ID);
             if (block.typeId !== EMPTY_SPAWNER_ID) throw new Error("Gerador não alterado");
+            restoreVanillaSpawner(block);
         })) {
+            forgetSpawner(block);
+            const { x, y, z } = block.location;
+            celebrate(block.dimension, { x: x + 0.5, y: y + 1, z: z + 0.5 });
             player.onScreenDisplay.setActionBar("§eGerador limpo! Ovo recebido.");
             block.dimension.playSound("random.orb", block.location);
         }
     });
 });
 
-world.afterEvents.playerInteractWithEntity.subscribe(({ player, target }) => {
+function celebrate(dimension, location) {
+    try {
+        dimension.spawnParticle("enormousbedrock:capture_stars", location);
+    } catch (err) {
+        console.warn("[GoldenEgg] Partículas indisponíveis:", err);
+    }
+}
+
+function capture(player, target) {
     if (!target?.isValid || target.typeId === "minecraft:player" || target.typeId === "minecraft:item") return;
-    if (exchangeEgg(player, target.typeId, () => target.remove())) {
+    const loc = target.location ?? player.location;
+    const center = { x: loc.x, y: loc.y + 0.5, z: loc.z };
+    if (exchangeEgg(player, resolveSpawnEggId(target.typeId), () => target.remove())) {
+        celebrate(player.dimension, center);
         player.onScreenDisplay.setActionBar("§aEntidade capturada! Ovo recebido.");
         player.dimension.playSound("mob.chicken.plop", player.location);
     }
+}
+
+// Intercepta o toque antes de alimentar ou interagir com o mob.
+world.beforeEvents.playerInteractWithEntity.subscribe(event => {
+    const { player, target, itemStack } = event;
+    if (itemStack?.typeId !== GOLDEN_EGG_ID || event.cancel) return;
+    event.cancel = true;
+    const slot = player.selectedSlotIndex;
+    system.run(() => {
+        if (!player.isValid || player.selectedSlotIndex !== slot || !target.isValid ||
+            player.dimension.id !== target.dimension.id) return;
+        capture(player, target);
+    });
 });
 
-// A colocação nativa já desconta o item em sobrevivência e respeita
-// a face escolhida, as permissões e o modo criativo.
-world.afterEvents.playerPlaceBlock.subscribe(({ block }) => {
+// Criaturas sem interação nativa também podem ser atingidas usando o item no ar.
+system.beforeEvents.startup.subscribe(({ itemComponentRegistry }) => {
+    itemComponentRegistry.registerCustomComponent("enormousbedrock:capture", {
+        onUse({ source }) {
+            const hits = source.getEntitiesFromViewDirection({ maxDistance: 5, ignoreBlockCollision: false });
+            const nearest = hits.sort((a, b) => a.distance - b.distance)[0];
+            if (nearest) capture(source, nearest.entity);
+        }
+    });
+});
+
+// Compatibilidade com blocos e itens de mundos anteriores à versão 2.1.
+function restoreVanillaSpawner(block) {
     if (block.typeId !== EMPTY_SPAWNER_ID) return;
     try {
         block.setType(VANILLA_SPAWNER_ID);
-    } catch (err) {
-        console.warn("[GoldenEgg] Gerador mantido no local sem conversão: " + err);
+        forgetSpawner(block);
+    } catch {
+        // O próximo tick do bloco legado tenta de novo quando o chunk estiver ativo.
     }
+}
+
+system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
+    blockComponentRegistry.registerCustomComponent("enormousbedrock:legacy_spawner", {
+        onTick({ block }) { restoreVanillaSpawner(block); }
+    });
+});
+
+world.afterEvents.playerPlaceBlock.subscribe(({ block }) => {
+    if (block.typeId === VANILLA_SPAWNER_ID) forgetSpawner(block);
+    else restoreVanillaSpawner(block);
 });
 
 world.afterEvents.entityDie.subscribe((event) => {

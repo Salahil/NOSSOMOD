@@ -1,10 +1,12 @@
 import { world, system } from "@minecraft/server";
 import { CONFIG } from "../config.js";
 
+export const flying = new Map();
+
 // Loop de Regeneração e UI
 system.runInterval(() => {
     for (const player of world.getPlayers()) {
-        updateMana(player);
+        if (!flying.has(player.id)) updateMana(player);
     }
 }, 20); // 1 segundo
 
@@ -17,35 +19,33 @@ world.afterEvents.entityDie.subscribe((event) => {
 });
 
 function updateMana(player) {
-    let current = player.getDynamicProperty("mana_current") ?? 0;
-    let max = player.getDynamicProperty("mana_max") ?? CONFIG.mana.max_base;
-
-    // Regen passiva (1 por segundo)
-    // Se tiver Runa do Feiticeiro no capacete, regenera +1 (Total 2)
+    const current = player.getDynamicProperty("mana_current") ?? 0;
+    const max = player.getDynamicProperty("mana_max") ?? CONFIG.mana.max_base;
+    if (current === max) return;
     const helmet = player.getComponent("equippable")?.getEquipment("Head");
-    const regen = (helmet?.getLore()?.includes(CONFIG.runes.sorcerer.name)) ? 2 : 1;
+    const regen = helmet?.getLore()?.includes(CONFIG.runes.sorcerer.name) ? 2 : 1;
+    addMana(player, regen);
+}
 
-    current = Math.min(current + regen, max);
+function setMana(player, previous, value, max) {
+    const current = Math.max(0, Math.min(Math.round(value * 100) / 100, max));
+    if (current === previous) return;
     player.setDynamicProperty("mana_current", current);
-
-    // Renderiza a Action Bar
-    const pct = Math.min(current / max, 1);
-    const filled = Math.floor(pct * 10);
-    const bar = `§bMana: ` + CONFIG.mana.symbol_full.repeat(filled) + CONFIG.mana.symbol_empty.repeat(10 - filled) + ` §f(${Math.floor(current)}/${max})`;
-    player.onScreenDisplay.setActionBar(bar);
+    const filled = max > 0 ? Math.floor(current / max * 10) : 0;
+    const bar = CONFIG.mana.symbol_full.repeat(filled) + CONFIG.mana.symbol_empty.repeat(10 - filled);
+    player.onScreenDisplay.setActionBar(`§bMana: ${bar} §f(${current}/${max})`);
 }
 
 export function addMana(player, amount) {
-    let current = player.getDynamicProperty("mana_current") ?? 0;
-    let max = player.getDynamicProperty("mana_max") ?? CONFIG.mana.max_base;
-    player.setDynamicProperty("mana_current", Math.min(current + amount, max));
+    const current = player.getDynamicProperty("mana_current") ?? 0;
+    const max = player.getDynamicProperty("mana_max") ?? CONFIG.mana.max_base;
+    setMana(player, current, current + amount, max);
 }
 
 export function consumeMana(player, amount) {
-    let current = player.getDynamicProperty("mana_current") ?? 0;
-    if (current >= amount) {
-        player.setDynamicProperty("mana_current", current - amount);
-        return true;
-    }
-    return false;
+    const current = player.getDynamicProperty("mana_current") ?? 0;
+    if (amount < 0 || current < amount) return false;
+    const max = player.getDynamicProperty("mana_max") ?? CONFIG.mana.max_base;
+    setMana(player, current, current - amount, max);
+    return true;
 }

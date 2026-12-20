@@ -13,13 +13,23 @@ Este repositório é o projeto. Desenvolva na main. A branch teste-de-implementa
 
 ## Versionamento
 
-Use [X, Y, Z] com três inteiros não negativos pequenos. Sincronize os headers e módulos do BP e RP e a dependência BP → RP. Preserve UUIDs e versões da Script API. Aplique uma regra por entrega, salvo versão explicitamente solicitada.
+Use [X, Y, Z] com três inteiros não negativos pequenos. Sincronize os headers e módulos do BP e RP e as dependências BP ↔ RP. Preserve UUIDs e versões da Script API. Aplique uma regra por entrega, salvo versão explicitamente solicitada.
 
 - Commit de marco → [X+1, Y, 0]. Preserve Y e abra nova contagem pós-marco.
 - Nova feature → [X, Y+1, 0]. Incremente o acumulado pós-marco.
 - Qualquer outra alteração em qualquer arquivo, inclusive testes ou documentação → [X, Y, Z+1].
 
 Registre versão, mudanças e total de features desde o último marco em [CHANGELOG.md](CHANGELOG.md). Valide com os comandos de [tests/AUDITORIA.md](tests/AUDITORIA.md) antes do commit.
+
+## Entrega para teste in-game
+
+A atualização normal é importar o novo teste.mcaddon no mesmo mundo, com UUIDs preservados e versão maior nos dois manifests. Não peça para remover versões anteriores nem recriar o mundo como pré-requisito.
+
+Atualize também os nomes dos headers para `Enormous Bedrock BP vX.Y.Z` e `Enormous Bedrock RP vX.Y.Z`. Reserve a verificação da importação para relatos de conflito. Se o mundo tiver versões duplicadas, use `python tests/check_world.py "<pasta do mundo>"` para diagnóstico sem gravar. Diferencie o conteúdo do ZIP das versões ativas no jogo.
+
+Antes de pedir teste ou reteste no Minecraft, execute `python tests/build_test.py` na raiz do projeto após a última edição. Se falhar, corrija e repita. Se houver bloqueio, avise que o arquivo anterior está desatualizado.
+
+Na resposta, mesmo ultra-curta, inclua versão, link para o teste.mcaddon atualizado, resultado da validação e checklist visível com caixas `- [ ]`. Para cada caso afetado ou pendente, indique a ação e o resultado esperado. Use a rodada rápida de [tests/AUDITORIA.md](tests/AUDITORIA.md) como base. Um link sozinho é insuficiente. Mantenha em aberto o que depende do jogo.
 
 ## README na mesma entrega
 

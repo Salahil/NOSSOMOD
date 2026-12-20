@@ -2,30 +2,6 @@
   "resource_pack_name": "enormousbedrock",
   "texture_name": "atlas.items",
   "texture_data": {
-    "enormousbedrock:bone_helmet": {
-      "textures": "textures/items/bone_helmet"
-    },
-    "bone_helmet_icon": {
-      "textures": "textures/items/bone_helmet"
-    },
-    "enormousbedrock:bone_chestplate": {
-      "textures": "textures/items/bone_chestplate"
-    },
-    "bone_armor_icon": {
-      "textures": "textures/items/bone_chestplate"
-    },
-    "enormousbedrock:bone_leggings": {
-      "textures": "textures/items/bone_leggings"
-    },
-    "bone_leggings_icon": {
-      "textures": "textures/items/bone_leggings"
-    },
-    "enormousbedrock:bone_boots": {
-      "textures": "textures/items/bone_boots"
-    },
-    "bone_boots_icon": {
-      "textures": "textures/items/bone_boots"
-    },
     "enormousbedrock:broken_totem": {
       "textures": "textures/items/broken_totem"
     },
@@ -56,12 +32,6 @@
     "guardian_rune": {
       "textures": "textures/items/guardian_rune"
     },
-    "enormousbedrock:hell_core": {
-      "textures": "textures/blocks/hell_core"
-    },
-    "hell_core": {
-      "textures": "textures/blocks/hell_core"
-    },
     "enormousbedrock:immortal_rune": {
       "textures": "textures/items/immortal_rune"
     },
@@ -79,12 +49,6 @@
     },
     "noble_rune": {
       "textures": "textures/items/noble_rune"
-    },
-    "enormousbedrock:rune_altar": {
-      "textures": "textures/blocks/rune_altar_top"
-    },
-    "rune_altar": {
-      "textures": "textures/blocks/rune_altar_top"
     },
     "enormousbedrock:sorcerer_rune": {
       "textures": "textures/items/sorcerer_rune"
@@ -117,10 +81,10 @@
       "textures": "textures/items/golden_egg"
     },
     "enormousbedrock:empty_spawner": {
-      "textures": "textures/blocks/empty_spawner"
+      "textures": "textures/blocks/mob_spawner"
     },
     "empty_spawner": {
-      "textures": "textures/blocks/empty_spawner"
+      "textures": "textures/blocks/mob_spawner"
     }
   }
 }

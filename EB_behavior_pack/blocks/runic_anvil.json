@@ -1,0 +1,63 @@
+{
+  "format_version": "1.21.120",
+  "minecraft:block": {
+    "description": {
+      "identifier": "enormousbedrock:runic_anvil",
+      "menu_category": {
+        "category": "none"
+      }
+    },
+    "components": {
+      "minecraft:display_name": "tile.enormousbedrock:runic_anvil.name",
+      "minecraft:geometry": "geometry.eb_runic_anvil",
+      "minecraft:light_emission": 7,
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "eb_anvil_base",
+          "render_method": "opaque"
+        },
+        "up": {
+          "texture": "eb_anvil_top",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:destructible_by_mining": false,
+      "minecraft:destructible_by_explosion": false,
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      },
+      "minecraft:collision_box": {
+        "origin": [
+          -6,
+          0,
+          -8
+        ],
+        "size": [
+          12,
+          16,
+          16
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -6,
+          0,
+          -8
+        ],
+        "size": [
+          12,
+          16,
+          16
+        ]
+      },
+      "minecraft:tick": {
+        "interval_range": [
+          10,
+          10
+        ],
+        "looping": true
+      },
+      "enormousbedrock:anvil_tick": {}
+    }
+  }
+}

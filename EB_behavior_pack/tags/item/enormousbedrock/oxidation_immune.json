@@ -15,10 +15,6 @@
     "minecraft:netherite_helmet",
     "minecraft:netherite_chestplate",
     "minecraft:netherite_leggings",
-    "minecraft:netherite_boots",
-    "enormousbedrock:bone_helmet",
-    "enormousbedrock:bone_chestplate",
-    "enormousbedrock:bone_leggings",
-    "enormousbedrock:bone_boots"
+    "minecraft:netherite_boots"
   ]
 }

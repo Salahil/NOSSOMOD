@@ -1,0 +1,9 @@
+{
+  "format_version": "1.21.120",
+  "minecraft:local_light_settings": {
+    "enormousbedrock:hell_core": {
+      "light_type": "static_light",
+      "light_color": "#329AFF"
+    }
+  }
+}

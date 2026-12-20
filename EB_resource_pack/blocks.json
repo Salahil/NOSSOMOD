@@ -4,6 +4,7 @@
     1,
     0
   ],
+  "enormousbedrock:runic_anvil": { "sound": "anvil" },
   "enormousbedrock:hell_core": {
     "sound": "stone"
   },

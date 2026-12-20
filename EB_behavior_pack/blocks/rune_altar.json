@@ -1,5 +1,5 @@
 {
-	"format_version": "1.21.60",
+	"format_version": "1.21.120",
 	"minecraft:block": {
 		"description": {
 			"identifier": "enormousbedrock:rune_altar",
@@ -19,11 +19,11 @@
 			"minecraft:geometry": "geometry.enchanting_table",
 			"minecraft:material_instances": {
 				"*": {
-					"texture": "enchanting_table_side",
+					"texture": "eb_altar_side",
 					"render_method": "opaque"
 				},
 				"up": {
-					"texture": "enchanting_table_top",
+					"texture": "eb_altar_top",
 					"render_method": "opaque"
 				},
 				"down": {
@@ -32,7 +32,19 @@
 				}
 			},
 			"minecraft:flammable": false,
-			"minecraft:light_emission": 7
+			"minecraft:light_emission": 7,
+			"minecraft:loot": "loot_tables/blocks/shatter.json",
+			"minecraft:movable": {
+				"movement_type": "popped"
+			},
+			"minecraft:tick": {
+				"interval_range": [
+					10,
+					10
+				],
+				"looping": true
+			},
+			"enormousbedrock:altar_tick": {}
 		}
 	}
 }

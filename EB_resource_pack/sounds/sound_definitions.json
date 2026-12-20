@@ -1,0 +1,13 @@
+{
+  "format_version": "1.14.0",
+  "sound_definitions": {
+    "enormousbedrock.soul_rend": {
+      "category": "block",
+      "sounds": ["sounds/soul_rend"]
+    },
+    "enormousbedrock.altar_lament": {
+      "category": "block",
+      "sounds": ["sounds/altar_lament"]
+    }
+  }
+}

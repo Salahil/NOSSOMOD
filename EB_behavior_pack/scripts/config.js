@@ -16,6 +16,7 @@ export const CONFIG = {
     // Mana
     mana: {
         max_base: 20,
+        flightCost: 1, // mana por segundo de voo
         symbol_full: "§b●",
         symbol_empty: "§7○"
     },
@@ -73,21 +74,7 @@ export const CONFIG = {
     vacuumHopper: {
         radius: 8,
         pullStrength: 0.99,
-        collectHeight: 0.65,
-        tickInterval: 4
-    },
-    pistonBuff: {
-        maxChain: 12,
-        immovableBlocks: [
-            "minecraft:bedrock",
-            "minecraft:obsidian",
-            "minecraft:crying_obsidian",
-            "minecraft:barrier",
-            "minecraft:end_portal",
-            "minecraft:end_portal_frame",
-            "minecraft:nether_portal",
-            "minecraft:respawn_anchor"
-        ]
+        collectHeight: 0.65
     },
     durability: {
         tags: {

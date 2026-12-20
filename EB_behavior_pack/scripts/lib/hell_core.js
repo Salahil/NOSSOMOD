@@ -39,28 +39,6 @@ export function isHellCore(block) {
     return block?.typeId === HELL_CORE_ID;
 }
 
-/** Funil vanilla tocando em um hell_core (qualquer face). */
-export function isVacuumHopper(dim, hopperPos) {
-    if (!isPosInBuildBounds(dim, hopperPos)) return false;
-
-    let hopper;
-    try {
-        hopper = dim.getBlock(hopperPos);
-    } catch {
-        return false;
-    }
-    if (hopper?.typeId !== "minecraft:hopper") return false;
-
-    for (const off of ADJACENT_OFFSETS) {
-        const adj = blockPosAdd(hopperPos, off);
-        if (!isPosInBuildBounds(dim, adj)) continue;
-        try {
-            if (isHellCore(dim.getBlock(adj))) return true;
-        } catch { /* fora dos limites */ }
-    }
-    return false;
-}
-
 /** Pistão com hell_core encostado (qualquer face do pistão). */
 export function isBuffedPiston(dim, pistonPos) {
     if (!isPosInBuildBounds(dim, pistonPos)) return false;

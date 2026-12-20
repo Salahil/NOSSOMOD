@@ -4,13 +4,13 @@
 		"description": {
 			"identifier": "enormousbedrock:empty_spawner",
 			"menu_category": {
-				"category": "construction"
+				"category": "none"
 			}
 		},
 		"components": {
 			"minecraft:icon": "enormousbedrock:empty_spawner",
 			"minecraft:display_name": {
-				"value": "Empty Spawner"
+				"value": "tile.enormousbedrock:empty_spawner.name"
 			},
 			"minecraft:max_stack_size": 64,
 			"minecraft:block_placer": {
