@@ -18,9 +18,14 @@ const RECOVERABLE_MOBS = new Set([
     "minecraft:zombified_piglin"
 ]);
 
+function arrowHits(entity) {
+    const value = entity.getDynamicProperty(ARROW_HITS_KEY);
+    return Number.isSafeInteger(value) && value > 0 ? value : 0;
+}
+
 function registerArrowHit(victim) {
     if (!victim || !RECOVERABLE_MOBS.has(victim.typeId)) return;
-    const hits = victim.getDynamicProperty(ARROW_HITS_KEY) ?? 0;
+    const hits = arrowHits(victim);
     victim.setDynamicProperty(ARROW_HITS_KEY, hits + 1);
 }
 
@@ -33,7 +38,7 @@ world.afterEvents.entityDie.subscribe((event) => {
     const entity = event.deadEntity;
     if (!entity || !RECOVERABLE_MOBS.has(entity.typeId)) return;
 
-    const hits = entity.getDynamicProperty(ARROW_HITS_KEY) ?? 0;
+    const hits = arrowHits(entity);
     if (hits <= 0) return;
 
     let recovered = 0;

@@ -39,7 +39,7 @@ export function writeContainer(container, entries) {
 
 export function loadSavedInventory(dim, loc) {
     const raw = world.getDynamicProperty(`eb_wb_${locKey(dim, loc)}`);
-    if (!raw) return [];
+    if (typeof raw !== "string" || !raw) return [];
     try {
         return JSON.parse(raw);
     } catch {

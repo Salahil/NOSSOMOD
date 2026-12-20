@@ -1,4 +1,4 @@
-import { world } from "@minecraft/server";
+import { world, EquipmentSlot } from "@minecraft/server";
 import { CONFIG } from "../config.js";
 
 function shouldNegateDamage(player, cause) {
@@ -11,7 +11,7 @@ function shouldNegateDamage(player, cause) {
     const feet = equip.getEquipment("Feet");
 
     if (chest?.getLore()?.includes(CONFIG.runes.noble.name)) {
-        if (cause === "fire" || cause === "fire_tick" || cause === "lava" || cause === "magma") {
+        if (cause === "fire" || cause === "fireTick" || cause === "lava" || cause === "magma") {
             return true;
         }
     }
@@ -36,11 +36,6 @@ function shouldNegateDamage(player, cause) {
 function applyRuneCombat(player, cause, event) {
     if (!shouldNegateDamage(player, cause)) return;
 
-    if (event.cancel !== undefined) {
-        event.cancel = true;
-        return;
-    }
-
     const hp = player.getComponent("health");
     const damage = event.damage ?? 0;
     if (hp && damage > 0) {
@@ -48,20 +43,12 @@ function applyRuneCombat(player, cause, event) {
     }
 }
 
-const hurtBefore = world.beforeEvents?.entityHurt;
-if (hurtBefore) {
-    hurtBefore.subscribe((event) => {
-        const victim = event.hurtEntity;
-        if (victim.typeId !== "minecraft:player") return;
-        applyRuneCombat(victim, event.damageSource?.cause, event);
-    });
-} else {
-    world.afterEvents.entityHurt.subscribe((event) => {
-        const victim = event.hurtEntity;
-        if (victim.typeId !== "minecraft:player") return;
-        applyRuneCombat(victim, event.damageSource?.cause, event);
-    });
-}
+// A API estável 2.0 só permite compensar o dano depois do golpe.
+world.afterEvents.entityHurt.subscribe((event) => {
+    const victim = event.hurtEntity;
+    if (victim.typeId !== "minecraft:player") return;
+    applyRuneCombat(victim, event.damageSource?.cause, event);
+});
 
 world.afterEvents.entityHitEntity.subscribe((event) => {
     const attacker = event.damagingEntity;
@@ -69,7 +56,7 @@ world.afterEvents.entityHitEntity.subscribe((event) => {
 
     if (attacker.typeId !== "minecraft:player") return;
 
-    const item = attacker.getComponent("equippable")?.getEquipment("Mainhand");
+    const item = attacker.getComponent("equippable")?.getEquipment(EquipmentSlot.Mainhand);
     if (!item) return;
     const lore = item.getLore() || [];
 

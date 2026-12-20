@@ -143,7 +143,7 @@ world.afterEvents.playerSpawn.subscribe((event) => {
 
     system.runTimeout(() => {
         const raw = player.getDynamicProperty(TOTEM_STASH_KEY);
-        if (!raw) return;
+        if (typeof raw !== "string" || !raw) return;
         try {
             restorePlayerItems(player, JSON.parse(raw));
             player.onScreenDisplay.setActionBar("§6§lO Totem da Ganância devolveu seus pertences.");

@@ -57,10 +57,10 @@
       "textures": "textures/items/guardian_rune"
     },
     "enormousbedrock:hell_core": {
-      "textures": "textures/items/hell_core"
+      "textures": "textures/blocks/hell_core"
     },
     "hell_core": {
-      "textures": "textures/items/hell_core"
+      "textures": "textures/blocks/hell_core"
     },
     "enormousbedrock:immortal_rune": {
       "textures": "textures/items/immortal_rune"
@@ -81,10 +81,10 @@
       "textures": "textures/items/noble_rune"
     },
     "enormousbedrock:rune_altar": {
-      "textures": "textures/items/rune_altar"
+      "textures": "textures/blocks/rune_altar_top"
     },
     "rune_altar": {
-      "textures": "textures/items/rune_altar"
+      "textures": "textures/blocks/rune_altar_top"
     },
     "enormousbedrock:sorcerer_rune": {
       "textures": "textures/items/sorcerer_rune"
@@ -117,10 +117,10 @@
       "textures": "textures/items/golden_egg"
     },
     "enormousbedrock:empty_spawner": {
-      "textures": "textures/items/empty_spawner"
+      "textures": "textures/blocks/empty_spawner"
     },
     "empty_spawner": {
-      "textures": "textures/items/empty_spawner"
+      "textures": "textures/blocks/empty_spawner"
     }
   }
 }

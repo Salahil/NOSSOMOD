@@ -1,4 +1,4 @@
-import { world, system } from "@minecraft/server";
+import { world, system, EquipmentSlot } from "@minecraft/server";
 import { CONFIG } from "../../config.js";
 import {
     blockCategory,
@@ -66,7 +66,7 @@ world.afterEvents.playerBreakBlock.subscribe((event) => {
     const { player, block } = event;
     if (isCreative(player)) return;
 
-    const item = event.itemStackAfterBreak ?? player.getComponent("equippable")?.getEquipment("Mainhand");
+    const item = event.itemStackAfterBreak ?? player.getComponent("equippable")?.getEquipment(EquipmentSlot.Mainhand);
     if (!item || !hasDurability(item)) return;
 
     const blockId = event.brokenBlockPermutation?.type?.id ?? block?.typeId;
@@ -97,7 +97,7 @@ world.afterEvents.entityHurt.subscribe((event) => {
     const attacker = source.damagingEntity;
     if (attacker?.typeId !== "minecraft:player") return;
 
-    const weapon = attacker.getComponent("equippable")?.getEquipment("Mainhand");
+    const weapon = attacker.getComponent("equippable")?.getEquipment(EquipmentSlot.Mainhand);
     if (!weapon || !hasDurability(weapon)) return;
 
     const tool = getToolKind(weapon.typeId);
@@ -117,10 +117,10 @@ world.afterEvents.entityHitEntity.subscribe((event) => {
     const victim = event.hitEntity;
     if (attacker?.typeId !== "minecraft:player" || victim?.typeId !== "minecraft:player") return;
 
-    const weapon = attacker.getComponent("equippable")?.getEquipment("Mainhand");
+    const weapon = attacker.getComponent("equippable")?.getEquipment(EquipmentSlot.Mainhand);
     if (!weapon || getToolKind(weapon.typeId) !== "axe") return;
 
-    const off = victim.getComponent("equippable")?.getEquipment("Offhand");
+    const off = victim.getComponent("equippable")?.getEquipment(EquipmentSlot.Offhand);
     if (off?.typeId !== "minecraft:shield") return;
 
     if (Math.random() < D.tool.axeOnShieldSaveChance) {
@@ -135,10 +135,10 @@ system.runInterval(() => {
         const equip = player.getComponent("equippable");
         if (!equip) continue;
 
-        const onFire = player.getComponent("onfire")?.onFire ?? false;
+        const onFire = (player.getComponent("onfire")?.onFireTicksRemaining ?? 0) > 0;
         const inWater = player.isInWater;
 
-        for (const slot of ["Head", "Chest", "Legs", "Feet"]) {
+        for (const slot of [EquipmentSlot.Head, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Feet]) {
             const item = equip.getEquipment(slot);
             if (!item || !hasDurability(item)) continue;
 

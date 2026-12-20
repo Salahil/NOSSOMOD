@@ -9,6 +9,7 @@ import "./systems/combat.js";
 import "./systems/passive.js";
 
 // Crafting / rituais
+import "./systems/crafting/hell_core_press.js";
 import "./systems/crafting/rune_altar.js";
 import "./systems/crafting/runes.js";
 
