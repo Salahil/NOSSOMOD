@@ -1,0 +1,27 @@
+{
+  "format_version": "1.10.0",
+  "render_controllers": {
+    "controller.render.eb.copper_cart": {
+      "geometry": "Geometry.copper",
+      "materials": [
+        {
+          "*": "Material.copper"
+        }
+      ],
+      "textures": [
+        "Texture.copper"
+      ]
+    },
+    "controller.render.eb.copper_band": {
+      "geometry": "Geometry.band",
+      "materials": [
+        {
+          "*": "Material.copper"
+        }
+      ],
+      "textures": [
+        "Texture.copper"
+      ]
+    }
+  }
+}

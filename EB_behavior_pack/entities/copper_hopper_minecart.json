@@ -1,0 +1,59 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "enormousbedrock:copper_hopper_minecart",
+      "runtime_identifier": "minecraft:hopper_minecart",
+      "is_spawnable": false,
+      "is_summonable": true,
+      "properties": {
+        "enormousbedrock:track_yaw": {
+          "type": "int",
+          "range": [
+            -180,
+            180
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "enormousbedrock:track_slope": {
+          "type": "int",
+          "range": [
+            -45,
+            45
+          ],
+          "default": 0,
+          "client_sync": true
+        }
+      }
+    },
+    "components": {
+      "minecraft:inventory": {
+        "inventory_size": 5,
+        "container_type": "minecart_hopper",
+        "can_be_siphoned_from": false
+      },
+      "minecraft:type_family": {
+        "family": [
+          "minecart",
+          "inanimate"
+        ]
+      },
+      "minecraft:collision_box": {
+        "width": 0.98,
+        "height": 0.7
+      },
+      "minecraft:physics": {},
+      "minecraft:persistent": {},
+      "minecraft:is_stackable": {},
+      "minecraft:pushable": {
+        "is_pushable": true,
+        "is_pushable_by_piston": true
+      },
+      "minecraft:rail_movement": {},
+      "minecraft:loot": {
+        "table": "loot_tables/entities/copper_hopper_minecart.json"
+      }
+    }
+  }
+}

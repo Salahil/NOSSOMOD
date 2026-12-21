@@ -2,24 +2,24 @@
 	"format_version": 2,
 	"header": {
 		"description": "Texturas e Modelos do Enormous Bedrock, tome cuidado! Eu não sou nem um pouco bom em modelar 3D muito menos com pixelart!",
-		"name": "Enormous Bedrock RP v3.2.0",
+		"name": "Enormous Bedrock RP v4.7.0",
 		"uuid": "c67a1816-6d27-48b9-bb17-9d745236e48f",
 		"pack_scope": "world",
-		"version": [3, 2, 0],
-		"min_engine_version": [1, 21, 120]
+		"version": [4, 7, 0],
+		"min_engine_version": [1, 26, 0]
 	},
 	"modules": [
 		{
 			"description": "Resource Pack",
 			"type": "resources",
 			"uuid": "e9c37927-d0b0-4f32-869a-66c0511b17c1",
-			"version": [3, 2, 0]
+			"version": [4, 7, 0]
 		}
 	],
 	"dependencies": [
 		{
 			"uuid": "a96484cc-04c0-41e3-9299-09a36c5d5d8a",
-			"version": [3, 2, 0]
+			"version": [4, 7, 0]
 		}
 	],
 	"capabilities": ["pbr"],

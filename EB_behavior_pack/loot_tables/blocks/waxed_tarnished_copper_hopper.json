@@ -1,0 +1,13 @@
+{
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "item",
+          "name": "enormousbedrock:waxed_tarnished_copper_hopper"
+        }
+      ]
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import { variants } from "../../lib/copper_storage.js";
 import { world, ItemStack } from "@minecraft/server";
 import { HELL_CORE_ID, PISTON_FACE_OFFSET, blockPosAdd, isBuffedPiston } from "../../lib/hell_core.js";
 import { safeGetBlock, setBlockId } from "../../lib/blocks.js";
@@ -23,7 +24,7 @@ export function crush(piston) {
         pos = blockPosAdd(pos, dir);
         target = safeGetBlock(dim, pos.x, pos.y, pos.z);
     }
-    if (!target || SKIP.has(target.typeId) || HEADS.has(target.typeId)) return;
+    if (!target || variants.has(target.typeId) || SKIP.has(target.typeId) || HEADS.has(target.typeId)) return;
     if (target.typeId === RUNE_ALTAR_BLOCK_ID) {
         shatterAltar(dim, pos);
         return;

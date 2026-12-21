@@ -1,3 +1,4 @@
+import { variants, locked } from "../../lib/copper_storage.js";
 import { system } from "@minecraft/server";
 import { ADJACENT_OFFSETS, blockPosAdd } from "../../lib/hell_core.js";
 import { safeGetBlock } from "../../lib/blocks.js";
@@ -17,6 +18,7 @@ function tickCore({ block, dimension }) {
         if (off.y === 1) awakenAnvil(neighbor);
         if (isPiston(neighbor)) crush(neighbor);
         if (neighbor.typeId === "minecraft:hopper") hoppers.push(p);
+        if (variants.has(neighbor.typeId) && !locked(neighbor)) hoppers.push({...p, copper:true});
     }
     if (hoppers.length) vacuum(dimension, loc, hoppers);
 

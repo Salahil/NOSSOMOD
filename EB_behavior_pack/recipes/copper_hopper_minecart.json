@@ -1,0 +1,32 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enormousbedrock:copper_hopper_minecart"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "F",
+      "C"
+    ],
+    "key": {
+      "F": {
+        "item": "enormousbedrock:copper_hopper"
+      },
+      "C": {
+        "item": "minecraft:minecart"
+      }
+    },
+    "result": {
+      "item": "enormousbedrock:copper_hopper_minecart",
+      "count": 1
+    },
+    "unlock": [
+      {
+        "item": "enormousbedrock:copper_hopper"
+      }
+    ]
+  }
+}

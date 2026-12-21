@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "enormousbedrock:waxed_copper_hopper"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "enormousbedrock:copper_hopper"
+      },
+      {
+        "item": "minecraft:honeycomb"
+      }
+    ],
+    "result": {
+      "item": "enormousbedrock:waxed_copper_hopper",
+      "count": 1
+    },
+    "unlock": [
+      {
+        "item": "minecraft:honeycomb"
+      }
+    ]
+  }
+}

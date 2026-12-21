@@ -161,7 +161,7 @@ test('cálice isolado: Nether, 5 almas, raio, exaustão e drop após o raio',asy
   assert.equal(flame.typeId,'minecraft:soul_fire');
   assert.deepEqual(f.drops.map(i=>i.typeId),[core]);
 });
-for(const [choice,level,cost] of [[0,5,5],[1,15,15],[2,30,30],[2,29,0],[undefined,30,0]]){
+for(const [choice,level,cost] of [[0,5,5],[1,15,15],[2,15,15],[3,30,30],[4,30,30],[3,29,0],[undefined,30,0]]){
   test('altar: seleção '+choice+', nível '+level+', custo '+cost,async()=>{
     const f=await altar();
     assert.equal(f.timers.length,1);
@@ -173,16 +173,16 @@ for(const [choice,level,cost] of [[0,5,5],[1,15,15],[2,30,30],[2,29,0],[undefine
     const b=f.put('minecraft:enchanting_table'), below=f.put(core,0,63);
     f.dim.getBlock=p=>p.y===63?below:b;
     f.items.push(new f.ItemStack(CONFIG.runeForge.emptyRune),new f.ItemStack('minecraft:soul_sand'));
-    f.player.level=level; f.player.answers=[{selection:27},{selection:39},{selection:28},{selection:40},{selection:choice===undefined?undefined:36+choice,canceled:choice===undefined}];
+    f.player.level=level; f.player.answers=[{selection:choice,canceled:choice===undefined},{selection:5}];
     const ev={player:f.player,block:b,isFirstEvent:true};
     f.emit('before.playerInteractWithBlock',ev);
     await f.flush();
     assert.ok(ev.cancel);
-    assert.equal(f.forms[0].length,77);
-    assert.deepEqual(f.screens[4].icons.slice(39,41),['textures/items/empty_rune',String(88*65536)]);
+    assert.equal(f.forms[0].length,10);
+    assert.deepEqual(f.screens[0].icons.slice(6,8),['textures/items/empty_rune','textures/blocks/soul_sand']);
     assert.equal(f.player.level,level-cost);
     assert.equal(f.items.filter(Boolean).length,cost?1:2);
-    if(cost)assert.ok(CONFIG.runeForge.tiers[choice+1].some(o=>o.id===f.items[2].typeId));
+    if(cost)assert.ok(CONFIG.runeForge.tiers[[1,2,2,3,3][choice]].some(o=>o.id===f.items[2].typeId));
   });
 }
 test('morganita: usa permutação quebrada e chance configurada',async()=>{
@@ -227,27 +227,39 @@ test('bigorna rejeita bloco comum, lore repetida e falta de núcleo',async()=>{
   assert.equal(f.drops.length,0);
   assert.ok(!rune.removed && !gear.removed);
 });
-test('combate: guerreiro cura até o máximo',async()=>{
+function inscribed(f,id,...names){
+  const item=new f.ItemStack('minecraft:'+id);
+  item.setLore(names.map(n=>CONFIG.runes[n].name));
+  return item;
+}
+test('maça combina cura do Guerreiro e fraqueza do Nobre',async()=>{
   const f=await load('systems/combat.js');
-  f.gear.Mainhand=lore('warrior');
+  f.gear.Mainhand=inscribed(f,'mace','warrior','noble');
+  f.props.set('mana_current',1);
   f.components.health={currentValue:19,effectiveMax:20,setCurrentValue(v){this.currentValue=v;}};
-  f.emit('entityHitEntity',{damagingEntity:f.player});
+  const mob={...f.player,id:'z',typeId:'minecraft:zombie'};
+  f.emit('entityHitEntity',{damagingEntity:f.player,hitEntity:mob});
   assert.equal(f.components.health.currentValue,20);
+  assert.equal(f.props.get('mana_current'),0);
+  const hit=()=>({damage:8,damageSource:{damagingEntity:mob},hurtEntity:f.player});
+  let e=hit();f.emit('before.entityHurt',e);assert.ok(e.cancel);
+  f.system.currentTick=31;e=hit();f.emit('before.entityHurt',e);assert.ok(!e.cancel);
 });
-test('passiva: duas peças de guerreiro ativam resistência',async()=>{
+test('voo mantém as inscrições sem resistência',async()=>{
   const f=await load('systems/passive.js');
   f.gear.Head=f.gear.Legs=lore('warrior');
   f.system.currentTick=20; f.timers.filter(([,ticks])=>ticks===20).forEach(([tick])=>tick());
-  assert.equal(f.effects[0][0],'resistance');
+  assert.equal(f.effects.length,0);
+  assert.equal(f.gear.Head.getLore()[0],CONFIG.runes.warrior.name);
 });
-test('mana: regeneração, bônus, gasto, recusa e limite',async()=>{
+test('mana: regeneração sem bônus do capacete, gasto, recusa e limite',async()=>{
   const f=await load('systems/mana.js');
   const value=()=>f.props.get('mana_current');
   f.timers[0][0]();assert.equal(value(),1);
-  f.gear.Head=lore('sorcerer');f.timers[0][0]();assert.equal(value(),3);
+  f.gear.Head=lore('sorcerer');f.timers[0][0]();assert.equal(value(),2);
   assert.ok(!f.api.consumeMana(f.player,4));assert.ok(f.api.consumeMana(f.player,2));
   f.emit('entityDie',{damageSource:{damagingEntity:f.player}});
-  assert.equal(value(),6); f.api.addMana(f.player,99);assert.equal(value(),20);
+  assert.equal(value(),5); f.api.addMana(f.player,99);assert.equal(value(),20);
 });
 
 test('captura inválida ou remoção negada preserva a pilha e desfaz a recompensa',async()=>{
@@ -338,12 +350,22 @@ test('durabilidade usa os ticks restantes de fogo e respeita imunidade',async()=
   piece.hasTag=()=>true;
   tick();assert.equal(durability.damage,CONFIG.durability.armor.fireDamagePerTick);
 });
-test('nobre compensa dano de fireTick após o golpe',async()=>{
+test('Guerreiro paga por peça antes do dano, sem reutilizar saldo no mesmo tick',async()=>{
+  for(const [balance,expected,left] of [[20,1,0],[12,4,2],[4,16,4]]){
+    const f=await load('systems/combat.js');
+    for(const [k,id] of Object.entries({Head:'helmet',Chest:'chestplate',Legs:'leggings',Feet:'boots'}))
+      f.gear[k]=inscribed(f,'iron_'+id,'warrior');
+    f.props.set('mana_current',balance);
+    const hit=()=>{const e={damage:16,damageSource:{},hurtEntity:f.player};f.emit('before.entityHurt',e);return e.damage;};
+    assert.equal(hit(),expected);assert.equal(hit(),16);
+    await f.flush();assert.equal(f.props.get('mana_current'),left);
+  }
+});
+test('Nobre nas botas concede velocidade II',async()=>{
   const f=await load('systems/combat.js');
-  f.gear.Chest=lore('noble');
-  f.components.health={currentValue:16,effectiveMax:20,setCurrentValue(v){this.currentValue=v;}};
-  f.emit('entityHurt',{hurtEntity:f.player,damage:2,damageSource:{cause:'fireTick'}});
-  assert.equal(f.components.health.currentValue,18);
+  f.gear.Feet=inscribed(f,'iron_boots','noble');
+  f.emit('entityHurt',{hurtEntity:f.player,damageSource:{}});
+  assert.equal(f.effects[0][0],'speed');assert.equal(f.effects[0][2].amplifier,1);
 });
 test('flechas ignoram contador não numérico e registram o próximo acerto',async()=>{
   const f=await load('systems/survival/arrow_recovery.js');
@@ -492,15 +514,16 @@ test('bigorna abre uma vez, infunde a elytra e recusa repetição',async()=>{
   const rune=CONFIG.runes.sorcerer;
   f.items.push(new f.ItemStack('minecraft:elytra'),new f.ItemStack(rune.id,2));
   f.items[0].setLore(['original']);
-  f.player.answers=[27,36,28,37,38,27,36,28,37].map(selection=>({selection}));
-  f.player.answers.push({canceled:true});
+  f.player.answers=[{selection:5},{selection:5}];
   const click=()=>{
     const event={player:f.player,block,isFirstEvent:true};
     f.emit('before.playerInteractWithBlock',event);
     assert.equal(event.cancel,true);
   };
   click();click();await f.flush();
-  assert.equal(f.forms.length,5);
+  assert.equal(f.forms.length,3);
+  assert.match(f.forms[0][2],/Voo livre/);
+  assert.match(f.forms[1][1],/Sem combinação/);
   assert.deepEqual([...f.items[0].getLore()],['original',rune.name]);
   click();await f.flush();
   assert.equal(f.items[1].amount,1);
@@ -510,10 +533,11 @@ test('trocar de equipamento durante a escolha preserva a runa',async()=>{
   const f=await machines(), block=f.put('enormousbedrock:runic_anvil');
   f.put(core,0,63);
   f.items.push(new f.ItemStack('minecraft:elytra'),new f.ItemStack(CONFIG.runes.sorcerer.id));
-  f.player.answer={get selection(){f.player.selectedSlotIndex=2;return 28;}};
+  f.player.answers=[{get selection(){f.player.selectedSlotIndex=2;return 5;}},{selection:9}];
   f.emit('before.playerInteractWithBlock',{player:f.player,block,isFirstEvent:true});
   await f.flush();
   assert.equal(f.player.selectedSlotIndex,2);
+  assert.equal(f.forms.length,2);
   assert.equal(f.items[0].getLore().length,0);
   assert.equal(f.items[1].amount,1);
 });
@@ -617,7 +641,7 @@ test('voo estacionário esgota 2 de mana em 40 ticks mesmo com capacete e volta 
   const f=await flight();f.gear.Head=lore('sorcerer');
   f.toggle();f.tick(41);
   assert.equal(f.props.get('mana_current'),0);assert.equal(f.moves.length,40);
-  f.tick(20);assert.equal(f.props.get('mana_current'),2);assert.equal(f.moves.length,40);
+  f.tick(20);assert.equal(f.props.get('mana_current'),1);assert.equal(f.moves.length,40);
 });
 
 test('voo respeita colisão e para ao remover a elytra',async()=>{
@@ -662,10 +686,9 @@ test('altar recusa terra das almas, runa preenchida e remoção do núcleo duran
     const f=await altar(),block=f.put('minecraft:enchanting_table'),base=f.put(core,0,63);
     f.items.push(new f.ItemStack(fail==='filled'?CONFIG.runes.noble.id:CONFIG.runeForge.emptyRune),
       new f.ItemStack(fail==='soil'?'minecraft:soul_soil':'minecraft:soul_sand'));
-    f.player.answers=[{selection:27},{selection:39},{selection:28},{selection:40},
-      {get selection(){if(fail==='core')base.setType('minecraft:air');return 36;}},{canceled:true}];
+    f.player.answers=[{selection:0},{get selection(){if(fail==='core')base.setType('minecraft:air');return 5;}}];
     f.emit('before.playerInteractWithBlock',{player:f.player,block,isFirstEvent:true});await f.flush();
-    assert.equal(f.forms.length,fail==='core'?5:6);assert.equal(f.player.level,30);assert.equal(f.items.filter(Boolean).length,2);
+    assert.equal(f.forms.length,fail==="core"?2:3);assert.equal(f.player.level,30);assert.equal(f.items.filter(Boolean).length,2);
     assert.equal(f.items.length,2);
   }
 });
@@ -707,9 +730,9 @@ test('bigorna filtra runas na interface e nos itens jogados, sem renomear',async
   assert.equal(f.drops.length,0);assert.ok(!invalid.removed);
   gear.stack.nameTag='Véu';
   f.items[1]=gear.stack;f.items[2]=invalid.stack;f.items[3]=new f.ItemStack(CONFIG.runes.sorcerer.id);
-  f.player.answers=[28,36,30,37,38].map(selection=>({selection}));
+  f.player.answers=[{selection:5}];
   f.emit('before.playerInteractWithBlock',{player:f.player,block,isFirstEvent:true});await f.flush();
-  assert.deepEqual(f.forms.map(form=>form.length),[77,77,77,77,77]);
+  assert.deepEqual(f.forms.map(form=>form.length),[10,10]);
   assert.equal(f.items[1].nameTag,'Véu');assert.equal(f.items[1].getLore()[0],CONFIG.runes.sorcerer.name);
   assert.equal(f.items[2],invalid.stack);assert.equal(f.items[3],undefined);
 });
@@ -720,8 +743,8 @@ test('bigorna usa a categoria encantável de armaduras externas',async()=>{
   const gear=new f.ItemStack('example:shadow_mask');
   gear.hasComponent=k=>k==='minecraft:durability';
   gear.getComponent=()=>({slots:['ArmorHead']});
-  f.items.push(gear,new f.ItemStack(CONFIG.runes.emperor.id),new f.ItemStack(CONFIG.runes.sorcerer.id));
-  f.player.answers=[27,36,29,37,38].map(selection=>({selection}));
+  f.items.push(gear,new f.ItemStack(CONFIG.runes.noble.id),new f.ItemStack(CONFIG.runes.sorcerer.id));
+  f.player.answers=[{selection:5}];
   f.emit('before.playerInteractWithBlock',{player:f.player,block,isFirstEvent:true});await f.flush();
   assert.equal(f.items[0].getLore()[0],CONFIG.runes.sorcerer.name);
   assert.equal(f.items[1].amount,1);assert.equal(f.items[2],undefined);
@@ -741,28 +764,23 @@ test('estações usam telas próprias sem substituir a rolagem compartilhada',()
     const frame=Object.values(entry)[0],expr=frame.bindings[1].source_property_name;
     assert.equal(expr,"(#title_text = '"+titles[i]+"')");
     assert.ok(hide.includes(expr));
-    assert.equal(ui[frame.$child_control.split('.')[1]].type,'panel');
+    assert.equal(ui[Object.keys(entry)[0].split('.')[1]].type,'panel');
   }
-  for(const key of ['eb_offer','eb_slot','eb_choice']){
-    assert.equal(ui[key+'@common.button'].$pressed_button_name,'button.form_button_click');
+  for(const key of ['offer','cycle','teal','violet','close']){
+    assert.equal(ui['eb_'+key+'@common.button'].$pressed_button_name,'button.form_button_click');
   }
-  const groups=id=>ui[id].controls.map(entry=>Object.values(entry)[0]).filter(c=>c.collection_name);
-  const indices=id=>{
-    assert.equal(ui[id].collection_name,undefined);
-    return groups(id).flatMap(group=>{
-      assert.equal(group.type,'stack_panel');
-      assert.equal(group.collection_name,'form_buttons');
-      return group.controls.map(entry=>Object.values(entry)[0].collection_index);
-    });
-  };
-  const rows=groups('eb_bag');
-  assert.deepEqual(rows.map(row=>row.controls.length),[9,9,9,9]);
-  assert.deepEqual(indices('eb_bag'),Array.from({length:36},(_,i)=>i));
-  assert.equal(rows[3].offset[1]-rows[2].offset[1],22);
-  assert.deepEqual(indices('eb_counts'),Array.from({length:36},(_,i)=>41+i));
-  assert.equal(ui.eb_native.renderer,'inventory_item_renderer');
-  assert.deepEqual(indices('eb_altar'),[39,40,36,37,38]);
-  assert.deepEqual(indices('eb_infuse'),[36,37,38]);
+  for(const station of ['eb_altar','eb_anvil']){
+    const close=ui[station].controls.find(entry=>entry.close).close;
+    assert.deepEqual(close.offset,[-114,-85]);
+    assert.equal(Object.values(close.controls[0])[0].collection_index,9);
+    const groups=ui[station].controls.map(entry=>Object.values(entry)[0]).filter(c=>c.collection_name);
+    assert.ok(groups.every(g=>g.type==='stack_panel' && g.collection_name==='form_buttons'));
+    assert.deepEqual(groups.map(g=>Object.values(g.controls[0])[0].collection_index).sort(),[0,1,2,3,4,5,6,7,8,9]);
+  }
+  assert.equal(ui.eb_bag,undefined);
+  for(const [,path] of JSON.stringify(ui).matchAll(/"texture":"(textures[/]ui[/]runes[/][a-z_]+)"/g)){
+    assert.equal(readFileSync(new URL(path+'.png',rp)).subarray(1,4).toString(),'PNG');
+  }
   const defs=jsonAt(rp,'sounds/sound_definitions.json').sound_definitions;
   const sound=defs['enormousbedrock.altar_lament'].sounds[0];
   assert.equal(readFileSync(new URL(sound+'.ogg',rp)).subarray(0,4).toString(),'OggS');
@@ -849,14 +867,13 @@ test('picareta de netherita tem ícone e tradução próprios. A prévia não co
   const f=await machines(),block=f.put('enormousbedrock:runic_anvil');
   f.put(core,0,63);
   f.items[2]=new f.ItemStack('minecraft:netherite_pickaxe');
-  f.items[3]=new f.ItemStack(CONFIG.runes.tinker.id);
-  f.player.answers=[{selection:29},{selection:36},{selection:30},{selection:37},{canceled:true}];
+  f.items[3]=new f.ItemStack(CONFIG.runes.emperor.id);
+  f.player.answers=[{canceled:true}];
   f.emit('before.playerInteractWithBlock',{player:f.player,block,isFirstEvent:true});await f.flush();
-  assert.deepEqual(f.screens.map(s=>s.heading),Array(5).fill('§8Bigorna Rúnica'));
-  assert.equal(f.forms[0][29].translate,'item.netherite_pickaxe.name');
-  assert.equal(f.screens[0].icons[29],'textures/items/netherite_pickaxe');
-  assert.equal(f.screens[1].icons[36],f.screens[0].icons[29]);
-  assert.equal(f.screens[4].icons[37],'textures/items/tinker_rune');
+  assert.equal(f.forms[0][0].rawtext[0].translate,'item.netherite_pickaxe.name');
+  assert.equal(f.screens[0].icons[3],'textures/items/netherite_pickaxe');
+  assert.equal(f.screens[0].icons[4],'textures/items/emperor_rune');
+  assert.match(f.forms[0][2],/segundo saque/);
   assert.equal(f.items[3].amount,1);assert.equal(f.items[2].getLore().length,0);
 });
 
@@ -871,7 +888,7 @@ test('pairar filtra leituras alternadas de velocidade sem deslocar a câmera por
   assert.ok(Math.abs(steady.reduce((a,b)=>a+b,0)/12-0.08)<0.0001);
 });
 
-test('todas as referências locais da UI têm definição e as três telas têm scripts',()=>{
+test('todas as referências locais da UI têm definição e as duas telas têm scripts',()=>{
   const ui=jsonAt(rp,'ui/server_form.json');
   const ids=new Set(Object.keys(ui).map(id=>id.split('@')[0]));
   const references=[...JSON.stringify(ui).matchAll(/server_form[.]([a-z_]+)/g)].map(m=>m[1]);
@@ -938,23 +955,6 @@ test('Rasgo da Alma é reutilizável e toca uma vez na britadeira',async()=>{
   assert.equal(readFileSync(new URL(def.sounds[0]+'.ogg',rp)).subarray(0,4).toString(),'OggS');
 });
 
-test('inventário do altar espelha mochila e barra rápida sem oferecer runas sem areia',async()=>{
-  const f=await altar(),block=f.put('enormousbedrock:rune_altar');
-  f.put(core,0,63);
-  f.items[0]=new f.ItemStack('minecraft:netherite_pickaxe');
-  f.items[9]=new f.ItemStack(CONFIG.runeForge.emptyRune,3);
-  f.player.answers=[{selection:36},{canceled:true}];
-  f.emit('before.playerInteractWithBlock',{player:f.player,block,isFirstEvent:true});await f.flush();
-  const screen=f.screens[0];
-  assert.equal(screen.icons[0],'textures/items/empty_rune');
-  assert.equal(screen.buttons[41],'3');
-  assert.equal(screen.buttons[0],'Runa vazia');
-  assert.equal(screen.icons[27],'textures/items/netherite_pickaxe');
-  assert.deepEqual(screen.icons.slice(36,39),['','','']);
-  assert.equal(screen.icons[40],'');assert.equal(f.items[9].amount,3);
-  assert.equal(f.player.level,30);
-});
-
 test('runas vazias empilham até quatro e as encantadas ocupam espaços individuais',()=>{
   const files=readdirSync(new URL('items/',bp)).filter(name=>name.endsWith('_rune.json'));
   assert.ok(files.includes('empty_rune.json') && files.includes('sorcerer_rune.json'));
@@ -964,46 +964,587 @@ test('runas vazias empilham até quatro e as encantadas ocupam espaços individu
   }
 });
 
-test('altar permite retirar a areia e oculta as runas até confirmar',async()=>{
-  const f=await altar(),block=f.put('enormousbedrock:rune_altar');
+
+test('altar mostra cinco ofertas distintas e mantém o sorteio ao fechar',async()=>{
+  const f=await altar(), block=f.put('enormousbedrock:rune_altar');
   f.put(core,0,63);
-  f.items.push(new f.ItemStack('minecraft:soul_sand',12),new f.ItemStack(CONFIG.runeForge.emptyRune,4));
-  f.player.answers=[{selection:27},{selection:40},{selection:28},{selection:39},{selection:40},{canceled:true}];
-  f.emit('before.playerInteractWithBlock',{player:f.player,block,isFirstEvent:true});await f.flush();
-  assert.equal(f.forms[2][68],'11');
-  assert.equal(f.forms[2][27].translate,'tile.soul_sand.name');
-  assert.ok(f.forms[4].slice(36,39).every(text=>text.includes('§k')));
-  assert.equal(f.forms[5][36],'');
-  assert.equal(f.items[0].amount,12);assert.equal(f.items[1].amount,4);
-  assert.equal(f.player.level,30);
+  f.items.push(new f.ItemStack(CONFIG.runeForge.emptyRune,4));
+  f.player.answers=[{selection:1},{selection:5},{selection:9}];
+  const open=async()=>{f.emit('before.playerInteractWithBlock',{player:f.player,block,isFirstEvent:true});await f.flush();};
+  await open(); f.roll=.99; await open();
+  const icons=f.screens[0].icons.slice(0,5);
+  assert.equal(new Set(icons).size,5);
+  assert.deepEqual(f.screens[3].icons.slice(0,5),icons);
+  assert.match(f.forms[0][7],/0.1/);assert.match(f.forms[1][5],/Faltam/);
+  assert.equal(f.items[0].amount,4);assert.equal(f.player.level,30);
 });
 
-test('bigorna aceita runa primeiro, permite devolução e mantém nomes nas pilhas',async()=>{
+test('altar revalida materiais ao confirmar e não cobra a prévia',async()=>{
+  const f=await altar(),block=f.put('enormousbedrock:rune_altar');
+  f.put(core,0,63);
+  f.items.push(new f.ItemStack(CONFIG.runeForge.emptyRune,4),new f.ItemStack('minecraft:soul_sand'));
+  f.player.answers=[{selection:3},{get selection(){f.items[1]=undefined;return 5;}}];
+  f.emit('before.playerInteractWithBlock',{player:f.player,block,isFirstEvent:true});await f.flush();
+  assert.match(f.forms[1][8],/30 \/ 30/);
+  assert.equal(f.items[0].amount,4);assert.equal(f.player.level,30);
+});
+
+test('bigorna alterna peças e runas, mostra o efeito real e mantém o XP',async()=>{
   const f=await machines(),block=f.put('enormousbedrock:runic_anvil');
   f.put(core,0,63);
-  f.items.push(new f.ItemStack('minecraft:elytra'),new f.ItemStack(CONFIG.runes.sorcerer.id),
-    new f.ItemStack('minecraft:fox_spawn_egg',12),new f.ItemStack(core));
-  f.player.answers=[{selection:28},{selection:37},{selection:27},{selection:36},{selection:37},{canceled:true}];
+  f.items.push(...['minecraft:diamond_sword','minecraft:diamond_boots',CONFIG.runes.warrior.id,CONFIG.runes.noble.id]
+    .map(id=>new f.ItemStack(id)));
+  f.player.answers=[1,0,1,5].map(selection=>({selection}));
   f.emit('before.playerInteractWithBlock',{player:f.player,block,isFirstEvent:true});await f.flush();
-  assert.equal(f.forms[0][29].translate,'item.spawn_egg.entity.fox.name');
-  assert.equal(f.screens[0].icons[30],'textures/ui/eb_blocks/hell_core');
-  assert.equal(f.screens[4].icons[38],'textures/items/elytra');
-  assert.equal(f.screens[5].icons[38],'');
-  assert.equal(f.items[1].amount,1);assert.equal(f.items[0].getLore().length,0);
+  assert.match(f.forms[0][2],/Cura/);assert.match(f.forms[1][2],/Impede/);
+  assert.equal(f.forms[0][1],'I Guerreiro');
+  assert.equal(f.forms[1][1],'II Nobre');
+  assert.equal(f.items[1].getLore()[0],CONFIG.runes.noble.name);
+  assert.equal(f.player.level,30);assert.equal(f.items[3],undefined);
 });
 
-test('pegar e soltar no encaixe errado ou devolver à grade não gasta itens',async()=>{
+test('bigorna sem combinação não gera resultado nem gasta runa',async()=>{
+  const f=await machines(),block=f.put('enormousbedrock:runic_anvil');
+  f.put(core,0,63);
+  f.items.push(new f.ItemStack('minecraft:elytra'),new f.ItemStack(CONFIG.runes.warrior.id));
+  f.player.answers=[{selection:5}];
+  f.emit('before.playerInteractWithBlock',{player:f.player,block,isFirstEvent:true});await f.flush();
+  assert.equal(f.screens[0].icons[6],'');assert.equal(f.items[0].getLore().length,0);
+  assert.equal(f.items[1].amount,1);
+});
+
+test('elytra já infundida mantém a bigorna aberta até o X',async()=>{
+  const f=await machines(),block=f.put('enormousbedrock:runic_anvil');
+  f.put(core,0,63);
+  const rune=CONFIG.runes.sorcerer;
+  f.items.push(new f.ItemStack('minecraft:elytra'),new f.ItemStack(rune.id));
+  f.items[0].setLore([rune.name]);
+  f.player.answers=[{selection:1},{selection:5},{canceled:true,cancelationReason:'UserClosed'},{selection:9},{selection:0}];
+  f.emit('before.playerInteractWithBlock',{player:f.player,block,isFirstEvent:true});await f.flush();
+  assert.equal(f.forms.length,4);
+  assert.ok(f.forms.every(form=>form[1].includes('Sem combinação')));
+  assert.equal(f.player.answers.length,1);
+  assert.deepEqual([...f.items[0].getLore()],[rune.name]);
+  assert.equal(f.items[1].amount,1);
+});
+
+test('altar mantém seleção ao voltar e atualiza saldo e ofertas após confirmar',async()=>{
   const f=await altar(),block=f.put('enormousbedrock:rune_altar');
   f.put(core,0,63);
-  f.items.push(new f.ItemStack(CONFIG.runeForge.emptyRune),new f.ItemStack('minecraft:piston',13));
-  f.items[1].nameTag='13 pistões';
-  f.player.answers=[{selection:27},{selection:40},{selection:27},{canceled:true}];
+  f.items.push(new f.ItemStack(CONFIG.runeForge.emptyRune,2),new f.ItemStack('minecraft:soul_sand',2));
+  f.player.answers=[{selection:0},{canceled:true,cancelationReason:'UserClosed'},{selection:5},
+    {selection:5},{selection:9},{selection:0}];
   f.emit('before.playerInteractWithBlock',{player:f.player,block,isFirstEvent:true});await f.flush();
-  assert.equal(f.forms[0][28],'13 pistões');
-  assert.equal(f.forms[0][69],'13');
-  assert.equal(f.screens[0].icons[28],String(33*65536));
-  assert.equal(f.forms[1][39],'§7◇');
-  assert.equal(f.forms[2][40],'');
-  assert.equal(f.forms[3][27],'Runa vazia');
-  assert.equal(f.items[0].amount,1);assert.equal(f.player.level,30);
+  assert.equal(f.forms.length,5);
+  assert.match(f.forms[2][5],/ENCANTAR/);
+  assert.match(f.forms[3][5],/Selecione/);
+  assert.match(f.forms[3][8],/25/);
+  assert.equal(f.player.answers.length,1);
+  assert.equal(f.items[0].amount,1);assert.equal(f.items[1].amount,1);
+  assert.equal(f.player.level,25);
+});
+
+test('bigorna vazia aceita cliques inativos e cede a tela quando o cliente está ocupado',async()=>{
+  const f=await machines(),block=f.put('enormousbedrock:runic_anvil');
+  f.put(core,0,63);
+  f.player.answers=[{selection:0},{selection:1},{selection:5},{canceled:true,cancelationReason:'UserBusy'},{selection:9}];
+  f.emit('before.playerInteractWithBlock',{player:f.player,block,isFirstEvent:true});await f.flush();
+  assert.equal(f.forms.length,4);assert.equal(f.player.answers.length,1);
+});
+
+const copper='enormousbedrock:copper_hopper';
+const copperPhases=['','exposed_','tarnished_','weathered_','oxidized_'];
+function mockBuffer(f){
+  const slots=Array(5),sounds=[];
+  const container={size:5,get emptySlotsCount(){return 5-slots.filter(Boolean).length;},
+    getItem:i=>slots[i],setItem:(i,v)=>slots[i]=v,
+    addItem(v){slots[0]=v;},transferItem(i,to){to.setItem(1,slots[i]);slots[i]=undefined;}};
+  const storage={typeId:'enormousbedrock:copper_storage',id:'fixed',isValid:true,dimension:f.dim,
+    teleport(pos){this.location=pos;},triggerEvent(id){this.activeEvent=id;},
+    location:{x:0.5,y:64.5,z:0.5},getComponent:()=>({container}),remove(){this.isValid=false;}};
+  f.dim.spawnEntity=()=>storage;
+  f.dim.getEntities=({type})=>type===storage.typeId?[storage]:[];
+  f.dim.playSound=id=>sounds.push(id);
+  return {slots,sounds,storage};
+}
+async function farm(id=copper){
+  const f=await load('systems/world/copper_hopper.js');
+  const hopper=f.put(id),source=f.put('minecraft:chest',0,63),target=f.put('minecraft:barrel',0,65);
+  function inventory(block){
+    const slots=[undefined,undefined];
+    const container={size:2,getItem:i=>slots[i],setItem(i,value){slots[i]=value;}};
+    block.getComponent=k=>k==='minecraft:inventory'?{container}:undefined;
+    return slots;
+  }
+  const input=inventory(source),output=inventory(target);
+  const data=mockBuffer(f);let tick,breakBlock;
+  f.emit('system.startup',{blockComponentRegistry:{registerCustomComponent(key,c){
+    if(key==='enormousbedrock:copper_idle')return;
+    assert.equal(key,'enormousbedrock:copper_flow');tick=()=>c.onTick({block:hopper});breakBlock=()=>c.onBreak({block:hopper});
+  }}});
+  async function use(itemStack){
+    f.items[0]=itemStack;
+    const event={block:hopper,player:f.player,itemStack,isFirstEvent:true};
+    f.emit('before.playerInteractWithBlock',event);await f.flush();
+    return event.cancel;
+  }
+  return Object.assign(f,data,{hopper,source,target,input,output,tick,use,breakBlock});
+}
+
+test('funil de cobre: dez variantes, loot próprio, cinco texturas RGBA ou RGB de 32 e apenas quatro estágios ativos',()=>{
+  const atlas=jsonAt(rp,'textures/terrain_texture.json').texture_data;
+  for(const wax of ['','waxed_'])for(const phase of copperPhases){
+    const name=wax+phase+'copper_hopper';
+    const block=jsonAt(bp,'blocks/'+name+'.json')['minecraft:block'];
+    const c=block.components;
+    assert.equal(c['minecraft:geometry'],'geometry.eb_copper_hopper');
+    assert.equal(!!c['minecraft:tick'],phase!=='oxidized_');
+    assert.ok(c[phase==='oxidized_'?'enormousbedrock:copper_idle':'enormousbedrock:copper_flow']);assert.equal(c['minecraft:redstone_consumer'].min_power,0);
+    assert.equal(jsonAt(bp,c['minecraft:loot']).pools[0].entries[0].name,block.description.identifier);
+    const key=c['minecraft:material_instances']['*'].texture;
+    const img=readFileSync(new URL(atlas[key].textures+'.png',rp));
+    assert.equal(img.readUInt32BE(16),32);assert.equal(img.readUInt32BE(20),32);
+    if(wax)assert.equal(jsonAt(bp,'recipes/'+name+'.json')['minecraft:recipe_shapeless'].result.item,block.description.identifier);
+  }
+  const cubes=jsonAt(rp,'models/blocks/copper_hopper.geo.json')['minecraft:geometry'][0].bones[0].cubes;
+  assert.ok(cubes.some(c=>c.origin[1]===12&&c.size.join()==='4,4,4'));
+  assert.equal(cubes.filter(c=>c.origin[1]===0).length,4);
+});
+
+test('funil de cobre: uma unidade por ciclo para cima, nunca para os lados',async()=>{
+  const f=await farm();
+  f.input[0]=new f.ItemStack('minecraft:carrot',3);
+  f.output[1]=new f.ItemStack('minecraft:carrot',63);
+  f.tick();assert.equal(f.output[1].amount,64);assert.equal(f.input[0].amount,2);
+  f.tick();assert.equal(f.output[0].amount,1);
+  f.put('minecraft:chest',1,64).getComponent=()=>assert.fail('saída lateral');
+  f.target.getComponent=()=>undefined;f.tick();assert.equal(f.input[0],undefined);assert.equal(f.slots[0].amount,1);
+});
+
+test('funil de cobre: saída cheia ou falha na retirada não perde nem duplica',async()=>{
+  const f=await farm();
+  f.output.fill(new f.ItemStack('minecraft:dirt',64));
+  f.input[0]=new f.ItemStack('minecraft:gold_ingot',5);f.tick();
+  assert.equal(f.input[0].amount,4);assert.equal(f.slots[0].amount,1);
+  f.output[1]=undefined;
+  f.source.getComponent('minecraft:inventory').container.setItem=()=>{throw Error('negado');};
+  assert.throws(f.tick,/negado/);
+  assert.equal(f.output[1],undefined);assert.equal(f.input[0].amount,4);assert.equal(f.slots[0].amount,1);
+});
+
+test('funil de cobre: itens soltos apenas na célula inferior, mantendo metadados e sobra',async()=>{
+  const f=await farm();
+  f.source.getComponent=()=>undefined;
+  const stack=new f.ItemStack('minecraft:apple',7);stack.nameTag='Colheita';
+  const near={dimension:f.dim,isValid:true,location:{x:.5,y:63.1,z:.5},getComponent:()=>({itemStack:stack}),remove(){this.isValid=false;}};
+  const side={...near,location:{x:1.01,y:63.5,z:.5}};
+  const low={...near,location:{x:.5,y:62.99,z:.5}};
+  f.dim.getEntities=()=>[side,low,near];
+  f.output[0]=stack.clone();f.output[0].amount=62;
+  f.output[1]=new f.ItemStack('minecraft:dirt',64);
+  f.tick();assert.ok(!near.isValid&&side.isValid&&low.isValid);
+  assert.equal(f.output[0].amount,63);assert.equal(f.slots[0].amount,6);assert.equal(f.slots[0].nameTag,'Colheita');
+});
+
+test('funil de cobre: recusa de remoção da entidade desfaz a inserção',async()=>{
+  const f=await farm();f.source.getComponent=()=>undefined;
+  const stack=new f.ItemStack('minecraft:apple',7);
+  f.output[0]=stack.clone();f.output[0].amount=63;f.output[1]=new f.ItemStack('minecraft:dirt',64);
+  f.slots.fill(new f.ItemStack('minecraft:dirt',64));f.slots[0]=f.output[0];
+  f.dim.getEntities=()=>[{dimension:f.dim,isValid:true,location:{x:.5,y:63.2,z:.5},getComponent:()=>({itemStack:stack}),remove(){throw Error('negado');}}];
+  assert.throws(f.tick,/negado/);assert.equal(f.drops.length,0);assert.equal(f.output[0].amount,63);
+});
+
+test('funil de cobre: avanço de fase, cera e raspagem com machado',async()=>{
+  const f=await farm();f.player.isSneaking=true;f.roll=0;
+  for(const phase of copperPhases.slice(1)){
+    f.tick();assert.equal(f.hopper.typeId,'enormousbedrock:'+phase+'copper_hopper');
+  }
+  f.input[0]=new f.ItemStack('minecraft:bone',4);
+  assert.ok(await f.use(new f.ItemStack('minecraft:honeycomb',2)));
+  assert.equal(f.items[0].amount,1);f.tick();assert.equal(f.output[0],undefined);
+  const axe=new f.ItemStack('minecraft:iron_axe');
+  const wear={damage:0,maxDurability:100};axe.getComponent=()=>wear;
+  await f.use(axe);assert.equal(f.hopper.typeId,'enormousbedrock:oxidized_copper_hopper');
+  await f.use(axe);assert.equal(f.hopper.typeId,'enormousbedrock:weathered_copper_hopper');
+  assert.equal(wear.damage,2);
+  assert.deepEqual(f.sounds,['copper.wax.on','copper.wax.off','scrape']);
+  assert.equal(f.particles.filter(p=>p.id==='minecraft:wax_particle').length,54);
+  await f.use(new f.ItemStack('minecraft:honeycomb'));f.tick();
+  assert.equal(f.hopper.typeId,'enormousbedrock:waxed_weathered_copper_hopper');
+  assert.equal(f.items[0],undefined);assert.equal(f.input[0].amount,3);
+});
+
+test('funil de cobre: versões oxidadas não consultam origem ou destino',async()=>{
+  for(const prefix of ['','waxed_']){
+    const f=await farm('enormousbedrock:'+prefix+'oxidized_copper_hopper');
+    f.dim.getBlock=()=>assert.fail('funil oxidado consultou blocos');
+    f.dim.getEntities=()=>assert.fail('funil oxidado consultou itens');f.tick();
+  }
+});
+
+test('funil de cobre: consulta o destino cheio uma vez por ciclo e ignora bloco descarregado',async()=>{
+  const f=await farm();
+  f.input.fill(new f.ItemStack('minecraft:bone',32));
+  f.output.fill(new f.ItemStack('minecraft:stone',64));
+  const bag=f.target.getComponent('minecraft:inventory').container;
+  let queries=0;
+  bag.getItem=i=>{queries++;return f.output[i];};
+  f.tick();assert.equal(queries,2);
+  f.dim.getBlock=()=>{throw new Error('chunk descarregado');};
+  f.tick();assert.equal(queries,2);assert.equal(f.input[0].amount,31);assert.equal(f.slots[0].amount,1);
+});
+
+test('tiers I, II e III coexistem. Mesmo tier é bloqueado nos dois caminhos',async()=>{
+  const f=await machines(),anvil=f.put('enormousbedrock:runic_anvil');
+  f.put(core,0,63);
+  f.items.push(inscribed(f,'mace','guardian'),...['warrior','noble','emperor'].map(n=>new f.ItemStack(CONFIG.runes[n].id)));
+  f.player.answers=[{selection:5},{selection:5},{selection:5},{selection:9}];
+  f.emit('before.playerInteractWithBlock',{player:f.player,block:anvil,isFirstEvent:true});await f.flush();
+  assert.deepEqual([...f.items[0].getLore()],['guardian','noble','emperor'].map(n=>CONFIG.runes[n].name));
+  assert.equal(f.items[1].amount,1);
+  const gear=dropped(f,'minecraft:mace'),rune=dropped(f,CONFIG.runes.warrior.id);
+  gear.stack=f.items[0];f.dim.getEntities=()=>[gear,rune];f.tick(anvil);
+  assert.equal(f.drops.length,0);assert.ok(!gear.removed&&!rune.removed);
+});
+test('Feiticeiro soma 15 por peça e limita o saldo ao retirar',async()=>{
+  const f=await load('systems/mana.js');
+  f.gear.Head=inscribed(f,'iron_helmet','sorcerer');
+  f.gear.Chest=inscribed(f,'elytra','sorcerer');
+  f.timers[0][0]();assert.equal(f.props.get('mana_max'),CONFIG.mana.max_base+15);
+  f.props.set('mana_current',CONFIG.mana.max_base+15);delete f.gear.Head;
+  f.timers[0][0]();assert.equal(f.props.get('mana_current'),CONFIG.mana.max_base);
+});
+test('escudo combina os três tiers e repara sem ultrapassar o máximo',async()=>{
+  const f=await load('systems/rune_armor.js');
+  f.player.isSneaking=true;
+  const shield=f.gear.Offhand=inscribed(f,'shield','guardian','tinker','immortal');
+  const part={damage:1,maxDurability:200};shield.getComponent=()=>part;
+  for(let i=0;i<40;i++) f.timers[0][0]();
+  assert.equal(part.damage,0);
+  assert.deepEqual(f.effects.slice(0,2).map(a=>a[0]),['speed','regeneration']);
+});
+test('Diabo recupera o mesmo peitoral uma vez, no local da morte',async()=>{
+  const f=await load('systems/rune_armor.js');
+  const chest=f.gear.Chest=inscribed(f,'iron_chestplate','devil');
+  const part={damage:10,maxDurability:100};chest.getComponent=()=>part;
+  chest.setDynamicProperty('eb_chest_id','x');
+  f.emit('before.entityHurt',{hurtEntity:f.player});
+  f.emit('entityDie',{deadEntity:f.player});delete f.gear.Chest;
+  f.items[3]=chest;let count=0;
+  f.player.teleport=(where,options)=>{count++;assert.equal(where.y,64);assert.equal(options.dimension,f.dim);};
+  f.emit('playerSpawn',{player:f.player});f.emit('playerSpawn',{player:f.player});
+  assert.equal(count,1);assert.equal(f.gear.Chest,chest);assert.equal(part.damage,99);assert.equal(f.items[3],undefined);
+});
+test('flecha Artífice + Imortal paga 1 e 10 uma vez e arco Imperador acelera',async()=>{
+  const f=await load('systems/rune_projectiles.js');
+  const bow=f.gear.Mainhand=inscribed(f,'bow','emperor');
+  const arrow=f.items[1]=inscribed(f,'arrow','tinker','immortal');
+  f.props.set('mana_current',11);f.player.getViewDirection=()=>({x:1,y:0,z:0});
+  f.emit('itemStartUse',{source:f.player,itemStack:bow});delete f.items[1];
+  let speed;const projectile={typeId:'minecraft:arrow',isValid:true,id:'a',getComponent:()=>({owner:f.player,shoot:v=>speed=v.x})};
+  f.emit('entitySpawn',{entity:projectile});await f.flush();
+  assert.equal(speed,3);assert.equal(f.items[1],arrow);assert.equal(f.props.get('mana_current'),10);
+  const mob={isValid:true,getComponent:()=>({hasTypeFamily:t=>t==='undead'}),kill(){}};
+  f.api.markImpact(projectile,mob);f.api.markImpact(projectile,mob);
+  assert.equal(f.props.get('mana_current'),0);
+});
+test('Imperador repete o saque somente com ferramenta adequada',async()=>{
+  const f=await load('systems/combat.js');
+  f.world.getLootTableManager=()=>({generateLootFromBlockPermutation:()=>[new f.ItemStack('minecraft:cobblestone')]});
+  for(const name of ['iron_hoe','iron_pickaxe']){
+    const block=f.put('minecraft:stone');
+    f.emit('playerBreakBlock',{player:f.player,block,brokenBlockPermutation:block.permutation,
+      itemStackBeforeBreak:inscribed(f,name,'emperor')});
+  }
+  assert.equal(f.drops.length,1);
+});
+
+test('Guardião e Imortal somam três corações úteis e Feiticeiro concede XP',async()=>{
+  const f=await load('systems/rune_armor.js');
+  f.gear.Head=inscribed(f,'iron_helmet','guardian','immortal');
+  f.components.health={currentValue:28,effectiveMax:28,setCurrentValue(v){this.currentValue=v;}};
+  f.timers[0][0]();
+  assert.equal(f.effects[0][0],'health_boost');assert.equal(f.effects[0][2].amplifier,1);
+  assert.equal(f.components.health.currentValue,26);
+  const g=await load('systems/combat.js');
+  g.gear.Mainhand=inscribed(g,'mace','sorcerer');
+  let xp=0;g.player.addExperience=n=>xp+=n;
+  g.emit('entityDie',{deadEntity:{id:'z',typeId:'minecraft:zombie'},damageSource:{damagingEntity:g.player,cause:'entityAttack'}});
+  assert.equal(xp,5);
+});
+test('Coragem expira e o capacete de Imperador cancela ataque de morto-vivo',async()=>{
+  const f=await load('systems/combat.js');
+  f.gear.Head=inscribed(f,'golden_helmet','emperor');
+  const attacker={isValid:true,getComponent:()=>({hasTypeFamily:n=>n==='undead'})};
+  const e={hurtEntity:f.player,damage:5,damageSource:{damagingEntity:attacker}};
+  f.emit('before.entityHurt',e);assert.ok(e.cancel);
+  f.gear.Mainhand=inscribed(f,'mace','emperor');
+  const tags=new Set();f.components.health={};
+  const target={...f.player,id:'q',addTag:t=>tags.add(t),removeTag:t=>tags.delete(t)};
+  f.emit('before.playerInteractWithEntity',{player:f.player,target,itemStack:f.gear.Mainhand});
+  await f.flush();assert.equal(tags.size,1);assert.equal(f.effects[0][0],'strength');
+  f.system.currentTick=200;f.timers.find(([,t])=>t===10)[0]();assert.equal(tags.size,0);
+});
+test('Artífice explode sem alterar blocos e não cobra nem duplica uma flecha comum',async()=>{
+  const f=await load('systems/rune_projectiles.js');
+  f.gear.Mainhand=inscribed(f,'crossbow','tinker');
+  const projectile={typeId:'minecraft:arrow',isValid:true,id:'a',getComponent:()=>({owner:f.player})};
+  f.emit('entitySpawn',{entity:projectile});
+  let damage=0;const mob={id:'z',isValid:true,dimension:f.dim,location:pos,getComponent:()=>({}),applyDamage:n=>damage+=n};
+  f.dim.getEntities=()=>[mob];f.dim.createExplosion=()=>assert.fail();
+  f.api.markImpact(projectile,mob);f.api.markImpact(projectile,mob);
+  await f.flush();assert.equal(damage,6);assert.equal(f.items.length,0);
+});
+
+test('funil de cobre: interação nativa livre, inclusive oxidado',async()=>{
+  for(const id of [copper,'enormousbedrock:oxidized_copper_hopper']){
+    const f=await farm(id);
+    const event={player:f.player,target:f.storage};
+    f.emit('before.playerInteractWithEntity',event);await f.flush();
+    assert.ok(!event.cancel);assert.equal(f.forms.length,0);
+    assert.ok(!await f.use(undefined));
+  }
+});
+test('trocas por setType não esvaziam a entidade, mesmo com onBreak síncrono ou diferido',async()=>{
+  const f=await farm();
+  f.player.isSneaking=true;
+  f.storage.teleport=pos=>f.storage.location=pos;
+  const piece=inscribed(f,'mace','guardian','sorcerer');piece.nameTag='Relíquia';
+  f.slots[3]=piece;
+  const set=id=>{f.breakBlock();f.hopper.typeId=id;};
+  f.hopper.setType=set;
+  f.roll=0;f.tick();
+  const wax={player:f.player,target:f.storage,itemStack:f.items[0]=new f.ItemStack('minecraft:honeycomb')};
+  f.emit('before.playerInteractWithEntity',wax);assert.ok(wax.cancel);await f.flush();
+  assert.equal(f.hopper.typeId,'enormousbedrock:waxed_exposed_copper_hopper');
+  const axe=new f.ItemStack('minecraft:iron_axe');axe.getComponent=()=>({damage:0,maxDurability:30});
+  await f.use(axe);await f.use(axe);assert.equal(f.hopper.typeId,copper);
+  f.breakBlock();await f.flush();
+  f.emit('entityLoad',{entity:f.storage});await f.flush();
+  assert.equal(f.storage.location.y,64.14);
+  assert.equal(f.slots[3],piece);assert.equal(f.drops.length,0);assert.ok(f.storage.isValid);
+});
+test('funil de cobre: bloqueio externo, retomada e exceção de nível 1 só para núcleo',async()=>{
+  const f=await farm();
+  f.input[0]=new f.ItemStack('minecraft:stone',4);
+  f.slots[0]=new f.ItemStack('minecraft:stone',3);
+  let power=1;f.hopper.getRedstonePower=()=>power;
+  f.tick();assert.equal(f.output[0],undefined);assert.equal(f.input[0].amount,4);
+  f.put(core,1,64);power=15;f.tick();assert.equal(f.output[0],undefined);
+  power=1;f.tick();assert.equal(f.output[0].amount,1);
+  f.put('minecraft:redstone_wire',-1,64).getRedstonePower=()=>1;
+  f.tick();assert.equal(f.output[0].amount,1);
+  power=0;f.tick();assert.equal(f.output[0].amount,2);
+});
+test('funil de cobre: cinco posições, cera, quebra e conteúdo sem duplicar',async()=>{
+  const f=await farm();
+  f.slots.fill(new f.ItemStack('minecraft:stone',64));
+  f.target.getComponent=()=>undefined;
+  f.input[0]=new f.ItemStack('minecraft:apple',2);
+  f.tick();assert.equal(f.input[0].amount,2);
+  f.player.isSneaking=true;await f.use(new f.ItemStack('minecraft:honeycomb'));
+  assert.equal(f.slots[4].amount,64);
+  f.hopper.typeId='minecraft:air';f.breakBlock();f.breakBlock();await f.flush();assert.equal(f.drops.length,5);
+  assert.equal(f.storage.isValid,false);assert.ok(f.slots.every(v=>!v));
+});
+test('núcleo atrai para baixo do funil de cobre, coleta e respeita o bloqueio',async()=>{
+  const f=await machines(),origin=f.put(core,1,64),hopper=f.put(copper);
+  const {slots,storage}=mockBuffer(f);
+  const stack=new f.ItemStack('minecraft:apple',4);
+  const item={isValid:true,location:{x:.5,y:67,z:.5},teleport(p){this.location=p;},
+    getComponent:()=>({itemStack:stack}),remove(){this.isValid=false;}};
+  f.dim.getEntities=({type})=>type===storage.typeId?[storage]:[item];
+  hopper.getRedstonePower=()=>15;f.tick(origin);assert.equal(item.location.y,67);
+  hopper.getRedstonePower=()=>1;
+  for(let i=0;i<10&&item.isValid;i++)f.tick(origin);
+  assert.ok(item.location.y<64);assert.deepEqual(slots[0],stack);assert.equal(item.isValid,false);
+});
+test('funil usa inventário de cinco slots sem formulário no RP ou BP',()=>{
+  const props=jsonAt(bp,'entities/copper_storage.json')['minecraft:entity'].components;
+  assert.equal(props['minecraft:inventory'].inventory_size,5);
+  assert.equal(props['minecraft:inventory'].container_type,'hopper');
+  assert.ok(props['minecraft:persistent']);assert.ok(props['minecraft:collision_box'].width>0);
+  assert.doesNotMatch(JSON.stringify(jsonAt(rp,'ui/server_form.json')),/eb_hopper|Funil de Cobre/);
+  assert.doesNotMatch(readFileSync(new URL('scripts/systems/world/copper_hopper.js',bp),'utf8'),/ActionFormData/);
+});
+const cartId='enormousbedrock:copper_hopper_minecart';
+test('carrinho de cobre: receita, trilhos e inventário nativo, sem sucção de cima',()=>{
+  const parts=jsonAt(bp,'entities/copper_hopper_minecart.json')['minecraft:entity'].components;
+  assert.equal(parts['minecraft:inventory'].inventory_size,5);
+  assert.equal(parts['minecraft:inventory'].container_type,'minecart_hopper');
+  assert.ok(parts['minecraft:rail_movement']);assert.ok(!parts['minecraft:item_hopper']);
+  const recipe=jsonAt(bp,'recipes/copper_hopper_minecart.json')['minecraft:recipe_shaped'];
+  assert.equal(recipe.key.F.item,copper);assert.equal(recipe.result.item,cartId);
+  const placer=jsonAt(bp,'items/copper_hopper_minecart.json')['minecraft:item'].components['minecraft:entity_placer'];
+  assert.equal(placer.entity,cartId);assert.equal(placer.use_on.length,4);
+});
+test('carrinho de cobre: saída superior, pausa, retomada, recarga e intervalo entre unidades',async()=>{
+  const f=await load('systems/world/copper_cart.js');
+  const {storage,slots}=mockBuffer(f);storage.typeId=cartId;storage.id='cart';
+  const rail=f.put('minecraft:activator_rail');
+  let active=true;rail.permutation.getState=()=>active;
+  const chest=f.put('minecraft:chest',0,63),out=f.put('minecraft:barrel',0,65);
+  const source=[new f.ItemStack('minecraft:carrot',4)],dest=[];
+  for(const [block,items] of [[chest,source],[out,dest]]){
+    block.getComponent=()=>({container:{size:1,getItem:i=>items[i],setItem:(i,v)=>items[i]=v}});
+  }
+  f.emit('entitySpawn',{entity:storage});f.emit('entityLoad',{entity:storage});
+  const tick=n=>{f.system.currentTick=n;f.timers[0][0]();};
+  tick(2);assert.equal(source[0].amount,4);
+  active=false;tick(4);tick(6);assert.equal(dest[0].amount,1);
+  tick(12);assert.equal(dest[0].amount,2);assert.equal(source[0].amount,2);
+  out.getComponent=()=>undefined;tick(20);assert.equal(slots[0].amount,1);
+  storage.isValid=false;tick(28);assert.equal(source[0].amount,1);
+});
+
+test('funil: limpa o nome flutuante antigo e preserva o acesso agachado',async()=>{
+  const f=await farm();
+  f.storage.nameTag='Funil de Cobre';
+  f.emit('entityLoad',{entity:f.storage});await f.flush();
+  assert.equal(f.storage.nameTag,'');
+  const props=jsonAt(bp,'entities/copper_storage.json')['minecraft:entity'].components;
+  assert.equal(props['minecraft:damage_sensor'].triggers[0].deals_damage,'no');
+  f.player.getBlockFromViewDirection=()=>({block:f.hopper});
+  f.player.isSneaking=true;
+  const tick=f.timers.find(([,t])=>t===1)[0];
+  for(const tool of ['minecraft:honeycomb','minecraft:iron_axe','minecraft:iron_axe']){
+    const held=f.gear.Mainhand=f.items[0]=new f.ItemStack(tool);
+    held.getComponent=()=>({damage:1,maxDurability:200});
+    tick();assert.equal(f.storage.activeEvent,'enormousbedrock:expose_block');
+    const event={block:f.hopper,player:f.player,isFirstEvent:true};
+    f.emit('before.playerInteractWithBlock',event);await f.flush();
+    if(tool.includes('honeycomb'))assert.match(f.hopper.typeId,/waxed/);
+    else assert.equal(f.hopper.typeId,copper);
+    delete f.gear.Mainhand;tick();
+    assert.equal(f.storage.activeEvent,'enormousbedrock:restore_inventory');
+  }
+});
+test('carrinho: somente oito entradas de cobre e uma saída sem oxidação',()=>{
+  const files=readdirSync(new URL('recipes/',bp)).filter(n=>n.endsWith('copper_hopper_minecart.json'));
+  const allowed=new Set();
+  for(const wax of ['','waxed_'])for(const phase of copperPhases.slice(0,4))
+    allowed.add('enormousbedrock:'+wax+phase+'copper_hopper');
+  assert.equal(files.length,8);
+  for(const file of files){
+    const r=jsonAt(bp,'recipes/'+file)['minecraft:recipe_shaped'];
+    assert.ok(allowed.delete(r.key.F.item));
+    assert.equal(r.unlock[0].item,r.key.F.item);
+    assert.equal(r.key.C.item,'minecraft:minecart');assert.equal(r.result.item,cartId);
+    assert.equal(r.description.identifier,r.key.F.item+'_minecart');
+  }
+  assert.equal(allowed.size,0);
+});
+test('carrinho: ícone próprio 32x32 e animação sem vetores de trilho vanilla',()=>{
+  const icon=jsonAt(bp,'items/copper_hopper_minecart.json')['minecraft:item'].components['minecraft:icon'];
+  assert.equal(icon,cartId);
+  const path=jsonAt(rp,'textures/item_texture.json').texture_data[icon].textures;
+  const pic=readFileSync(new URL(path+'.png',rp));
+  assert.equal(pic.readUInt32BE(16),32);assert.equal(pic.readUInt32BE(20),32);
+  const client=jsonAt(rp,'entity/copper_hopper_minecart.entity.json');
+  const animations=jsonAt(rp,'animations/copper_cart.animation.json');
+  assert.doesNotMatch(JSON.stringify([client,animations]),/animation.minecart.move|rail_offset|rail_rotation/);
+  const bones=animations.animations['animation.eb.copper_cart'].bones;
+  assert.deepEqual(bones.hopper_mount.rotation,bones.bottom.rotation);
+  const model=jsonAt(rp,'models/blocks/copper_hopper.geo.json')['minecraft:geometry'][0];
+  assert.equal(model.bones.find(b=>b.name==='hopper').parent,'hopper_mount');
+  assert.deepEqual(model.bones.find(b=>b.name==='hopper_mount').pivot,[0,6,0]);
+});
+
+test('carrinho de cobre: faixa exclusiva com quatro lados e movimento da carroceria',()=>{
+  const client=jsonAt(rp,'entity/copper_hopper_minecart.entity.json')['minecraft:client_entity'].description;
+  const rc=jsonAt(rp,'render_controllers/copper_cart.render_controllers.json').render_controllers;
+  const name='controller.render.eb.copper_band';
+  assert.ok(client.render_controllers.includes(name));
+  assert.equal(rc[name].geometry,'Geometry.band');
+  assert.deepEqual(rc[name].textures,['Texture.copper']);
+  const model=jsonAt(rp,'models/entity/copper_band.geo.json')['minecraft:geometry'][0];
+  assert.equal(model.description.identifier,client.geometry.band);
+  const band=model.bones[0];
+  assert.equal(band.cubes.filter(c=>c.size[0]>15||c.size[2]>15).length,4);
+  const bones=jsonAt(rp,'animations/copper_cart.animation.json').animations['animation.eb.copper_cart'].bones;
+  assert.deepEqual(bones[band.name].rotation,bones.bottom.rotation);
+});
+
+test('funil: em pé preserva inventário e ferramenta. Shift libera a face e soltar restaura o acesso',async()=>{
+  const f=await farm();
+  const tick=f.timers.find(([,t])=>t===1)[0];
+  f.player.getBlockFromViewDirection=()=>({block:f.hopper});
+  for(const id of ['honeycomb','iron_axe','stone']){
+    f.player.isSneaking=false;
+    const item=f.gear.Mainhand=new f.ItemStack('minecraft:'+id);
+    const event={player:f.player,target:f.storage,itemStack:item};
+    tick();f.emit('before.playerInteractWithEntity',event);
+    assert.ok(!event.cancel);assert.ok(!await f.use(item));assert.equal(f.hopper.typeId,copper);
+    assert.equal(f.items[0],item);
+    f.player.isSneaking=true;tick();
+    assert.equal(f.storage.activeEvent,'enormousbedrock:expose_block');
+    if(id==='stone')assert.ok(!await f.use(item));
+    f.player.isSneaking=false;tick();assert.equal(f.storage.activeEvent,'enormousbedrock:restore_inventory');
+  }
+});
+test('carrinho: dez estados de trilho, subida em outra célula Y e curva sem giro de 180 graus',async()=>{
+  const f=await load('systems/world/copper_cart.js');
+  const {storage}=mockBuffer(f);
+  const values=new Map();let writes=0;
+  Object.assign(storage,{typeId:cartId,getProperty:k=>values.get(k),setProperty(k,v){values.set(k,v);writes++;}});
+  const rail=f.put('minecraft:rail');f.put('minecraft:air',0,65);
+  let state=1;rail.permutation.getState=()=>state;
+  f.emit('entitySpawn',{entity:storage});
+  const tick=()=>{f.system.currentTick+=2;f.timers[0][0]();};
+  const yaw=()=>values.get('enormousbedrock:track_yaw')??0;
+  const slope=()=>values.get('enormousbedrock:track_slope');
+  for(const [code,angle,grade] of [[1,0,0],[6,-45,0],[0,90,0],[7,45,0],[8,-45,0],[9,45,0],[2,0,-45],[3,0,45],[4,90,45],[5,90,-45]]){
+    state=code;storage.location.y=code===3?65.05:64.5;
+    const prior=yaw();tick();
+    const turns=(yaw()-angle)/180;
+    assert.ok(Number.isInteger(turns));
+    assert.equal(slope() || 0,(grade*(turns%2?-1:1)) || 0);
+    const diff=Math.abs(prior-yaw());assert.ok(Math.min(diff,360-diff)<=90);
+    const count=writes;tick();assert.equal(writes,count);
+  }
+  const props=jsonAt(bp,'entities/copper_hopper_minecart.json')['minecraft:entity'].description.properties;
+  const client=jsonAt(rp,'entity/copper_hopper_minecart.entity.json')['minecraft:client_entity'].description;
+  for(const key of values.keys()){
+    assert.ok(props[key].client_sync);
+    assert.ok(client.scripts.pre_animation.some(x=>x.includes(key)));
+  }
+});
+
+test('carrinho: o modelo aplica os ângulos da via sem compensar a rotação duas vezes',()=>{
+  const scripts=jsonAt(rp,'entity/copper_hopper_minecart.entity.json')['minecraft:client_entity'].description.scripts;
+  const bones=jsonAt(rp,'animations/copper_cart.animation.json').animations['animation.eb.copper_cart'].bones;
+  assert.deepEqual(scripts.pre_animation,[
+    "v.eb_yaw = q.property('enormousbedrock:track_yaw');",
+    "v.eb_slope = q.property('enormousbedrock:track_slope');"
+  ]);
+  for(const name of ['bottom','copper_band','hopper_mount'])
+    assert.deepEqual(bones[name].rotation.slice(1),['v.eb_yaw','v.eb_slope']);
+});
+test('carrinho: cada curva mantém 45 graus inclusive em ticks sem transferência',async()=>{
+  for(const [into,corner,out] of [[1,6,0],[0,7,1],[1,8,0],[0,9,1]]){
+    const f=await load('systems/world/copper_cart.js');
+    const {storage}=mockBuffer(f);
+    const props=new Map();
+    Object.assign(storage,{typeId:cartId,getProperty:k=>props.get(k),setProperty:(k,v)=>props.set(k,v)});
+    const rail=f.put('minecraft:rail');
+    f.emit('entitySpawn',{entity:storage});
+    const angles=[into,corner,corner,out].map(state=>{
+      f.system.currentTick++;
+      rail.permutation.getState=()=>state;
+      f.timers[0][0]();
+      return props.get('enormousbedrock:track_yaw')??0;
+    });
+    const [a,b,c,d]=angles;
+    assert.equal(b,c);assert.equal(Math.abs(b-a),45);
+    assert.equal(d-c,b-a);
+  }
+});
+test('funil novo não recebe etiqueta flutuante',async()=>{
+  const f=await farm();f.dim.getEntities=()=>[];f.storage.nameTag='';
+  f.tick();assert.equal(f.storage.nameTag,'');
+  for(const lang of ['pt_BR','en_US']){
+    const text=readFileSync(new URL('texts/'+lang+'.lang',rp),'utf8');
+    assert.match(text,/entity\.enormousbedrock:copper_storage\.name=.+/);
+  }
 });

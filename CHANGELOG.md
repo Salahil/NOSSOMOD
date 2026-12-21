@@ -1,5 +1,81 @@
 # Enormous Bedrock
 
+## 4.7.0 — Marco das runas e do transporte de cobre
+
+**Features novas nesta entrega: 0. Acumulado pós-marco: 0.**
+
+- O ciclo anterior fechou com cinco novidades: menus rúnicos, funil de cobre, combinações por tier, inventário do funil e carrinho com funil de cobre.
+- A rodada em jogo da 3.7.4 confirmou curvas, rampas, alinhamento da faixa e do funil, transporte, redstone, sucção e interação com Shift. Nenhum erro relatado no log.
+- Permanecem pendentes os funis antigos e o título “Desconhecido” no inventário. Este marco mantém as mecânicas da 3.7.4.
+
+## 3.7.4 — Orientação do carrinho e etiqueta do funil
+
+**Features novas nesta entrega: 0. Acumulado pós-marco: 5.**
+
+- O carrinho aplica diretamente os ângulos do trilho, com o sinal da inclinação corrigido nos dois eixos. O funil deixa de receber nome flutuante e limpa a etiqueta antiga ao carregar.
+
+## 3.7.3 — Curvas, rampas e interação do funil
+
+**Features novas nesta entrega: 0. Acumulado pós-marco: 5.**
+
+- A direção do trilho orienta a carroceria, a faixa e o funil. De pé, o inventário tem prioridade. Agachar com um item libera o uso na face do bloco.
+
+## 3.7.2 — Visual do carrinho com funil de cobre
+
+**Features novas nesta entrega: 0. Acumulado pós-marco: 5.**
+
+- Novo ícone de 32×32 com funil invertido e faixa de cobre em relevo nos quatro lados do carrinho.
+
+## 3.7.1 — Interação com o cobre e animação do carrinho
+
+**Features novas nesta entrega: 0. Acumulado pós-marco: 5.**
+
+- Nome do inventário e acesso com favo e machado corrigidos. Carrinho com ícone próprio e animação sem vetores ausentes. A receita aceita oito variantes e exclui as duas totalmente oxidadas.
+
+## 3.7.0 — Carrinho com funil de cobre
+
+**Features novas nesta entrega: 1. Acumulado pós-marco: 5.**
+
+- Carrinho com transporte ascendente e pausa no trilho ativador. O funil fixo passa a usar o inventário nativo de cinco posições. A troca de variante preserva o recipiente em vez de liberar seu conteúdo.
+
+## 3.6.0 — Inventário do funil de cobre
+
+**Features novas nesta entrega: 1. Acumulado pós-marco: 4.**
+
+- Cinco espaços persistentes, bloqueio por redstone externa, sucção pela boca inferior junto ao núcleo e efeitos de raspagem e cera. Formato dos funis e versão mínima dos packs em 1.26.0.
+
+## 3.5.0 — Combinações rúnicas por tier
+
+**Features novas nesta entrega: 1. Acumulado pós-marco: 3.**
+
+- Oito runas com efeitos por equipamento e uma inscrição por tier na bigorna e por itens soltos. Voo preservado. `@minecraft/server` atualizado para 2.6.0 para tratar dano antes da perda de vida.
+
+## 3.4.0 — Funil de cobre e pausa dos efeitos rúnicos
+
+**Features novas nesta entrega: 1. Acumulado pós-marco: 2.**
+
+- O funil de cobre transporta itens para cima em quatro fases ativas. A quinta interrompe o transporte. Cada fase tem uma variante encerada e uma textura de 32×32.
+- Efeitos de runas suspensos, exceto Feiticeiro na Elytra. Inscrições mantidas.
+- O painel de requisitos do altar usa a textura vanilla da areia das almas.
+
+## 3.3.1 — Saída das estações rúnicas
+
+**Features novas nesta entrega: 0. Acumulado pós-marco: 1.**
+
+- O X no canto superior esquerdo é a saída dos dois menus. Cliques sem combinação, Esc/Voltar e confirmações mantêm a estação aberta e atualizam o painel.
+
+## 3.3.0 — Menus rúnicos
+
+**Features novas nesta entrega: 1. Acumulado pós-marco: 1.**
+
+- Os painéis de requisitos e botões substituem a grade de inventário. O altar oferece cinco runas distintas. A bigorna exibe o efeito da combinação e preserva a infusão sem XP.
+
+## 3.2.1 — Texturas dos totens
+
+**Features novas nesta entrega: 0. Acumulado pós-marco: 0.**
+
+- Totem Quebrado e Totem da Ganância receberam recortes transparentes de 32×32 da referência fornecida. As interfaces permanecem como no marco.
+
 ## 3.2.0 — Marco das estações rúnicas
 
 **Features novas nesta entrega: 0. Acumulado pós-marco: 0.**

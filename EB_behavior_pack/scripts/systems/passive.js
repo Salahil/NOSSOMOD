@@ -2,10 +2,6 @@ import { world, system, InputButton, ButtonState, GameMode } from "@minecraft/se
 import { CONFIG } from "../config.js";
 import { consumeMana, flying } from "./mana.js";
 
-system.runInterval(() => {
-    for (const player of world.getPlayers()) applyPassives(player);
-}, 20);
-
 const taps = new Map();
 const landings = new Map();
 
@@ -158,42 +154,3 @@ system.runInterval(() => {
         }
     }
 }, 1);
-
-function applyPassives(player) {
-    const equip = player.getComponent("equippable");
-    let warriorPieces = 0;
-    let immortalPieces = 0;
-
-    ["Head", "Chest", "Legs", "Feet"].forEach(slot => {
-        const item = equip.getEquipment(slot);
-        const lore = item?.getLore() || [];
-
-        // Contagens
-        if (lore.includes(CONFIG.runes.warrior.name)) warriorPieces++;
-        if (lore.includes(CONFIG.runes.immortal.name)) immortalPieces++;
-
-        // Efeitos de Pés
-        if (slot === "Feet") {
-            if (lore.includes(CONFIG.runes.tinker.name) && player.isInWater) {
-                player.addEffect("speed", 40, { amplifier: 2, showParticles: false });
-            }
-            if (lore.includes(CONFIG.runes.emperor.name)) {
-                player.addEffect("speed", 40, { amplifier: 0, showParticles: false });
-            }
-        }
-    });
-
-    // GUERREIRO: Resistência (Simulando Vida Extra)
-    // 1 peça = nada, 2 peças = Res I, 4 peças = Res II
-    if (warriorPieces >= 2) {
-        let amp = warriorPieces >= 4 ? 1 : 0;
-        player.addEffect("resistance", 60, { amplifier: amp, showParticles: false });
-    }
-
-    // IMORTAL: Resistência Bruta
-    if (immortalPieces >= 1) {
-        let amp = immortalPieces >= 4 ? 3 : 1; 
-        player.addEffect("resistance", 60, { amplifier: amp, showParticles: false });
-        player.addEffect("regeneration", 60, { amplifier: 0, showParticles: false });
-    }
-}

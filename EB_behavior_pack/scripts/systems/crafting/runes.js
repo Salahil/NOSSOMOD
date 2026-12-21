@@ -1,54 +1,17 @@
 import { system, world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
-import { CONFIG, getRuneById } from "../../config.js";
+import { getRuneById } from "../../config.js";
 import { HELL_CORE_ID } from "../../lib/hell_core.js";
 import { safeGetBlock } from "../../lib/blocks.js";
-import { icon, label, inventoryButtons, counts, inputButton, stillHeld, GRID_SIZE } from "../../lib/station_inventory.js";
+import { icon, gearName, inventory, stationSelection } from "../../lib/station_inventory.js";
+
+import { compatible, gearType, runeEffect, tierOf } from "../../lib/rune_rules.js";
 
 const RUNIC_ANVIL = "enormousbedrock:runic_anvil";
 const ANVILS = new Set(["minecraft:anvil", "minecraft:chipped_anvil", "minecraft:damaged_anvil"]);
 
 export function awakenAnvil(block) {
     if (ANVILS.has(block.typeId)) block.setType(RUNIC_ANVIL);
-}
-
-function isGear(item) {
-    if (!item || item.amount !== 1) return false;
-    return item.hasComponent("minecraft:durability") || item.hasComponent("minecraft:wearable") ||
-        item.hasComponent("minecraft:digger");
-}
-
-// Só ofereça combinações que têm efeito em combat, mana ou passive.
-const { warrior, immortal, noble, tinker, sorcerer, guardian, emperor } = CONFIG.runes;
-const matches = {
-    helmet: [warrior, immortal, tinker, sorcerer],
-    chestplate: [warrior, immortal, noble],
-    leggings: [warrior, immortal, guardian],
-    boots: [warrior, immortal, noble, tinker, emperor],
-    elytra: [sorcerer],
-    hand: [warrior, tinker]
-};
-
-function gearType(item) {
-    if (!isGear(item)) return;
-    if (item.typeId === "minecraft:elytra") return "elytra";
-    // Armaduras de outros packs podem usar nomes próprios.
-    const slots = item.getComponent?.("minecraft:enchantable")?.slots ?? [];
-    if (slots.includes("ArmorHead")) return "helmet";
-    if (slots.includes("ArmorTorso")) return "chestplate";
-    if (slots.includes("ArmorLegs")) return "leggings";
-    if (slots.includes("ArmorFeet")) return "boots";
-    if (slots.some(slot => ["Sword", "Axe", "Pickaxe", "Hoe", "Shovel", "Spear"].includes(slot))) return "hand";
-    const name = item.typeId.split(":")[1];
-    const slot = name.match(/(?:^|_)(helmet|chestplate|leggings|boots)$/)?.[1];
-    if (slot) return slot;
-    if (/(?:^|_)(sword|axe|hoe|shovel|pickaxe|mace|trident|spear|dagger|hammer|scythe)$/.test(name)
-        || item.hasComponent("minecraft:digger")) return "hand";
-}
-
-function compatible(item, rune) {
-    const type = gearType(item);
-    return type && matches[type].includes(rune) && !item.getLore().includes(rune.name);
 }
 
 const busy = new Set();
@@ -66,53 +29,68 @@ async function showAnvil(player, block) {
     if (!canUse(player, block)) return;
     const bag = player.getComponent("minecraft:inventory")?.container;
     if (!bag) return;
-    const held = player.selectedSlotIndex;
-    let slot, gear, index, rune, pending;
+    let held = player.selectedSlotIndex;
+    let slot = held, gear, index, rune;
     while (true) {
-        if (!stillHeld(bag, pending)) return;
-        const ingredient = index === undefined ? undefined : bag.getItem(index);
-        if (rune && ingredient?.typeId !== rune.id) return;
-        if (gear && (bag.getItem(slot)?.typeId !== gear.typeId || bag.getItem(slot)?.nameTag !== gear.nameTag)) return;
-        const valid = gear && rune && compatible(gear, rune);
-        const form = new ActionFormData().title("§8Bigorna Rúnica").body(gear ? label(gear) : "");
-        const cells = inventoryButtons(form, bag, [slot, index, pending?.index]);
-        inputButton(form, gear, pending, 36);
-        inputButton(form, ingredient, pending, 37);
-        form.button(valid ? rune.name : "", valid ? icon(gear) : "").button("").button("");
-        counts(form, cells);
-        const reply = await form.show(player);
-        if (reply.canceled || reply.selection === undefined || !canUse(player, block) ||
-            player.selectedSlotIndex !== held) return;
-        const selected = reply.selection;
-        if (pending) {
-            if (selected === pending.target) {
-                if (selected === 36) {
-                    slot = pending.index;
-                    gear = pending.item;
-                } else {
-                    index = pending.index;
-                    rune = getRuneById(pending.item.typeId);
-                }
-                pending = undefined;
-            } else if (selected < GRID_SIZE) pending = undefined;
+        const items = inventory(bag);
+        const equipment = items.filter(entry => gearType(entry.item));
+        const selected = equipment.find(entry => entry.slot === slot) ?? equipment[0];
+        gear = selected?.item;
+        slot = selected?.slot;
+        const runes = items.filter(entry => {
+            const candidate = getRuneById(entry.item.typeId);
+            return candidate && compatible(gear, candidate);
+        });
+        const material = runes.find(entry => entry.slot === index) ?? runes[0];
+        index = material?.slot;
+        rune = getRuneById(material?.item.typeId);
+        const ready = gear && rune;
+        const form = new ActionFormData().title("§8Bigorna Rúnica");
+        form.button(gear ? { rawtext: [gearName(gear), { text: " §7#" + (slot + 1) }] } :
+            "§cSem equipamento", icon(gear));
+        form.button(rune ? ["", "I ", "II ", "III "][tierOf(rune)] + rune.name.replace(/^§.Runa: /, "") : "§7Sem combinação", icon(material?.item));
+        form.button(ready ? runeEffect(gearType(gear), rune) :
+            gear ? "Use uma runa compatível de grau livre." : "Leve uma arma, ferramenta ou armadura.");
+        form.button("", icon(gear)).button("", icon(material?.item));
+        form.button(ready ? "§lINFUNDIR EQUIPAMENTO" : "§7Faltam requisitos");
+        form.button("", ready ? icon(gear) : "");
+        form.button(ready ? "§a1 runa   §8|   §bSem custo de XP" : "§7Infusão indisponível");
+        form.button("Equipamentos  " + equipment.length + "     Runas compatíveis  " + runes.length);
+        form.button("X");
+        const action = stationSelection(await form.show(player));
+        if (action === undefined || !canUse(player, block)) return;
+        if (player.selectedSlotIndex !== held) {
+            held = slot = player.selectedSlotIndex;
+            index = undefined;
             continue;
         }
-        if (selected === 38 && valid) break;
-        if (selected === 36) gear = slot = undefined;
-        else if (selected === 37) rune = index = undefined;
-        else {
-            const cell = cells[selected];
-            if (!cell?.item) continue;
-            if (gearType(cell.item) && !gear) pending = { ...cell, target: 36 };
-            else if (!rune && getRuneById(cell.item.typeId)) pending = { ...cell, target: 37 };
+        if (action === 0 && equipment.length) {
+            slot = equipment[(equipment.indexOf(selected) + 1) % equipment.length].slot;
+            index = undefined;
+        } else if (action === 1 && runes.length) {
+            index = runes[(runes.indexOf(material) + 1) % runes.length].slot;
+        } else if (action === 5 && ready) {
+            applyInfusion(player, block, bag, slot, gear, index, rune);
         }
     }
+}
+
+function infuseItem(item, rune) {
+    const result = item.clone();
+    result.setLore([...item.getLore(), rune.name]);
+    if (gearType(result) === "chestplate" && rune.id === "enormousbedrock:devil_rune") {
+        result.keepOnDeath = true;
+        result.setDynamicProperty("eb_chest_id", system.currentTick + "-" + Math.random());
+    }
+    return result;
+}
+
+function applyInfusion(player, block, bag, slot, gear, index, rune) {
     const current = bag.getItem(slot);
     const ingredient = bag.getItem(index);
-    if (!isGear(current) || current.typeId !== gear.typeId || current.nameTag !== gear.nameTag ||
-        ingredient?.typeId !== rune.id || !compatible(current, rune)) return;
-    const result = current.clone();
-    result.setLore([...current.getLore(), rune.name]);
+    if (!gearType(current) || current.typeId !== gear.typeId || current.nameTag !== gear.nameTag ||
+        ingredient?.typeId !== rune.id || gearType(current) !== gearType(gear) || !compatible(current, rune)) return;
+    const result = infuseItem(current, rune);
     const rest = ingredient.amount > 1 ? ingredient.clone() : undefined;
     if (rest) rest.amount--;
     bag.setItem(slot, result);
@@ -154,9 +132,7 @@ function infuse(dim, loc) {
         if (!def) continue;
         for (const gear of items) {
             if (gear === rune || !compatible(gear.stack, def)) continue;
-            const lore = gear.stack.getLore();
-            const result = gear.stack.clone();
-            result.setLore([...lore, def.name]);
+            const result = infuseItem(gear.stack, def);
             const created = [];
             try {
                 created.push(dim.spawnItem(result, loc));

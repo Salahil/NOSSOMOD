@@ -1,3 +1,4 @@
+import { reused } from "../rune_projectiles.js";
 import { world, ItemStack } from "@minecraft/server";
 import { CONFIG } from "../../config.js";
 
@@ -31,7 +32,7 @@ function registerArrowHit(victim) {
 
 world.afterEvents.entityHurt.subscribe((event) => {
     if (event.damageSource.damagingProjectile?.typeId !== "minecraft:arrow") return;
-    registerArrowHit(event.hurtEntity);
+    if (!reused(event.damageSource.damagingProjectile)) registerArrowHit(event.hurtEntity);
 });
 
 world.afterEvents.entityDie.subscribe((event) => {

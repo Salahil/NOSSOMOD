@@ -1,0 +1,57 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:block": {
+    "description": {
+      "identifier": "enormousbedrock:waxed_weathered_copper_hopper",
+      "states": { "enormousbedrock:power": [0, 1, 2] },
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:display_name": "tile.enormousbedrock:waxed_weathered_copper_hopper.name",
+      "minecraft:geometry": "geometry.eb_copper_hopper",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "eb_weathered_copper_hopper",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:movable": { "movement_type": "immovable" },
+      "minecraft:redstone_consumer": { "min_power": 0, "propagates_power": false },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 3
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 4.8
+      },
+      "minecraft:collision_box": {
+        "origin": [
+          -8,
+          0,
+          -8
+        ],
+        "size": [
+          16,
+          12,
+          16
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [-7, 0, -7],
+        "size": [14, 12, 14]
+      },
+      "minecraft:map_color": "#54967d",
+      "minecraft:loot": "loot_tables/blocks/waxed_weathered_copper_hopper.json",
+      "minecraft:tick": {
+        "interval_range": [
+          8,
+          8
+        ],
+        "looping": true
+      },
+      "enormousbedrock:copper_flow": {}
+    }
+  }
+}

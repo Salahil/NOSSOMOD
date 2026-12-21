@@ -2,8 +2,12 @@
   "resource_pack_name": "enormousbedrock",
   "texture_name": "atlas.terrain",
   "texture_data": {
-    "eb_anvil_base": { "textures": "textures/blocks/runic_anvil_side" },
-    "eb_anvil_top": { "textures": "textures/blocks/runic_anvil_top" },
+    "eb_anvil_base": {
+      "textures": "textures/blocks/runic_anvil_side"
+    },
+    "eb_anvil_top": {
+      "textures": "textures/blocks/runic_anvil_top"
+    },
     "eb_hell_core": {
       "textures": "textures/blocks/hell_core"
     },
@@ -18,6 +22,21 @@
     },
     "enormousbedrock:empty_spawner": {
       "textures": "textures/blocks/mob_spawner"
+    },
+    "eb_copper_hopper": {
+      "textures": "textures/blocks/copper_hopper"
+    },
+    "eb_exposed_copper_hopper": {
+      "textures": "textures/blocks/exposed_copper_hopper"
+    },
+    "eb_tarnished_copper_hopper": {
+      "textures": "textures/blocks/tarnished_copper_hopper"
+    },
+    "eb_weathered_copper_hopper": {
+      "textures": "textures/blocks/weathered_copper_hopper"
+    },
+    "eb_oxidized_copper_hopper": {
+      "textures": "textures/blocks/oxidized_copper_hopper"
     }
   }
 }

@@ -4,7 +4,9 @@
     1,
     0
   ],
-  "enormousbedrock:runic_anvil": { "sound": "anvil" },
+  "enormousbedrock:runic_anvil": {
+    "sound": "anvil"
+  },
   "enormousbedrock:hell_core": {
     "sound": "stone"
   },
@@ -12,6 +14,36 @@
     "sound": "stone"
   },
   "enormousbedrock:empty_spawner": {
+    "sound": "metal"
+  },
+  "enormousbedrock:copper_hopper": {
+    "sound": "metal"
+  },
+  "enormousbedrock:waxed_copper_hopper": {
+    "sound": "metal"
+  },
+  "enormousbedrock:exposed_copper_hopper": {
+    "sound": "metal"
+  },
+  "enormousbedrock:waxed_exposed_copper_hopper": {
+    "sound": "metal"
+  },
+  "enormousbedrock:tarnished_copper_hopper": {
+    "sound": "metal"
+  },
+  "enormousbedrock:waxed_tarnished_copper_hopper": {
+    "sound": "metal"
+  },
+  "enormousbedrock:weathered_copper_hopper": {
+    "sound": "metal"
+  },
+  "enormousbedrock:waxed_weathered_copper_hopper": {
+    "sound": "metal"
+  },
+  "enormousbedrock:oxidized_copper_hopper": {
+    "sound": "metal"
+  },
+  "enormousbedrock:waxed_oxidized_copper_hopper": {
     "sound": "metal"
   }
 }

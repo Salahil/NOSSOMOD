@@ -1,0 +1,38 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "enormousbedrock:copper_hopper_minecart",
+      "materials": {
+        "default": "minecart",
+        "copper": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/minecart",
+        "copper": "textures/blocks/copper_hopper"
+      },
+      "geometry": {
+        "default": "geometry.minecart.v1.8",
+        "copper": "geometry.eb_copper_hopper",
+        "band": "geometry.eb_copper_band"
+      },
+      "scripts": {
+        "pre_animation": [
+          "v.eb_yaw = q.property('enormousbedrock:track_yaw');",
+          "v.eb_slope = q.property('enormousbedrock:track_slope');"
+        ],
+        "animate": [
+          "copper"
+        ]
+      },
+      "animations": {
+        "copper": "animation.eb.copper_cart"
+      },
+      "render_controllers": [
+        "controller.render.minecart",
+        "controller.render.eb.copper_cart",
+        "controller.render.eb.copper_band"
+      ]
+    }
+  }
+}

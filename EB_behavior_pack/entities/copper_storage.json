@@ -1,0 +1,101 @@
+{
+  "format_version": "1.21.120",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "enormousbedrock:copper_storage",
+      "is_spawnable": false,
+      "is_summonable": true
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "eb_storage",
+          "inanimate"
+        ]
+      },
+      "minecraft:persistent": {},
+      "minecraft:fire_immune": {},
+      "minecraft:collision_box": {
+        "width": 0.94,
+        "height": 0.85
+      },
+      "minecraft:physics": {
+        "has_gravity": false,
+        "has_collision": false
+      },
+      "minecraft:pushable": {
+        "is_pushable": false,
+        "is_pushable_by_piston": false
+      },
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "all",
+            "deals_damage": "no"
+          }
+        ]
+      },
+      "minecraft:inventory": {
+        "inventory_size": 5,
+        "container_type": "hopper",
+        "can_be_siphoned_from": false
+      },
+      "minecraft:nameable": {
+        "always_show": false,
+        "allow_name_tag_renaming": false
+      }
+    },
+    "component_groups": {
+      "enormousbedrock:tool_access": {
+        "minecraft:collision_box": {
+          "width": 0,
+          "height": 0
+        }
+      },
+      "enormousbedrock:inventory_access": {
+        "minecraft:collision_box": {
+          "width": 0.94,
+          "height": 0.85
+        }
+      }
+    },
+    "events": {
+      "enormousbedrock:expose_block": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "enormousbedrock:inventory_access"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "enormousbedrock:tool_access"
+              ]
+            }
+          }
+        ]
+      },
+      "enormousbedrock:restore_inventory": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "enormousbedrock:tool_access"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "enormousbedrock:inventory_access"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

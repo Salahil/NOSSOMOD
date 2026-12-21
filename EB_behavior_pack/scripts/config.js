@@ -20,6 +20,15 @@ export const CONFIG = {
         symbol_full: "§b●",
         symbol_empty: "§7○"
     },
+    runeBalance: {
+        immobilizeTicks: 60, weaknessTicks: 30, speedTicks: 60,
+        courageTicks: 200, couragePower: 3, bonusXP: 5,
+        executeChance: 0.25, devilChance: 0.15, extraWear: 8,
+        shieldRepairTicks: 100, helmetWearTicks: 100,
+        explosionRadius: 3, explosionDamage: 6,
+        bonusLoot: ["iron_ingot", "gold_ingot", "emerald", "amethyst_shard", "ender_pearl", "diamond"]
+    },
+    copperHopper: { oxidationChance: 1 / 1500 }, // média de 10 min por fase a 20 TPS
     // Runas (Definição dos IDs e Nomes)
     runes: {
         warrior:  { id: "enormousbedrock:warrior_rune",  name: "§cRuna: Guerreiro", trigger: "minecraft:iron_ingot" },

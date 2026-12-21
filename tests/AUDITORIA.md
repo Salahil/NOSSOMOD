@@ -1,4 +1,4 @@
-# Enormous Bedrock 3.2.0 • auditoria da main
+# Enormous Bedrock 4.7.0 • auditoria da main
 
 Para entregar o pacote atualizado, execute `python tests/build_test.py` na raiz de NOSSOMOD. Inclua a rodada rápida na resposta.
 
@@ -15,7 +15,7 @@ Para repetir a checagem de tipos sem instalar dependências nos packs, rode em P
 ```powershell
 $t = New-Item -ItemType Directory -Path "$env:TEMP/eb-check-$([guid]::NewGuid())"
 Copy-Item EB_behavior_pack/scripts "$t/scripts" -Recurse
-npm.cmd install --prefix $t.FullName --ignore-scripts --no-audit --no-fund typescript@5 @minecraft/server@2.0.0 @minecraft/server-ui@2.0.0
+npm.cmd install --prefix $t.FullName --ignore-scripts --no-audit --no-fund typescript@5 @minecraft/server@2.6.0 @minecraft/server-ui@2.0.0
 Push-Location $t
 try {
   node node_modules/typescript/bin/tsc --allowJs --checkJs --noEmit --skipLibCheck --target es2022 --module esnext --moduleResolution node (Get-ChildItem scripts -Recurse -Filter *.js).FullName
@@ -24,7 +24,10 @@ try {
 
 ## Resultado
 
-- BP e RP 3.2.0. Validação estática, checagem dos 22 scripts e [suíte de 88 testes](mechanics.test.mjs) com [simulação da API](bedrock.mjs). A validação estática não inicializa o registro do jogo.
+- BP e RP 4.7.0. Validação estática, checagem dos 29 scripts e [suíte de 128 testes](mechanics.test.mjs) com [simulação da API](bedrock.mjs). A validação estática não inicializa o registro do jogo.
+- Na 3.3.1, a rodada de saída pelo X passou em jogo nas duas estações.
+- Na 3.3.0, o usuário confirmou legibilidade, requisitos e log limpo. O botão sem combinação fechava a bigorna.
+- Na 3.2.1, os dois totens passaram no teste visual em jogo, sem erros de textura ou log.
 - Na 2.2.5, a infusão por itens soltos funcionou e o log ficou limpo. Nomes, ícones e interação da grade continuaram pendentes.
 - Na 2.0.4 o núcleo já podia ser colocado, mas aparecia quadriculado. O PNG terminava no meio de um bloco IDAT. Ritual, altar, sucção e captura funcionaram. Bigorna, iluminação e britadeira falharam. Elytra e TPS ficaram pendentes.
 - Na 2.0.5 passaram importação, núcleo, ritual, altar, funil, britadeira, partículas do ovo e mana. Sem queda percebida de FPS ou TPS. A faixa preta e a falta de interação na bigorna bloquearam a elytra. Frascos e retorno aos núcleos geraram erros no log.
@@ -49,7 +52,7 @@ try {
 
 ## Inventário e pontos de atenção
 
-- main.js alcança os 14 sistemas. Raiz com mana, combat e passive. crafting com hell_core_press, rune_altar e runes. world com golden_egg, hell_core_piston, hell_core_tick, morganite, totem_greed e vacuum_hopper. survival com durability e arrow_recovery. lib/workbench_inventory.js está fora do grafo. lib/durability.js é auxiliar do sistema homônimo.
+- main.js alcança os 15 sistemas. Raiz com mana, combat e passive. crafting com hell_core_press, rune_altar e runes. world com copper_hopper, golden_egg, hell_core_piston, hell_core_tick, morganite, totem_greed e vacuum_hopper. survival com durability e arrow_recovery. lib/workbench_inventory.js está fora do grafo. lib/durability.js é auxiliar do sistema homônimo.
 - config.js centraliza oito runas, três tiers, mana, morganita, núcleo, ovo, totem, funil e durabilidade. IDs e ingredientes de runas únicos. passive importa mana, já importado em main. ESM compartilha a instância.
 - A extração depende de o add-on ter observado a configuração do gerador. Sem identificação, a troca é recusada. A conversão de bloco recém-colocado é separada da extração. Se falhar, o bloco vazio permanece no local. O drop da galinha remove a entidade de ovo próxima inteira se encontrada.
 - O ritual verifica Nether e pelo menos seis blocos de areia ou terra das almas, sem consultar o bioma. O altar percorre altares ativos a cada 10 ticks. O altar e o ritual usam enormousbedrock:soul do RP. Cada bigorna consulta somente itens sobre ela a cada 10 ticks.
@@ -67,14 +70,30 @@ Sem skill específica, dependência ou suíte GameTest no projeto. bedrock_serve
 
 ## Checklist in-game pendente
 
-Importar diretamente no mesmo mundo com BP e RP 3.2.0 e log de conteúdo. Começar isolado, repetir com os mods parceiros. Registrar versão do jogo, erros e tempo de tick sob carga.
+Importar diretamente no mesmo mundo com BP e RP 4.7.0 e log de conteúdo. Começar isolado, repetir com os mods parceiros. Registrar versão do jogo, erros e tempo de tick sob carga.
+
+Na 3.5.0, o teste manual confirmou Guerreiro, Feiticeiro e Imortal no peitoral, transporte de itens soltos e de recipientes, oxidação, raspagem e parada oxidada. O funil ainda enviava itens com redstone e não tinha painel.
+
+Na 3.6.0, o teste manual confirmou capacidade, armazenamento com e sem saída, trava por redstone, partículas, som e persistência sem mudar a fase. A tela sobrepôs dois menus. A cera expulsou itens e a raspagem e a oxidação causaram perda. Não houve queda expressiva de FPS na fileira com núcleos.
+
+Na 3.7.0, o usuário confirmou inventário nativo e arraste, persistência ao recarregar, sucção, trava e mineração sem duplicação. O título aparecia como Desconhecido e a entidade interceptava favo e machado. No carrinho passaram curvas, aceleração, ativador, coleta e envio para cima. O log registrou erros em deals_damage e na animação vanilla.
+
+Na 3.7.2, o usuário confirmou o ícone, a faixa, a receita e a conservação dos itens ao tratar o funil. O carrinho deslizava de lado em curvas e não inclinava em rampas, sem erros no log. A ferramenta tinha prioridade mesmo de pé.
+
+Na 3.7.3, as interações com Shift e os inventários funcionaram. A etiqueta do funil apareceu no mundo. O carrinho tremeu em curvas e inclinou para o lado oposto ao da rampa. A faixa e o funil acompanharam a carroceria, sem erros de log ou perda perceptível de desempenho.
+
+Na 3.7.4, o usuário confirmou curvas, subidas e descidas com faixa e funil alinhados. Transporte, trava por redstone, sucção e Shift passaram sem erros no log. Funis antigos ainda apresentaram problemas e o inventário mostrou “Desconhecido”. A 4.7.0 mantém o comportamento dessa rodada.
 
 ### Rodada rápida
 
-- [ ] Comparar pistão, gerador, areia das almas, funil e núcleo com a mochila. Conferir nomes e quantidades em pilhas de 1, 3 e 12.
-- [ ] Altar. Pegar uma runa, testar o encaixe errado e devolver à mochila. Encaixar runa e areia nos destinos destacados. Só a oferta escolhida deve cobrar.
-- [ ] Bigorna. Pegar e encaixar os dois itens, cancelar e repetir. Somente a saída válida consome a runa. Repetir com itens soltos.
-- [ ] Verificar os ícones originais dos dois totens e o log de conteúdo.
+- [ ] Mirar em funis novos e antigos depois de recarregar. Conferir ausência de nome flutuante e verificar se o título no inventário continua correto. Arrastar e dividir pilhas.
+- [ ] De pé, abrir segurando favo ou machado sem tratar o bloco. Com Shift, encerar, remover cera, raspar e apoiar um bloco na lateral. Soltar Shift e reabrir. Conferir som, partículas, desgaste e consumo.
+- [ ] Sem destino, manter cinco pilhas durante as trocas, oxidação natural e recarga. Conferir queda única ao minerar, sucção e trava externa.
+- [ ] Fabricar com quatro fases ativas, comuns e enceradas. Conferir ícone sem fundo rosa na barra rápida e faixa de cobre nos quatro lados do carrinho, inclusive em movimento. Recusar as duas variantes totalmente oxidadas.
+- [ ] Percorrer os quatro cantos e as rampas dos dois eixos nos dois sentidos, devagar e acelerado. Conferir diagonal de 45° sem tremor, inclinação paralela à rampa e alinhamento da faixa, parada e inversão sem meia-volta. Testar ativador, coleta, saída superior e log Molang.
+- [ ] Validar Guardião e Nobre, escudo, lentidão, fraqueza, velocidade, limites por tier e voo.
+- [ ] Testar Artífice, Imperador e flecha de Imortal. Conferir reparo, explosão, consumo, Coragem, mortos-vivos, saque e puxada.
+- [ ] Testar Diabo, desgaste, saque e renascimento com peitoral a 1 de durabilidade.
 
 ### Verificações detalhadas
 
@@ -89,8 +108,8 @@ Importar diretamente no mesmo mundo com BP e RP 3.2.0 e log de conteúdo. Começ
 - [ ] Altar. Mesa de encantamentos sobre núcleo, UI única com custos de 5/15/30 níveis. Cancelar, faltar XP ou ingrediente sem débito. Sucesso consome uma runa vazia e uma areia das almas. Verificar livro, partículas, raio, desmontagem e custo com zero e vários altares.
 - [ ] Morganita. Quebrar sculk e pedra de controle. Conferir fragmento, som e taxa configurada de 50% em série.
 - [ ] Runas. Jogar runa e espada na bigorna sobre núcleo. Conferir lore único, consumo, pilhas, repetição e desempenho com muitos itens.
-- [ ] Combate. Guerreiro cura 2 até o máximo. Testar nobre contra fogo e queda, inclusive dano letal.
-- [ ] Passivas. Conferir resistência com duas e quatro peças de guerreiro, regeneração imortal, velocidade na água e voo com gasto de 1 de mana por segundo.
-- [ ] Mana. Verificar barra, +1 por segundo, +2 com capacete de feiticeiro, +5 por abate e teto inicial de 20.
+- [ ] Combate. Testar maça e espada, cura, Lentidão, Fraqueza, Coragem e velocidade. Com quatro peças de Guerreiro e 20 de mana, medir redução de 16 para 1 antes das demais defesas.
+- [ ] Passivas. Somar vida e mana, retirar peças e verificar limites. Testar escudo, mortos-vivos e desgaste do capacete. Feiticeiro na Elytra continua gastando 1 de mana por segundo de voo.
+- [ ] Mana. Verificar barra, +1 por segundo, +1 também com capacete de feiticeiro, +5 por abate e teto inicial de 20.
 
 - [ ] Confirmar desgaste por fogo e imunidade, flechas recuperadas após abate e restauração pelo totem em mundo de teste.

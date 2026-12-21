@@ -4,11 +4,11 @@
 
 import { world, system, ItemStack } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
-import { CONFIG } from "../../config.js";
+import { CONFIG, getRuneById } from "../../config.js";
 import { HELL_CORE_ID, PISTON_FACE_OFFSET, blockPosAdd } from "../../lib/hell_core.js";
 import { safeGetBlock, setBlockId } from "../../lib/blocks.js";
 import { RUNE_ALTAR_BLOCK_ID, ENCHANT_BOOK_ID, activeAltars, altarKey, unregisterAltar, shatterAltar, playRend } from "../../lib/altar.js";
-import { icon, inventoryButtons, counts, inputButton, stillHeld, GRID_SIZE } from "../../lib/station_inventory.js";
+import { inventory, stationSelection } from "../../lib/station_inventory.js";
 
 export { RUNE_ALTAR_BLOCK_ID };
 
@@ -38,36 +38,26 @@ function weightedPick(entries) {
     return entries[entries.length - 1]?.id ?? null;
 }
 
-function getRuneName(runeId) {
-    const runeNames = {
-        "enormousbedrock:warrior_rune": "Runa: Guerreiro",
-        "enormousbedrock:emperor_rune": "Runa: Imperador",
-        "enormousbedrock:tinker_rune": "Runa: Artífice",
-        "enormousbedrock:noble_rune": "Runa: Nobre",
-        "enormousbedrock:immortal_rune": "Runa: Imortal",
-        "enormousbedrock:sorcerer_rune": "Runa: Feiticeiro",
-        "enormousbedrock:guardian_rune": "Runa: Guardião",
-        "enormousbedrock:devil_rune": "Runa: Diabo"
-    };
-    return runeNames[runeId] || runeId.split(":")[1] || "Runa Misteriosa";
+function getRuneName(id) {
+    return getRuneById(id).name.replace(/^§./, "");
 }
 
-function calculateTierCost(tier) {
-    if (tier === 1) return 5;
-    if (tier === 2) return 15;
-    return 30;
-}
-
+// Um sorteio ponderado no grau I e dois sem reposição em cada grau superior.
 function generateRuneOptions() {
     const options = [];
-    const t1 = weightedPick(CONFIG.runeForge?.tiers?.[1]);
-    const t2 = weightedPick(CONFIG.runeForge?.tiers?.[2]);
-    const t3 = weightedPick(CONFIG.runeForge?.tiers?.[3]);
-
-    if (t1) options.push({ tier: 1, runeId: t1, cost: calculateTierCost(1) });
-    if (t2) options.push({ tier: 2, runeId: t2, cost: calculateTierCost(2) });
-    if (t3) options.push({ tier: 3, runeId: t3, cost: calculateTierCost(3) });
+    for (const tier of [1, 2, 3]) {
+        let pool = CONFIG.runeForge.tiers[tier];
+        for (let i = 0; i < (tier === 1 ? 1 : 2); i++) {
+            const runeId = weightedPick(pool);
+            options.push({ tier, runeId, cost: [0, 5, 15, 30][tier] });
+            pool = pool.filter(entry => entry.id !== runeId);
+        }
+    }
     return options;
+}
+
+function requirement(name, ok) {
+    return (ok ? "§a" : "§c") + name + (ok ? "\n§a1/1" : "\n§c0/1");
 }
 
 // Consome 1 unidade de um slot do inventário
@@ -127,51 +117,52 @@ async function openRuneAltarMenu(player, dim, loc) {
         playerRollCache.set(player.id, options);
     }
 
-    let currentRuneSlot, currentSoulSlot, chosen, pending;
-    while (!chosen) {
-        if (!stillHeld(container, pending)) return;
-        const rune = currentRuneSlot === undefined ? undefined : container.getItem(currentRuneSlot);
-        const sand = currentSoulSlot === undefined ? undefined : container.getItem(currentSoulSlot);
-        if ((currentRuneSlot !== undefined && rune?.typeId !== EMPTY_RUNE_ID) ||
-            (currentSoulSlot !== undefined && sand?.typeId !== "minecraft:soul_sand")) return;
-        const form = new ActionFormData().title("§8Altar de Runas").body("");
-        const cells = inventoryButtons(form, container, [currentRuneSlot, currentSoulSlot, pending?.index]);
+    let chosen;
+    while (true) {
+        const items = inventory(container);
+        const currentRuneSlot = items.find(e => e.item.typeId === EMPTY_RUNE_ID)?.slot;
+        const currentSoulSlot = items.find(e => e.item.typeId === "minecraft:soul_sand")?.slot;
+        const materials = currentRuneSlot !== undefined && currentSoulSlot !== undefined;
+        const form = new ActionFormData().title("§8Altar de Runas");
         for (const opt of options) {
-            const color = player.level >= opt.cost ? "§2" : "§4";
-            form.button(rune && sand ? "§5§kRunas§r   " + color + opt.cost : "",
-                rune && sand ? icon(rune) : "");
+            const available = materials && player.level >= opt.cost;
+            const color = chosen === opt ? "§d> " : available ? "§f" : "§7";
+            const grade = ["", "I", "II", "III"][opt.tier];
+            const name = getRuneName(opt.runeId).replace("Runa: ", "");
+            form.button(color + grade + "   " + name + "   " +
+                (player.level >= opt.cost ? "§a" : "§c") + opt.cost + " níveis",
+                "textures/items/" + opt.runeId.split(":")[1]);
         }
-        inputButton(form, rune, pending, 39);
-        inputButton(form, sand, pending, 40);
-        counts(form, cells);
-        const res = await form.show(player);
-        if (res.canceled || res.selection === undefined || !player.isValid || player.dimension.id !== dim.id) return;
+        const ready = materials && chosen && player.level >= chosen.cost;
+        form.button(!materials ? "§7Faltam materiais" : !chosen ? "§7Selecione uma runa" :
+            ready ? "§lENCANTAR RUNA" : "§cNíveis insuficientes");
+        form.button(requirement("Runa vazia", currentRuneSlot !== undefined), "textures/items/empty_rune");
+        form.button(requirement("Areia das almas", currentSoulSlot !== undefined), "textures/blocks/soul_sand");
+        form.button((chosen && player.level < chosen.cost ? "§c" : "§a") + "XP  " + player.level +
+            (chosen ? " / " + chosen.cost : ""), "textures/items/experience_bottle");
+        form.button("X");
+        const action = stationSelection(await form.show(player));
+        if (action === undefined || !player.isValid || player.dimension.id !== dim.id) return;
         const p = player.location;
         if (Math.hypot(p.x - loc.x - 0.5, p.y - loc.y - 0.5, p.z - loc.z - 0.5) > CONFIG.runeForge.maxDistanceFromTable ||
             safeGetBlock(dim, loc.x, loc.y, loc.z)?.typeId !== RUNE_ALTAR_BLOCK_ID || !hasHellCoreBelow(dim, loc)) return;
-        const cell = cells[res.selection];
-        if (pending) {
-            if (res.selection === pending.target) {
-                if (res.selection === 39) currentRuneSlot = pending.index;
-                else currentSoulSlot = pending.index;
-                pending = undefined;
-            } else if (cell) pending = undefined;
+        if (options[action]) {
+            chosen = options[action];
             continue;
         }
-        if (res.selection === GRID_SIZE + 3 && rune) currentRuneSlot = undefined;
-        else if (res.selection === GRID_SIZE + 4 && sand) currentSoulSlot = undefined;
-        else if (cell?.item?.typeId === EMPTY_RUNE_ID && !rune) pending = { ...cell, target: 39 };
-        else if (cell?.item?.typeId === "minecraft:soul_sand" && !sand) pending = { ...cell, target: 40 };
-        else if (rune && sand) chosen = options[res.selection - GRID_SIZE];
-    }
-    if (container.getItem(currentRuneSlot)?.typeId !== EMPTY_RUNE_ID ||
-        container.getItem(currentSoulSlot)?.typeId !== "minecraft:soul_sand") return;
-    if (player.level < chosen.cost) {
-        player.onScreenDisplay.setActionBar(`§cXP insuficiente! Precisa de ${chosen.cost} níveis.`);
-        player.playSound("note.bass");
-        return;
-    }
+        if (action !== 5 || !ready) continue;
+        if (container.getItem(currentRuneSlot)?.typeId !== EMPTY_RUNE_ID ||
+            container.getItem(currentSoulSlot)?.typeId !== "minecraft:soul_sand" ||
+            player.level < chosen.cost) continue;
 
+        forgeRune(player, dim, loc, container, currentRuneSlot, currentSoulSlot, chosen);
+        options = generateRuneOptions();
+        playerRollCache.set(player.id, options);
+        chosen = undefined;
+    }
+}
+
+function forgeRune(player, dim, loc, container, currentRuneSlot, currentSoulSlot, chosen) {
     const reward = new ItemStack(chosen.runeId, 1);
     // Consome os níveis, a Runa Vazia e a Areia da Alma
     player.addLevels(-chosen.cost);
@@ -180,9 +171,6 @@ async function openRuneAltarMenu(player, dim, loc) {
 
     // Entrega a Runa Forjada
     giveItemToPlayer(player, reward);
-
-    // Sorteia novas opções para a próxima vez
-    playerRollCache.set(player.id, generateRuneOptions());
 
     // Efeitos visuais e sonoros no altar
     const center = { x: loc.x + 0.5, y: loc.y + 1.0, z: loc.z + 0.5 };

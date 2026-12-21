@@ -215,7 +215,7 @@ function celebrate(dimension, location) {
 }
 
 function capture(player, target) {
-    if (!target?.isValid || target.typeId === "minecraft:player" || target.typeId === "minecraft:item") return;
+    if (!target?.isValid || target.typeId === "enormousbedrock:copper_storage" || target.typeId === "enormousbedrock:copper_hopper_minecart" || target.typeId === "minecraft:player" || target.typeId === "minecraft:item") return;
     const loc = target.location ?? player.location;
     const center = { x: loc.x, y: loc.y + 0.5, z: loc.z };
     if (exchangeEgg(player, resolveSpawnEggId(target.typeId), () => target.remove())) {

@@ -1,0 +1,39 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.eb.copper_cart": {
+      "loop": true,
+      "bones": {
+        "hopper": {
+          "scale": 0.76,
+          "position": [
+            0,
+            1,
+            0
+          ]
+        },
+        "bottom": {
+          "rotation": [
+            "math.min(query.hurt_time, 6) * math.sin(query.hurt_time * 45)",
+            "v.eb_yaw",
+            "v.eb_slope"
+          ]
+        },
+        "copper_band": {
+          "rotation": [
+            "math.min(query.hurt_time, 6) * math.sin(query.hurt_time * 45)",
+            "v.eb_yaw",
+            "v.eb_slope"
+          ]
+        },
+        "hopper_mount": {
+          "rotation": [
+            "math.min(query.hurt_time, 6) * math.sin(query.hurt_time * 45)",
+            "v.eb_yaw",
+            "v.eb_slope"
+          ]
+        }
+      }
+    }
+  }
+}

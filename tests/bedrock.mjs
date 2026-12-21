@@ -26,7 +26,7 @@ export function fixture() {
       center(){return {x:x+0.5,y:y+0.5,z:z+0.5};},
       setType(id){ this.typeId=id; }, setPermutation(perm){this.setType(perm.type.id);},
       getComponent(){}, getItemStack(){return new ItemStack(this.typeId);},
-      getRedstonePower:()=>0, permutation:{type:{id:typeId},getState:()=>4} };
+      getRedstonePower:()=>0, permutation:{type:{id:typeId},getState:k=>k==="enormousbedrock:power"?0:4} };
     cells.set([x,y,z].join(),block);
     return block;
   }
@@ -44,6 +44,10 @@ export function fixture() {
   };
   class ItemStack {
     constructor(typeId,amount=1){this.typeId=typeId; this.amount=amount;}
+    getDynamicProperty(key){return this[key];}
+    setDynamicProperty(key,value){this[key]=value;}
+    get maxAmount(){return 64;}
+    isStackableWith(other){return this.typeId===other.typeId && this.nameTag===other.nameTag;}
     clone(){return Object.assign(new ItemStack(this.typeId,this.amount),this);}
     hasComponent(name){return name==="minecraft:durability" && /_(sword|helmet|pickaxe|boots|chestplate|leggings)$|:elytra$/.test(this.typeId);}
     getLore(){return this.lore ?? [];}
@@ -54,7 +58,7 @@ export function fixture() {
     icons=[];
     title(t){this.heading=t;return this;} body(b){this.description=b;return this;}
     button(s,icon){this.buttons.push(s);this.icons.push(icon);return this;}
-    async show(){forms.push(this.buttons);screens.push(this);return player.answers?.shift() ?? player.answer;}
+    async show(){forms.push(this.buttons);screens.push(this);return player.answers?.shift() ?? player.answer ?? {selection:9};}
   }
   return {particles,messages,dim,put,drops,entities,player,gear,props,items,effects,components,forms,screens,errors,ItemStack,ActionFormData};
 }
@@ -72,8 +76,8 @@ export async function load(entry, {linkOnly=false}={}) {
   const worldProps=new Map();
   const world={gameRules:{doTileDrops:true},
     getDynamicProperty:k=>worldProps.get(k), setDynamicProperty:(k,v)=>worldProps.set(k,v),
-    beforeEvents:signals('before.', 'playerInteractWithBlock playerInteractWithEntity playerBreakBlock'),
-    afterEvents:signals('', 'entityDie entityHitEntity entityHurt playerPlaceBlock playerBreakBlock pistonActivate playerInteractWithBlock blockExplode playerSpawn playerButtonInput playerLeave playerDimensionChange'),
+    beforeEvents:signals('before.', 'playerInteractWithBlock playerInteractWithEntity playerBreakBlock entityHurt'),
+    afterEvents:signals('', 'entityDie entityHitEntity entityHurt playerPlaceBlock playerBreakBlock pistonActivate playerInteractWithBlock blockExplode playerSpawn playerButtonInput playerLeave playerDimensionChange entityLoad itemStartUse itemCompleteUse entitySpawn projectileHitBlock projectileHitEntity'),
     getPlayers:()=>[f.player], getDimension:()=>f.dim
   };
   const system={beforeEvents:signals("system.","startup"),currentTick:0,run:fn=>queue.push([fn,1]),runTimeout:(fn,t)=>queue.push([fn,t]),
@@ -85,8 +89,8 @@ export async function load(entry, {linkOnly=false}={}) {
       for(const [k,v] of Object.entries(values)) this.setExport(k,v);
     },{context,identifier:name}));
   }
-  inject('@minecraft/server',{system,world,ItemStack:f.ItemStack,InputButton:{Jump:"Jump",Sneak:"Sneak"},ButtonState:{Pressed:"Pressed"},GameMode:{Adventure:"Adventure",Survival:"Survival",Creative:"Creative"},EquipmentSlot:Object.fromEntries(['Mainhand','Offhand','Feet','Head','Chest','Legs'].map(k=>[k,k]))});
-  inject('@minecraft/server-ui',{ActionFormData:f.ActionFormData});
+  inject('@minecraft/server',{system,world,MolangVariableMap:class {setColorRGB(k,v){this.color=v;}setVector3(){}},EntityDamageCause:{entityAttack:"entityAttack",entityExplosion:"entityExplosion"},ItemStack:f.ItemStack,InputButton:{Jump:"Jump",Sneak:"Sneak"},ButtonState:{Pressed:"Pressed"},GameMode:{Adventure:"Adventure",Survival:"Survival",Creative:"Creative"},EquipmentSlot:Object.fromEntries(['Mainhand','Offhand','Feet','Head','Chest','Legs'].map(k=>[k,k]))});
+  inject('@minecraft/server-ui',{ActionFormData:f.ActionFormData,FormCancelationReason:{UserClosed:"UserClosed",UserBusy:"UserBusy"}});
   function source(id){
     if(!modules.has(id)) modules.set(id,new vm.SourceTextModule(readFileSync(id,'utf8'),{context,identifier:id}));
     return modules.get(id);

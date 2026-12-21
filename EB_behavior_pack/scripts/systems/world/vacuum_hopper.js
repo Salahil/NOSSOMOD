@@ -1,3 +1,4 @@
+import { buffer, collect } from "../../lib/copper_storage.js";
 import { CONFIG } from "../../config.js";
 
 const { radius, pullStrength, collectHeight } = CONFIG.vacuumHopper;
@@ -5,7 +6,7 @@ const { radius, pullStrength, collectHeight } = CONFIG.vacuumHopper;
 function hopperIntakePos(hopperPos) {
     return {
         x: hopperPos.x + 0.5,
-        y: hopperPos.y + 1 + collectHeight,
+        y: hopperPos.copper ? hopperPos.y - collectHeight : hopperPos.y + 1 + collectHeight,
         z: hopperPos.z + 0.5
     };
 }
@@ -52,7 +53,15 @@ export function vacuum(dim, corePos, hoppers) {
     for (const entity of dim.getEntities({ type: "minecraft:item", location, maxDistance: radius + 2 })) {
         const pos = nearestHopperForItem(hoppers, entity.location);
         if (!pos || pullItemToward(entity, hopperIntakePos(pos)) >= 1.2) continue;
-        const container = dim.getBlock(pos)?.getComponent("minecraft:inventory")?.container;
+        const block = dim.getBlock({x:pos.x, y:pos.y, z:pos.z});
+        if (!block) continue;
+        if (pos.copper) {
+            if (entity.location.y >= pos.y) continue;
+            const bag = buffer(block, true);
+            if (bag) collect(entity, bag);
+            continue;
+        }
+        const container = block.getComponent("minecraft:inventory")?.container;
         const stack = entity.getComponent("minecraft:item")?.itemStack;
         if (!container || !stack) continue;
         const rest = container.addItem(stack);
