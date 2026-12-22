@@ -74,7 +74,14 @@ export function fixture() {
     button(s,icon){this.buttons.push(s);this.icons.push(icon);return this;}
     async show(){forms.push(this.buttons.map(render));screens.push(this);return player.answers?.shift() ?? player.answer ?? {selection:9};}
   }
-  return {particles,messages,dim,put,drops,entities,player,gear,props,items,effects,components,forms,screens,errors,ItemStack,ActionFormData};
+  class ModalFormData extends ActionFormData {
+    fields=[];
+    textField(...args){this.fields.push(args);return this;}
+    dropdown(...args){this.fields.push(args);return this;}
+    toggle(...args){this.fields.push(args);return this;}
+    submitButton(text){this.submit=render(text);return this;}
+  }
+  return {ModalFormData,particles,messages,dim,put,drops,entities,player,gear,props,items,effects,components,forms,screens,errors,ItemStack,ActionFormData};
 }
 
 // Cada execução liga os módulos ESM reais num contexto novo, sem gravar nos packs.
@@ -103,8 +110,8 @@ export async function load(entry, {linkOnly=false}={}) {
       for(const [k,v] of Object.entries(values)) this.setExport(k,v);
     },{context,identifier:name}));
   }
-  inject('@minecraft/server',{system,world,CommandPermissionLevel:{Any:0},CustomCommandStatus:{Success:0,Failure:1},BlockVolume:class {},BlockPermutation:{resolve:id=>({type:{id},getAllStates:()=>({})})},MolangVariableMap:class {setColorRGB(k,v){this.color=v;}setVector3(k,v){this[k]=v;}setFloat(k,v){this[k]=v;}},EntityDamageCause:{override:"override",entityAttack:"entityAttack",entityExplosion:"entityExplosion"},ItemStack:f.ItemStack,ItemLockMode:{slot:"slot"},InputButton:{Jump:"Jump",Sneak:"Sneak"},ButtonState:{Pressed:"Pressed"},GameMode:{Spectator:"Spectator",Adventure:"Adventure",Survival:"Survival",Creative:"Creative"},EquipmentSlot:Object.fromEntries(['Mainhand','Offhand','Feet','Head','Chest','Legs'].map(k=>[k,k]))});
-  inject('@minecraft/server-ui',{ActionFormData:f.ActionFormData,FormCancelationReason:{UserClosed:"UserClosed",UserBusy:"UserBusy"}});
+  inject('@minecraft/server',{system,world,LiquidType:{Water:'Water'},CommandPermissionLevel:{Any:0},CustomCommandStatus:{Success:0,Failure:1},BlockVolume:class {},BlockPermutation:{resolve:id=>({type:{id},getAllStates:()=>({})})},MolangVariableMap:class {setColorRGB(k,v){this.color=v;}setVector3(k,v){this[k]=v;}setFloat(k,v){this[k]=v;}},EntityDamageCause:{override:"override",entityAttack:"entityAttack",entityExplosion:"entityExplosion"},ItemStack:f.ItemStack,ItemLockMode:{slot:"slot"},InputButton:{Jump:"Jump",Sneak:"Sneak"},ButtonState:{Pressed:"Pressed"},GameMode:{Spectator:"Spectator",Adventure:"Adventure",Survival:"Survival",Creative:"Creative"},EquipmentSlot:Object.fromEntries(['Mainhand','Offhand','Feet','Head','Chest','Legs'].map(k=>[k,k]))});
+  inject('@minecraft/server-ui',{ActionFormData:f.ActionFormData,ModalFormData:f.ModalFormData,FormCancelationReason:{UserClosed:"UserClosed",UserBusy:"UserBusy"}});
   function source(id){
     if(!modules.has(id)) modules.set(id,new vm.SourceTextModule(readFileSync(id,'utf8'),{context,identifier:id}));
     return modules.get(id);

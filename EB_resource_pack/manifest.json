@@ -2,10 +2,10 @@
 	"format_version": 2,
 	"header": {
 		"description": "eb.pack.resources",
-		"name": "Enormous Bedrock RP v5.15.0",
+		"name": "Enormous Bedrock RP v6.17.0",
 		"uuid": "c67a1816-6d27-48b9-bb17-9d745236e48f",
 		"pack_scope": "world",
-		"version": [5, 15, 0],
+		"version": [6, 17, 0],
 		"min_engine_version": [1, 26, 50]
 	},
 	"modules": [
@@ -13,13 +13,13 @@
 			"description": "Resource Pack",
 			"type": "resources",
 			"uuid": "e9c37927-d0b0-4f32-869a-66c0511b17c1",
-			"version": [5, 15, 0]
+			"version": [6, 17, 0]
 		}
 	],
 	"dependencies": [
 		{
 			"uuid": "a96484cc-04c0-41e3-9299-09a36c5d5d8a",
-			"version": [5, 15, 0]
+			"version": [6, 17, 0]
 		}
 	],
 	"capabilities": ["pbr"],

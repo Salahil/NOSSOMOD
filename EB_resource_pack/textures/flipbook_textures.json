@@ -4,5 +4,53 @@
     "atlas_tile": "devils_furnace_front",
     "ticks_per_frame": 2,
     "blend_frames": false
+  },
+  {
+    "flipbook_texture": "textures/blocks/traveler_anchor_pulse",
+    "atlas_tile": "enormousbedrock:traveler_anchor",
+    "ticks_per_frame": 5,
+    "blend_frames": false
+  },
+  {
+    "flipbook_texture": "textures/blocks/traveler_anchor_alt_pulse",
+    "atlas_tile": "enormousbedrock:traveler_anchor_alt",
+    "ticks_per_frame": 5,
+    "blend_frames": false
+  },
+  {
+    "flipbook_texture": "textures/blocks/return_anchor_pulse",
+    "atlas_tile": "enormousbedrock:return_anchor",
+    "ticks_per_frame": 5,
+    "blend_frames": false
+  },
+  {
+    "flipbook_texture": "textures/blocks/return_anchor_alt_pulse",
+    "atlas_tile": "enormousbedrock:return_anchor_alt",
+    "ticks_per_frame": 5,
+    "blend_frames": false
+  },
+  {
+    "flipbook_texture": "textures/blocks/soul_bridge_cap_pulse",
+    "atlas_tile": "enormousbedrock:soul_bridge_cap",
+    "ticks_per_frame": 5,
+    "blend_frames": false
+  },
+  {
+    "flipbook_texture": "textures/blocks/soul_bridge_cap_alt_pulse",
+    "atlas_tile": "enormousbedrock:soul_bridge_cap_alt",
+    "ticks_per_frame": 5,
+    "blend_frames": false
+  },
+  {
+    "flipbook_texture": "textures/blocks/soul_bridge_extender_pulse",
+    "atlas_tile": "enormousbedrock:soul_bridge_extender",
+    "ticks_per_frame": 5,
+    "blend_frames": false
+  },
+  {
+    "flipbook_texture": "textures/blocks/soul_bridge_extender_alt_pulse",
+    "atlas_tile": "enormousbedrock:soul_bridge_extender_alt",
+    "ticks_per_frame": 5,
+    "blend_frames": false
   }
 ]

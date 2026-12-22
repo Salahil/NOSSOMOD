@@ -4,6 +4,10 @@
     1,
     0
   ],
+  "enormousbedrock:traveler_anchor": { "sound": "stone" },
+  "enormousbedrock:return_anchor": { "sound": "stone" },
+  "enormousbedrock:soul_bridge_extender": { "sound": "stone" },
+  "enormousbedrock:soul_bridge_cap": { "sound": "stone" },
   "enormousbedrock:runic_anvil": {
     "sound": "anvil"
   },

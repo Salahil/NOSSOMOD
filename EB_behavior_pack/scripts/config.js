@@ -1,4 +1,8 @@
 export const CONFIG = {
+    soulBridge: {
+        baseRange: 5000, extraRange: 10000, blocksPerXP: 10,
+        returnDivisor: 10, maxDestinations: 64
+    },
     // Morganita
     morganite: {
         item: "enormousbedrock:morganite_fragment",

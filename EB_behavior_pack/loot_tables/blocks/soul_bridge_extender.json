@@ -1,0 +1,14 @@
+{
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "item",
+          "name": "enormousbedrock:soul_bridge_extender",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

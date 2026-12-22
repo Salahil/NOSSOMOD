@@ -1,4 +1,4 @@
-# Enormous Bedrock 5.15.0 • auditoria da main
+# Enormous Bedrock 6.17.0 • auditoria da main
 
 Para entregar o pacote atualizado, execute `python tests/build_test.py` na raiz de NOSSOMOD. Inclua a rodada rápida na resposta.
 
@@ -24,7 +24,8 @@ try {
 
 ## Resultado
 
-- BP e RP 5.15.0. Validação estática, checagem dos 32 scripts e [suíte de 172 testes](mechanics.test.mjs) com [simulação da API](bedrock.mjs). A validação estática não inicializa o registro do jogo.
+- BP e RP 6.17.0. Validação estática, checagem dos 34 scripts e [suíte de 190 testes](mechanics.test.mjs) com [simulação da API](bedrock.mjs). A validação estática não inicializa o registro do jogo.
+- Na 5.17.2, o usuário confirmou viagens curtas, longas, ao próprio pilar e no Nether, com cobrança única. Na Superfície, confirmou chegadas a céu aberto sobre copas, montanhas, rios e oceanos. A versão 6.17.0 mantém esse comportamento.
 - Na 3.3.1, a rodada de saída pelo X passou em jogo nas duas estações.
 - Na 3.3.0, o usuário confirmou legibilidade, requisitos e log limpo. O botão sem combinação fechava a bigorna.
 - Na 3.2.1, os dois totens passaram no teste visual em jogo, sem erros de textura ou log.
@@ -85,6 +86,9 @@ Na 3.7.3, as interações com Shift e os inventários funcionaram. A etiqueta do
 Na 3.7.4, o usuário confirmou curvas, subidas e descidas com faixa e funil alinhados. Transporte, trava por redstone, sucção e Shift passaram sem erros no log. Funis antigos ainda apresentaram problemas e o inventário mostrou “Desconhecido”. A 4.7.0 mantém o comportamento dessa rodada.
 
 ### Rodada rápida
+
+- [ ] Configurar a Porta na dimensão atual e viajar para perto, para longe e para o próprio pilar. Conferir a chegada a céu aberto na Superfície, a chegada abaixo do teto no Nether e a cobrança única pelo valor exibido.
+- [ ] Gravar uma Fundação, cobrir a Ponte e usar o Totem de outra dimensão. Conferir o retorno lateral e o desconto com Pilar. Sem espaço disponível, confirmar que o saldo permanece intacto.
 
 Na 4.15.1 o usuário confirmou o livro de receitas e a iluminação. O registro do comando de status falhou por conflito de namespace.
 

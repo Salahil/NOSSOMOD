@@ -1,0 +1,69 @@
+{
+  "format_version": "1.21.120",
+  "minecraft:block": {
+    "description": {
+      "identifier": "enormousbedrock:soul_bridge_extender",
+      "menu_category": {
+        "category": "construction"
+      }
+    },
+    "components": {
+      "minecraft:display_name": "tile.enormousbedrock:soul_bridge_extender.name",
+      "minecraft:geometry": "geometry.enormousbedrock.soul_shaft",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "enormousbedrock:soul_bridge_extender",
+          "render_method": "opaque"
+        },
+        "up": {
+          "texture": "enormousbedrock:soul_inlay",
+          "render_method": "opaque"
+        },
+        "down": {
+          "texture": "enormousbedrock:soul_inlay_alt",
+          "render_method": "opaque"
+        },
+        "side_alt": {
+          "texture": "enormousbedrock:soul_bridge_extender_alt",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:collision_box": {
+        "origin": [
+          -6,
+          0,
+          -6
+        ],
+        "size": [
+          12,
+          16,
+          12
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -6,
+          0,
+          -6
+        ],
+        "size": [
+          12,
+          16,
+          12
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 3.5
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 12
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:light_emission": 8,
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      },
+      "minecraft:loot": "loot_tables/blocks/soul_bridge_extender.json"
+    }
+  }
+}

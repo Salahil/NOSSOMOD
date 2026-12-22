@@ -2,6 +2,16 @@
   "resource_pack_name": "enormousbedrock",
   "texture_name": "atlas.terrain",
   "texture_data": {
+    "enormousbedrock:soul_inlay_alt": { "textures": "textures/blocks/soul_inlay_alt" },
+    "enormousbedrock:soul_bridge_cap_alt": { "textures": "textures/blocks/soul_bridge_cap_alt" },
+    "enormousbedrock:soul_bridge_extender_alt": { "textures": "textures/blocks/soul_bridge_extender_alt" },
+    "enormousbedrock:return_anchor_alt": { "textures": "textures/blocks/return_anchor_alt" },
+    "enormousbedrock:traveler_anchor_alt": { "textures": "textures/blocks/traveler_anchor_alt" },
+    "enormousbedrock:soul_inlay": { "textures": "textures/blocks/soul_inlay" },
+    "enormousbedrock:soul_bridge_cap": { "textures": "textures/blocks/soul_bridge_cap" },
+    "enormousbedrock:soul_bridge_extender": { "textures": "textures/blocks/soul_bridge_extender" },
+    "enormousbedrock:return_anchor": { "textures": "textures/blocks/return_anchor" },
+    "enormousbedrock:traveler_anchor": { "textures": "textures/blocks/traveler_anchor" },
     "eb_anvil_base": {
       "textures": "textures/blocks/runic_anvil_side"
     },

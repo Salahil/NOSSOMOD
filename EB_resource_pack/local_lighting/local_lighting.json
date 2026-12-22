@@ -8,6 +8,22 @@
     "enormousbedrock:devils_furnace": {
       "light_type": "static_light",
       "light_color": "#29CFFF"
+    },
+    "enormousbedrock:traveler_anchor": {
+      "light_type": "static_light",
+      "light_color": "#28FF91"
+    },
+    "enormousbedrock:return_anchor": {
+      "light_type": "static_light",
+      "light_color": "#28FF91"
+    },
+    "enormousbedrock:soul_bridge_cap": {
+      "light_type": "static_light",
+      "light_color": "#28FF91"
+    },
+    "enormousbedrock:soul_bridge_extender": {
+      "light_type": "static_light",
+      "light_color": "#28FF91"
     }
   }
 }

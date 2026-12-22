@@ -2,13 +2,44 @@
 
 Enormous Bedrock é o add-on de Minecraft Bedrock Edition desenvolvido no projeto NOSSOMOD. Ele reúne ideias de combate, progressão, exploração e sobrevivência para jogar em conjunto com outros mods.
 
-## Instalação da versão 5.15.0
+## Instalação da versão 6.17.0
 
 1. Abra o [teste.mcaddon](teste.mcaddon) no Minecraft Bedrock 1.26.50 ou superior. O arquivo inclui o pacote de comportamento (BP) e o pacote de recursos (RP).
-2. Nas configurações do mundo, confira se os dois pacotes **Enormous Bedrock 5.15.0** estão ativos. O add-on inclui os próprios recursos visuais e dispensa pacotes de textura e animação de terceiros.
+2. Nas configurações do mundo, confira se os dois pacotes **Enormous Bedrock 6.17.0** estão ativos. O add-on inclui os próprios recursos visuais e dispensa pacotes de textura e animação de terceiros.
 3. Ative **Recursos de Criador Futuros** (*Upcoming Creator Features*) para usar os inventários de bloco. Antes de ativar experimentos em um mundo existente, faça uma cópia.
 
 Para consultar os efeitos, olhe para os pés e agache duas vezes rapidamente ou digite `/enormousbedrock:efeitos`. Veja [Efeitos de status](#efeitos-de-status) e o [histórico de versões](CHANGELOG.md).
+
+## Pilares da Criação
+
+Monte na vertical uma **Porta** para partir ou uma **Fundação** para voltar. Termine com a **Ponte da Criação**. Entre a base e a Ponte, encaixe quantos Pilares quiser dentro da altura do mundo. Agache para colocar um bloco sobre a Porta. As quatro peças têm bordas de osso e pontos de luz pulsantes. Com Visuais Vibrantes, iluminam o entorno em verde.
+
+### Viagem pela Porta
+
+Interaja com a **Porta da Criação** sem agachar. Em **Editar destino**, informe X e Z inteiros na dimensão atual. Se uma Porta antiga apontar para outra dimensão, edite o destino antes de viajar. A Porta guarda um destino compartilhado até ser quebrada ou reconfigurada. Confira a distância, o alcance e o custo antes de escolher **Viajar**. A ida dispensa totem e estrutura no destino.
+
+- O alcance é de 5.000 blocos mais 10.000 por Pilar. Os Pilares da Porta não dão desconto.
+- A distância em linha reta usa X e Z. Cada 10 blocos ou fração custa 1 ponto de XP, mínimo de 1. A tela mostra o total em pontos e o primeiro nível inteiro que cobre o preço a partir do zero. Por exemplo, 5.000 blocos custam 500 XP. O nível 19 começa em 493 e o 20 em 550. Com 19 níveis e mais 7 pontos você já pode viajar, pois a cobrança usa só os pontos.
+- Na Superfície, a Porta verifica a coluna X/Z do céu para baixo. Se o terreno demorar a responder, repete a busca por até 60 ticks após o carregamento e faz uma última leitura vertical. Se não confirmar espaço, cancela sem cobrar XP.
+- A chegada na Superfície fica acima do bloco sólido mais alto, inclusive copas e telhados, ou sobre a superfície da água ou da lava. **A lava continua perigosa** e a Porta não cria uma plataforma. No Nether busca-se o piso livre mais alto abaixo do teto. No End, **coordenadas no vazio levam à queda a partir de Y 64**, sem plataforma de proteção.
+
+### Volta com o Totem da Impermanência
+
+Segure o totem e interaja com a Ponte acima de uma **Fundação da Criação**. Dê um nome ao lugar e salve. A lista de até 64 destinos fica no próprio item. Passe-o a outro jogador para compartilhar os registros. Gravar a mesma Fundação atualiza a entrada.
+
+Use o totem no ar para abrir a lista com quatro faixas por página. O ícone indica a dimensão ou, na Superfície, o tipo de bioma reconhecido ao gravar. Toque no nome e nas coordenadas para voltar ou em **Editar** para renomear ou remover. A lista vazia mostra apenas as faixas. Mantenha o totem selecionado durante a viagem.
+
+Só o Totem atravessa dimensões. O retorno mede a distância horizontal do jogador à Fundação pelas coordenadas locais, sem conversão do Nether nem limite de alcance. Sem Pilar, vale a mesma tarifa da ida. Com um ou mais Pilares, custa 1 XP a cada 100 blocos ou fração, mínimo de 1. O jogo verifica a coluna novamente e procura um piso com dois blocos de ar até dois blocos ao redor da Fundação e até dois de desnível. Se não encontrar, tenta o topo da Ponte. Alterar a altura da coluna preserva o registro. Falha de carregamento, chegada obstruída ou teleporte recusado não consomem XP. Ajustes em `CONFIG.soulBridge` em `EB_behavior_pack/scripts/config.js`.
+
+Na bancada, cada barra separa uma linha. Use **D** para ardósia polida, **P** para pérola do End, **C** para catalisador de sculk, **S** para gritador de sculk, **E** para fragmento de eco e ponto para espaço vazio.
+
+| Peça | Receita |
+| --- | --- |
+| Porta da Criação | `.D. / DPD / DCD` |
+| Fundação da Criação | `.D. / DPD / DSD` |
+| Pilar da Criação | `.D. / .E. / .D.` |
+| Ponte da Criação | `DPD / .S. / .D.` |
+| Totem da Impermanência | `.E. / EPE / .E.` |
 
 ## Fornalha do Diabo
 
@@ -90,6 +121,7 @@ Ao atualizar um mundo antigo, confira os estoques após a migração. A seção 
 
 ## Mecânicas
 
+- **Viagens** — A [Porta da Criação](#pilares-da-criação) leva a coordenadas da dimensão atual. O Totem da Impermanência guarda destinos compartilháveis e permite voltar a uma Fundação mesmo de outra dimensão.
 - **Combate e progressão** — A mana se regenera ao longo do tempo e pode ser obtida ao derrotar criaturas. Cada equipamento aceita até três runas de tiers diferentes.
 - **Runas** — O altar de runas e as receitas de criação fazem parte do sistema de rituais.
 - **Mundo e automação** — Inclui morganita, totem da ganância, funil a vácuo, melhorias para pistões próximos ao Hell Core e ovo dourado.
@@ -101,7 +133,7 @@ Execute `python tests/build_test.py` na raiz do projeto. O comando valida os pac
 
 Para atualizar no mesmo mundo, importe diretamente o novo teste.mcaddon. Os UUIDs são preservados e a versão dos dois manifests aumenta. Confira uma única entrada ativa de cada tipo, com a mesma versão no nome do BP e do RP. Se houver duplicatas, feche o mundo e rode `python tests/check_world.py "<pasta do mundo>"` para comparar as listas e cópias locais com o ZIP. Esse diagnóstico é somente leitura.
 
-## Uso das mecânicas na versão 5.15.0
+## Uso das mecânicas na versão 6.17.0
 
 [Prévia dos menus rúnicos](tests/previa-estacoes.png) com dados de exemplo e fonte simulada.
 

@@ -1,5 +1,39 @@
 # Enormous Bedrock
 
+## 6.17.0 — Marco dos Pilares da Criação e do Totem da Impermanência
+
+**Features novas nesta entrega: 0. Acumulado pós-marco: 0.**
+
+- O ciclo anterior fechou com duas novidades. A Porta permite viajar por coordenadas na dimensão atual. O Totem guarda até 64 Fundações por item e permite o retorno entre dimensões.
+- Em jogo, na 5.17.2, foram confirmadas viagens curtas, longas e ao próprio pilar. Na Superfície, as chegadas ocorreram a céu aberto sobre árvores, montanhas, oceanos e rios. A viagem também funcionou no Nether. Cada viagem cobrou XP uma única vez.
+- O marco preserva as mecânicas, os recursos, os UUIDs e as versões da Script API da 5.17.2.
+
+## 5.17.2 — Chegada da Porta a céu aberto
+
+**Features novas nesta entrega: 0. Acumulado pós-marco: 2.**
+
+- A Porta confere a coluna do destino de cima para baixo na Superfície, incluindo copas e líquidos, e aguarda até 60 ticks após o carregamento. A falha de leitura tem aviso próprio.
+- No teste da 5.17.1 foram confirmados o visual, a iluminação, a animação, o retorno lateral e entre dimensões, a interação do Totem e a retirada do seletor de dimensão da Porta. A falha em X 15000, Z 0 motivou a mudança na busca da superfície.
+
+## 5.17.1 — Ajustes dos Pilares da Criação
+
+**Features novas nesta entrega: 0. Acumulado pós-marco: 2.**
+
+- Porta limitada à dimensão atual, nova tentativa de leitura do terreno distante e custo de 1 XP por 10 blocos com nível mínimo de referência. O Totem mantém o retorno entre dimensões, busca espaço ao redor da Fundação e prioriza a interação com o bloco.
+- As quatro peças ganharam bordas de osso, pulsação verde e iluminação verde nos Visuais Vibrantes. O Pilar recebeu uma fileira de tijolos.
+
+## 5.17.0 — Pilares da Criação e Totem da Impermanência
+
+**Features novas nesta entrega: 1. Acumulado pós-marco: 2.**
+
+- A Porta tem destino configurável e chegada por terreno. O Totem armazena vários retornos compartilháveis por item. Novas telas, tarifas por distância, Pilares de 12/16 e texturas de 32×32 extraídas das três imagens fornecidas. IDs e receitas preservados.
+
+## 5.16.0 — Ponte de Almas
+
+**Features novas nesta entrega: 1. Acumulado pós-marco: 1.**
+
+- Bases do Viajante e do Regresso, extensor, topo e Pedra de Almas com vínculo entre dimensões, custo em XP e receitas. Texturas próprias de 32×32 e traduções em português, inglês e espanhol.
+
 ## 5.15.0 — Marco da Fornalha do Diabo e do Rancor Antigo
 
 **Features novas nesta entrega: 0. Acumulado pós-marco: 0.**

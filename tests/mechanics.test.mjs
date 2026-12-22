@@ -758,7 +758,7 @@ test('estações usam telas próprias sem substituir a rolagem compartilhada',()
   assert.equal(ui.long_form_scrolling_content,undefined);
   const hide=ui.long_form.modifications[0].value[1].source_property_name;
   assert.ok(hide.startsWith('(not '));
-  const titles=['§0EB:R','§0EB:A','§0EB:E'];
+  const titles=['§0EB:R','§0EB:A','§0EB:E','§0EB:G','§0EB:T'];
   assert.equal(ui.eb_root.controls.length,titles.length);
   for(const [i,entry] of ui.eb_root.controls.entries()){
     const frame=Object.values(entry)[0],expr=frame.bindings[1].source_property_name;
@@ -898,7 +898,7 @@ test('todas as referências locais da UI têm definição e as duas estações r
   const status=readFileSync(new URL('scripts/lib/status_effects.js',bp),'utf8');
   for(const entry of ui.eb_root.controls){
     const title=Object.values(entry)[0].bindings[1].source_property_name.split("'")[1];
-    assert.ok((sources+status).includes('.title("'+title+'")'));
+    assert.ok((sources+status+readFileSync(new URL("scripts/systems/world/soul_bridge.js",bp),"utf8")).includes('.title("'+title+'")'));
   }
 });
 
@@ -1897,14 +1897,32 @@ test('funil acima não suga nem cinza nem entrada da fornalha',async()=>{
 });
 
 test('texturas de jogo em 32 px e animação com quadros de 32',()=>{
+  const frames=new Map([['textures/blocks/devils_furnace_flame',16]]);
+  const animations=jsonAt(rp,'textures/flipbook_textures.json');
+  const atlas=jsonAt(rp,'textures/terrain_texture.json').texture_data;
+  const lights=jsonAt(rp,'local_lighting/local_lighting.json')['minecraft:local_light_settings'];
+  for(const name of ['traveler_anchor','return_anchor','soul_bridge_cap','soul_bridge_extender']){
+    assert.equal(lights['enormousbedrock:'+name].light_color,'#28FF91');
+    for(const side of [name,name+'_alt']){
+      const id='enormousbedrock:'+side;
+      const animation=animations.find(a=>a.atlas_tile===id);
+      assert.equal(animation.flipbook_texture,atlas[id].textures+'_pulse');
+      assert.equal(animation.ticks_per_frame,5);
+      assert.equal(animation.blend_frames,false);
+      frames.set(animation.flipbook_texture,8);
+    }
+  }
   for(const dir of ['blocks','items','entity']){
     const folder=new URL('textures/'+dir+'/',rp);
     for(const file of readdirSync(folder).filter(f=>f.endsWith('.png'))){
       const pic=readFileSync(new URL(file,folder));
       assert.equal(pic.readUInt32BE(16),32,file);
-      assert.equal(pic.readUInt32BE(20),file==='devils_furnace_flame.png'?512:32,file);
+      const key='textures/'+dir+'/'+file.slice(0,-4);
+      assert.equal(pic.readUInt32BE(20),32*(frames.get(key)??1),file);
+      frames.delete(key);
     }
   }
+  assert.equal(frames.size,0);
 });
 
 test('gesto abre efeitos com Rancor mesmo se o registro dos comandos falhar',async()=>{
@@ -2362,4 +2380,380 @@ test('raio esférico exclui cantos e não converte jogadores nem devastadores',a
     assert.equal(log.typeId,'minecraft:pale_oak_log');
     assert.deepEqual(f.entities,[]);
   }
+});
+
+test('ponte resolve modelos, faces, UVs e ícones 32×32',()=>{
+  function checkTexture(atlas,key){
+    const path=jsonAt(rp,'textures/'+atlas+'_texture.json').texture_data[key].textures;
+    const png=readFileSync(new URL(path+'.png',rp));
+    assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[32,32],path);
+  }
+  checkTexture('item',jsonAt(bp,'items/soul_stone.json')['minecraft:item'].components['minecraft:icon']);
+  for(const name of ['traveler_anchor','return_anchor','soul_bridge_cap','soul_bridge_extender']){
+    const c=jsonAt(bp,'blocks/'+name+'.json')['minecraft:block'].components;
+    const id=c['minecraft:geometry'];
+    const geo=jsonAt(rp,'models/blocks/'+id.split('.').at(-1)+'.geo.json')['minecraft:geometry'][0];
+    assert.equal(geo.description.identifier,id);
+    assert.equal(geo.description.texture_width,32);
+    assert.equal(geo.description.texture_height,32);
+    const materials=c['minecraft:material_instances'];
+    for(const m of Object.values(materials)) checkTexture('terrain',m.texture);
+    for(const cube of geo.bones[0].cubes){
+      assert.ok([12,14].includes(cube.size[0]) && cube.size[0]===cube.size[2]);
+      assert.equal(Object.keys(cube.uv).length,6);
+      for(const face of Object.values(cube.uv)){
+        assert.ok(materials[face.material_instance??'*']);
+        for(const i of [0,1]){
+          const start=face.uv[i], end=start+face.uv_size[i];
+          assert.ok(start!==end && Math.min(start,end)>=0 && Math.max(start,end)<=32);
+        }
+      }
+    }
+  }
+});
+
+const creationRules = (await load('lib/creation_travel.js')).api;
+const {gate,foundation,bridge} = creationRules;
+const creationPillar = 'enormousbedrock:soul_bridge_extender';
+const archiveKey = 'enormousbedrock:destinations';
+
+test('Porta e Totem associam controles visíveis aos índices dos formulários',()=>{
+  const ui=jsonAt(rp,'ui/server_form.json');
+  for(const [key,count] of [['eb_gate',5],['eb_totem',12]]){
+    const frame=ui[key], indices={};
+    for(const entry of frame.controls){
+      const [name,widget]=Object.entries(entry)[0];
+      if(widget.collection_name!=='form_buttons') continue;
+      indices[name]=Object.values(widget.controls[0])[0].collection_index;
+      for(const axis of [0,1])
+        assert.ok(Math.abs(widget.offset[axis])*2+widget.size[axis]<=frame.size[axis]);
+    }
+    assert.deepEqual(Object.values(indices).sort((a,b)=>a-b),Array.from({length:count},(_,i)=>i));
+    assert.equal(indices.close,count-1);
+    if(key==='eb_gate') assert.deepEqual([indices.edit,indices.go,indices.destination,indices.cost],[0,1,2,3]);
+    else for(let i=0;i<4;i++) assert.deepEqual([indices['place'+i],indices['edit'+i]],[2*i,2*i+1]);
+  }
+});
+
+async function creationFixture() {
+  const f=await load('systems/world/soul_bridge.js');
+  const {player,put,items,dim}=f;
+  f.xp=1000;
+  player.getBlockFromViewDirection=()=>undefined;
+  dim.isChunkLoaded=()=>true;
+  f.system.waitTicks=async()=>{};
+  player.getTotalXp=()=>f.xp;
+  player.addExperience=n=>f.xp+=n;
+  player.tryTeleport=(p,opts)=>{f.arrival={...p,dimension:opts.dimension.id};return true;};
+  items[0]=new f.ItemStack('enormousbedrock:soul_stone');
+  let use;
+  f.emit('system.startup',{itemComponentRegistry:{registerCustomComponent(id,c){
+    assert.equal(id,'enormousbedrock:voyage');
+    use=c.onUse;
+  }}});
+  f.use=async(...answers)=>{
+    player.answers=answers;
+    use({source:player});
+    await f.flush();
+  };
+  f.click=async(block,...answers)=>{
+    player.answers=answers;
+    const event={block,player,itemStack:items[0],isFirstEvent:true};
+    f.emit('before.playerInteractWithBlock',event);
+    assert.ok(event.cancel);
+    await f.flush();
+  };
+  f.tower=(type,x,count=0)=>{
+    const base=put(type,x);
+    for(let i=1;i<=count;i++) put(creationPillar,x,64+i);
+    const cap=put(bridge,x,65+count);
+    for(const dy of [1,2]) put('minecraft:air',x,65+count+dy).isAir=true;
+    return {base,cap};
+  };
+  f.record=async(x,name,count=0)=>{
+    player.location={...pos,x};
+    const {cap}=f.tower(foundation,x,count);
+    await f.click(cap,{formValues:[name]});
+    player.location=pos;
+  };
+  f.entries=()=>JSON.parse(items[0].getDynamicProperty(archiveKey)??'[]');
+  dim.getTopmostBlock=({x,z})=>dim.getBlock({x,y:64,z});
+  dim.getBlockFromRay=({x,z})=>({block:dim.getBlock({x:Math.floor(x),y:64,z:Math.floor(z)})});
+  return f;
+}
+
+test('Criação escala alcance sem teto de seis pilares, ignora Y e cobra por fração',async()=>{
+  const {range,price,distance,column,levels}=creationRules;
+  assert.deepEqual([0,1,2,7].map(range),[5000,15000,25000,75000]);
+  assert.deepEqual([0,1,10,11,5000].map(n=>price(n)),[1,1,1,2,500]);
+  assert.deepEqual([0,100,101,5000].map(n=>price(n,true)),[1,1,2,50]);
+  assert.equal(distance({x:-3,y:220,z:4},pos),5);
+  for(const [xp,n] of [[0,0],[7,1],[91,7],[352,16],[394,17],[1507,31],[1628,32]]) assert.equal(levels(xp),n);
+  const f=await creationFixture();
+  f.tower(gate,0,7);
+  assert.equal(column(f.dim,pos,gate).count,7);
+  f.put('minecraft:stone',0,68);
+  assert.equal(column(f.dim,pos,gate),undefined);
+});
+
+test('Porta edita e persiste X/Z sem totem, mostra níveis e cobra na superfície da água',async()=>{
+  const f=await creationFixture();
+  f.items[0]=undefined;
+  const {base}=f.tower(gate,0);
+  f.put('minecraft:water',5000).isLiquid=true;
+  f.put('minecraft:air',5000,65).isAir=true;
+  f.put('minecraft:air',5000,66).isAir=true;
+  await f.click(base,{selection:0},{formValues:['5000','0']},{selection:4});
+  assert.equal(f.screens[0].heading,'§0EB:G');
+  assert.match(f.forms.at(-1)[2],/5000/);
+  assert.match(f.forms.at(-1)[3],/500 XP.*Nível mínimo 20/);
+  await f.click(base,{selection:1});
+  assert.deepEqual(f.arrival,{x:5000.5,y:65,z:.5,dimension:f.dim.id});
+  assert.equal(f.xp,500);
+  f.emit('playerBreakBlock',{block:base,brokenBlockPermutation:base.permutation});
+  await f.click(base,{selection:4});
+  assert.equal(f.forms.at(-1)[2],'Nenhum destino definido');
+});
+
+test('Porta recusa entrada inválida, distância excessiva e coluna incompleta',async()=>{
+  const f=await creationFixture();
+  const {base}=f.tower(gate,0);
+  await f.click(base,{selection:0},{formValues:['','10']});
+  assert.match(f.messages.at(-1),/inteiros/);
+  await f.click(base,{selection:0},{formValues:['5001','0']},{selection:1});
+  assert.match(f.messages.at(-1),/5000/);
+  f.put(creationPillar,0,65);
+  await f.click(base,{selection:1});
+  assert.match(f.messages.at(-1),/Ponte/);
+  assert.equal(f.xp,1000);
+  f.tower(gate,0,1);
+  f.put('minecraft:stone',5001);
+  for(const y of [65,66]) f.put('minecraft:air',5001,y).isAir=true;
+  await f.click(base,{selection:1});
+  assert.equal(f.xp,499);
+});
+
+test('Nether escolhe a cavidade mais alta com piso, End permite queda no vazio',async()=>{
+  const f=await creationFixture();
+  const {surface}=creationRules;
+  f.dim.id='minecraft:nether';
+  for(let y=127;y>=110;y--) f.put('minecraft:netherrack',0,y);
+  for(const y of [126,125,121,120,119,113,112]) f.put('minecraft:air',0,y).isAir=true;
+  f.put('minecraft:lava',0,124).isLiquid=true;
+  assert.equal(surface(f.dim,pos),119);
+  f.dim.id='minecraft:the_end';
+  f.dim.getTopmostBlock=()=>undefined;
+  for(const y of [64,65]) f.put('minecraft:air',0,y).isAir=true;
+  assert.equal(surface(f.dim,pos),64);
+});
+
+test('Totem vazio mostra faixas, rejeita Porta, nomeia, pagina, edita e remove',async()=>{
+  const f=await creationFixture();
+  await f.use({selection:11});
+  assert.ok(f.forms[0].slice(0,8).every(t=>t===' '));
+  await f.click(f.tower(gate,0).cap);
+  assert.equal(f.entries().length,0);
+  for(let i=1;i<=5;i++) await f.record(i,'Casa '+i);
+  await f.record(1,'Início');
+  assert.equal(f.entries().length,5);
+  await f.use({selection:9},{selection:1},{formValues:['Templo',false]},{selection:11});
+  assert.equal(f.entries()[4].name,'Templo');
+  assert.match(f.forms.at(-1)[0],/Templo.*\n.*5, 64, 0/);
+  assert.equal(f.screens.at(-1).icons[0],'textures/blocks/grass_side_carried');
+  await f.use({selection:1},{formValues:['Início',true]},{selection:11});
+  assert.equal(f.entries().length,4);
+  assert.equal(f.entries()[0].name,'Casa 2');
+});
+
+test('outro jogador recebe os mesmos destinos no item e desconto único com 1 ou mais Pilares',async()=>{
+  const owner=await creationFixture();
+  owner.dim.getBiome=()=>({id:'minecraft:desert'});
+  await owner.record(5000,'Ilha');
+  await owner.record(8700,'Farol');
+  const f=await creationFixture();
+  f.player.id='outro';
+  f.items[0]=owner.items[0].clone();
+  for(const [n,cost] of [[0,500],[1,50],[3,50]]){
+    f.tower(foundation,5000,n);
+    const xp=f.xp;
+    await f.use({selection:0});
+    assert.match(f.forms.at(-1)[2],/Farol/);
+    assert.equal(f.screens.at(-1).icons[0],'textures/blocks/sand');
+    assert.equal(f.xp,xp-cost);
+    assert.equal(f.arrival.y,66+n);
+  }
+  f.put(gate,5000);
+  await f.use({selection:0});
+  assert.equal(f.xp,400);
+});
+
+test('retorno preserva XP após obstrução, saldo insuficiente, recusa e exceção',async()=>{
+  const f=await creationFixture();
+  await f.record(5000,'Ilha');
+  const roof=f.put('minecraft:stone',5000,67);
+  await f.use({selection:0});
+  assert.equal(f.xp,1000);
+  roof.isAir=true;
+  f.xp=499;
+  await f.use({selection:0});
+  assert.equal(f.xp,499);
+  assert.equal(f.arrival,undefined);
+  f.xp=500;
+  for(const result of [()=>false,()=>{throw Error('teleport');}]){
+    f.player.tryTeleport=result;
+    await f.use({selection:0});
+    assert.equal(f.xp,500);
+  }
+});
+
+test('retorno entre dimensões libera o chunk mesmo se trocar de item durante a carga',async()=>{
+  const f=await creationFixture();
+  await f.record(1000,'Base');
+  f.player.dimension={...f.dim,id:'minecraft:nether'};
+  let loaded=false,removed=0;
+  f.dim.isChunkLoaded=()=>loaded;
+  const get=f.dim.getBlock;
+  f.dim.getBlock=p=>loaded?get(p):undefined;
+  f.world.tickingAreaManager={
+    async createTickingArea(id,options){
+      assert.equal(options.dimension,f.dim);
+      loaded=true;
+      if(!removed) f.player.selectedSlotIndex=1;
+    },
+    removeTickingArea(){removed++;loaded=false;}
+  };
+  await f.use({selection:0});
+  assert.equal(f.xp,1000);
+  f.player.selectedSlotIndex=0;
+  await f.use({selection:0});
+  assert.equal(f.arrival.dimension,'minecraft:overworld');
+  assert.equal(f.xp,900);
+  assert.equal(removed,2);
+});
+
+test('Porta descarta destino legado no End, só edita X e Z e não cobra',async()=>{
+  const f=await creationFixture();
+  const {base}=f.tower(gate,0);
+  const key='eb:gate_overworld_0_64_0';
+  f.world.setDynamicProperty(key,JSON.stringify({x:100,z:5,dimension:'minecraft:the_end'}));
+  f.world.getDimension=()=>assert.fail('acesso a outra dimensão');
+  await f.click(base,{selection:1});
+  assert.match(f.messages.at(-1),/nesta dimensão/);
+  assert.equal(f.xp,1000);
+  assert.equal(f.arrival,undefined);
+  await f.click(base,{selection:0},{formValues:['100','5']},{selection:4});
+  assert.deepEqual(f.screens.at(-2).fields.map(field=>field[0]),['X','Z']);
+  assert.equal(JSON.parse(f.world.getDynamicProperty(key)).dimension,'minecraft:overworld');
+});
+
+test('Porta aguarda geração a 10 km, lê de novo, cobra uma vez e libera a área',async()=>{
+  const f=await creationFixture();
+  const {base}=f.tower(gate,0,1);
+  let loaded=false,reads=0,wait=0;
+  f.dim.isChunkLoaded=()=>loaded;
+  f.world.tickingAreaManager={
+    async createTickingArea(){loaded=true;},
+    removeTickingArea(){loaded=false;}
+  };
+  const ground=f.put('minecraft:grass_block',10000,93);
+  for(const y of [94,95]) f.put('minecraft:air',10000,y).isAir=true;
+  f.dim.getBlockFromRay=()=>++reads===1?undefined:{block:ground};
+  f.system.waitTicks=async n=>{wait+=n;};
+  await f.click(base,{selection:0},{formValues:['10000','0']},{selection:1});
+  assert.equal(wait,4);
+  assert.equal(reads,2);
+  assert.equal(f.arrival.y,94);
+  assert.equal(f.xp,0);
+  assert.equal(loaded,false);
+});
+
+test('nível de referência independe do saldo e XP parcial pode pagar',async()=>{
+  const f=await creationFixture();
+  const {base}=f.tower(gate,0);
+  f.xp=493;
+  await f.click(base,{selection:0},{formValues:['5000','0']},{selection:1});
+  assert.match(f.forms.at(-1)[3],/500 XP.*mínimo 20/);
+  assert.equal(f.xp,493);
+  f.xp=500;
+  f.put('minecraft:stone',5000);
+  for(const y of [65,66]) f.put('minecraft:air',5000,y).isAir=true;
+  await f.click(base,{selection:1});
+  assert.match(f.forms.at(-1)[3],/500 XP.*mínimo 20/);
+  assert.equal(f.xp,0);
+});
+
+test('Totem prefere o piso lateral seguro mesmo com a Ponte coberta',async()=>{
+  const f=await creationFixture();
+  await f.record(2000,'Abrigo',1);
+  f.put('minecraft:stone',2000,67);
+  for(const [x,id] of [[1999,'magma'],[2000,'campfire'],[2001,'stone']]){
+    f.put('minecraft:'+id,x,63,-1).isLiquidBlocking=()=>true;
+    for(const y of [64,65]) f.put('minecraft:air',x,y,-1).isAir=true;
+  }
+  await f.use({selection:0});
+  assert.deepEqual(f.arrival,{x:2001.5,y:64,z:-.5,dimension:f.dim.id});
+  assert.equal(f.xp,980);
+});
+
+test('uso sobre Ponte sem Fundação não abre a lista do Totem',async()=>{
+  const f=await creationFixture();
+  const {cap}=f.tower(gate,0);
+  f.player.getBlockFromViewDirection=()=>({block:cap});
+  await f.use();
+  await f.click(cap);
+  await f.use();
+  assert.equal(f.screens.length,0);
+  assert.equal(f.entries().length,0);
+  assert.match(f.messages.at(-1),/Fundação/);
+});
+
+test('Porta em 15000, 0 chega sobre a copa e não no chão indicado pelo mapa de altura',async()=>{
+  const f=await creationFixture();
+  const {base}=f.tower(gate,0,1);
+  f.xp=1500;
+  f.put('minecraft:grass_block',15000,64);
+  const leaves=f.put('minecraft:oak_leaves',15000,82);
+  for(const y of [83,84]) f.put('minecraft:air',15000,y).isAir=true;
+  f.dim.getBlockFromRay=(start,direction,options)=>{
+    assert.equal(start.x,15000.5);
+    assert.equal(start.z,0.5);
+    assert.ok(start.y>319 && start.y<320);
+    assert.equal(direction.y,-1);
+    assert.equal(options.includeLiquidBlocks,true);
+    assert.equal(options.includePassableBlocks,false);
+    return {block:leaves};
+  };
+  await f.click(base,{selection:0},{formValues:['15000','0']},{selection:1});
+  assert.deepEqual(f.arrival,{x:15000.5,y:83,z:.5,dimension:f.dim.id});
+  assert.equal(f.xp,0);
+});
+
+test('Superfície considera água, lava e vegetação sobre o solo',async()=>{
+  const f=await creationFixture();
+  for(const type of ['water','lava','flowing_lava','flowing_water','grass_block']){
+    const floor=f.put('minecraft:'+type);
+    floor.isLiquid=type!=='grass_block';
+    for(const y of [65,66,67]) f.put('minecraft:air',0,y).isAir=true;
+    if(!floor.isLiquid) f.put('minecraft:short_grass',0,65);
+    assert.equal(creationRules.surface(f.dim,pos),floor.isLiquid?65:66);
+  }
+});
+
+test('Porta usa leitura vertical final quando o raio falha e nunca presume ar em área ilegível',async()=>{
+  const f=await creationFixture();
+  const {base}=f.tower(gate,0);
+  f.dim.getBlockFromRay=()=>undefined;
+  let wait=0;
+  f.system.waitTicks=async n=>{wait+=n;};
+  await f.click(base,{selection:0},{formValues:['200','0']},{selection:1});
+  assert.equal(wait,60);
+  assert.equal(f.arrival,undefined);
+  assert.equal(f.xp,1000);
+  assert.match(f.messages.at(-1),/superfície/);
+  for(let y=319;y>101;y--) f.put('minecraft:air',200,y).isAir=true;
+  f.put('minecraft:stone',200,101);
+  f.dim.getBlockFromRay=()=>{throw Error('ray unavailable');};
+  await f.click(base,{selection:1});
+  assert.equal(f.arrival.y,102);
+  assert.equal(f.xp,980);
 });

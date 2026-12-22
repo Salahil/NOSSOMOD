@@ -1,0 +1,36 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enormousbedrock:traveler_anchor"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " D ",
+      "DPD",
+      "DCD"
+    ],
+    "key": {
+      "D": {
+        "item": "minecraft:polished_deepslate"
+      },
+      "P": {
+        "item": "minecraft:ender_pearl"
+      },
+      "C": {
+        "item": "minecraft:sculk_catalyst"
+      }
+    },
+    "result": {
+      "item": "enormousbedrock:traveler_anchor",
+      "count": 1
+    },
+    "unlock": [
+      {
+        "item": "minecraft:ender_pearl"
+      }
+    ]
+  }
+}

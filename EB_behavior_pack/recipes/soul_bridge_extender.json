@@ -1,0 +1,33 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enormousbedrock:soul_bridge_extender"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " D ",
+      " E ",
+      " D "
+    ],
+    "key": {
+      "D": {
+        "item": "minecraft:polished_deepslate"
+      },
+      "E": {
+        "item": "minecraft:echo_shard"
+      }
+    },
+    "result": {
+      "item": "enormousbedrock:soul_bridge_extender",
+      "count": 1
+    },
+    "unlock": [
+      {
+        "item": "minecraft:echo_shard"
+      }
+    ]
+  }
+}
