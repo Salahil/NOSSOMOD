@@ -26,29 +26,30 @@ export function locked(block) {
     return !core;
 }
 
-// A borda inferior deixa o bloco acessível à picareta. Migre a entidade
-// da 3.6.0 no próprio lugar, sem recriar ou serializar seu inventário.
-export function anchor(entity, block) {
-    // Remova a etiqueta gravada nas versões anteriores ao carregar o chunk.
-    if (entity.nameTag === "Funil de Cobre") entity.nameTag = "";
-    const pos = block.center();
-    pos.y = block.location.y + 0.14;
-    if (Math.abs(entity.location.y - pos.y) > 0.01) entity.teleport(pos);
-}
-export function storage(block, create = false) {
-    const location = block.center();
-    const dim = block.dimension;
-    const existing = dim.getEntities({type:STORAGE, location, maxDistance:0.49})
-        .find(entity => entity.isValid && entity.typeId === STORAGE);
-    if (existing || !create) return existing;
-    location.y = block.location.y + 0.14;
-    const entity = dim.spawnEntity(STORAGE, location);
-    anchor(entity, block);
-    return entity;
+export const FURNACE = "enormousbedrock:devils_furnace";
+export const FIREBOX = "enormousbedrock:furnace_storage";
+
+export function buffer(block) {
+    return block.getComponent("minecraft:inventory")?.container;
 }
 
-export function buffer(block, create = false) {
-    return storage(block, create)?.getComponent("minecraft:inventory")?.container;
+// A entidade só existe nos mundos antigos. Nunca sobrescreva pilhas já depositadas.
+export function migrateStorage(entity) {
+    if (!entity.isValid) return;
+    const {x,y,z} = entity.location;
+    const block = safeGetBlock(entity.dimension,x,y,z);
+    if (!block) return;
+    if (entity.typeId === FIREBOX ? block.typeId !== FURNACE : !variants.has(block.typeId)) {
+        spill(entity);
+        return;
+    }
+    const target = buffer(block);
+    const source = entity.getComponent("minecraft:inventory")?.container;
+    if (!source || !target) return;
+    for (let i=0;i<Math.min(source.size,target.size);i++) {
+        if (source.getItem(i) && !target.getItem(i)) source.swapItems(i,i,target);
+    }
+    spill(entity);
 }
 
 export function spill(entity) {
@@ -132,7 +133,7 @@ export function transfer(source, destination) {
 
 export function pull(dim, x, y, z, destination) {
     const below = safeGetBlock(dim, x, y - 1, z);
-    if (!below) return;
+    if (!below || below.typeId === FURNACE || variants.has(below.typeId)) return;
     const source = below.getComponent("minecraft:inventory")?.container;
     if (source) return transfer(source, destination);
     return gather(dim, x, y - 1, z, destination);
@@ -152,9 +153,9 @@ export function gather(dim, x, y, z, destination) {
 
 export function pushUp(dim, x, y, z, bag) {
     const above = safeGetBlock(dim, x, y + 1, z);
-    if (!above) return;
+    if (!above || above.typeId === FURNACE) return;
     const output = variants.has(above.typeId) ?
-        (locked(above) ? undefined : buffer(above, true)) :
+        (locked(above) ? undefined : buffer(above)) :
         above.getComponent("minecraft:inventory")?.container;
     return transfer(bag, output);
 }

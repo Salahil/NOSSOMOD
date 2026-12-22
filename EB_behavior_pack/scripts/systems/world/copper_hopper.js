@@ -2,11 +2,13 @@ import { system, world, GameMode, EquipmentSlot, MolangVariableMap } from "@mine
 import { CONFIG } from "../../config.js";
 import { safeGetBlock } from "../../lib/blocks.js";
 
-import { STORAGE, variants, hopperId, locked, storage, buffer, anchor, spill, pull, pushUp } from "../../lib/copper_storage.js";
+import { STORAGE, FIREBOX, variants, hopperId, locked, buffer, migrateStorage, pull, pushUp } from "../../lib/copper_storage.js";
 
 export function tickCopper({ block }) {
     const state = variants.get(block.typeId);
     if (!state || state.stage === 4) return;
+    const bag = buffer(block);
+    if (!bag) return;
     if (!state.waxed && Math.random() < CONFIG.copperHopper.oxidationChance) {
         changeVariant(block, hopperId(state.stage + 1, false));
         return;
@@ -15,8 +17,6 @@ export function tickCopper({ block }) {
     const dim = block.dimension;
     try {
         if (locked(block)) return;
-        const bag = buffer(block, true);
-        if (!bag) return;
         pull(dim, x, y, z, bag);
         if (bag.emptySlotsCount === bag.size) return;
         pushUp(dim, x, y, z, bag);
@@ -27,42 +27,33 @@ export function tickCopper({ block }) {
     }
 }
 
-// setType também pode disparar onBreak. Nunca descarte o inventário
-// durante uma mudança de fase, inclusive quando o consumo do item falhar.
-const changing = new Set();
-function key(block) {
-    const {x,y,z} = block.location;
-    return [block.dimension.id,x,y,z].join("/");
-}
+// setType derruba o conteúdo nativo. Esvazie antes da troca e devolva cada
+// ItemStack ao mesmo índice, inclusive se o motor recusar a nova definição.
 function changeVariant(block, id) {
-    const address = key(block);
-    changing.add(address);
-    try { block.setType(id); }
-    finally { changing.delete(address); }
-}
-
-function checkOwner(entity) {
-    if (!entity?.isValid) return;
-    const {x,y,z} = entity.location;
-    const owner = safeGetBlock(entity.dimension, x,y,z);
-    if (!owner) return;
-    if (!variants.has(owner.typeId)) spill(entity);
-    else anchor(entity, owner);
+    const old = buffer(block);
+    if (!old) throw new Error("Copper hopper requires Upcoming Creator Features");
+    const saved = [];
+    try {
+        for (let i=0;i<old.size;i++) {
+            const stack = old.getItem(i);
+            if (!stack) continue;
+            old.setItem(i);
+            saved.push({i,stack});
+        }
+        block.setType(id);
+    } finally {
+        const next = buffer(block);
+        for (const {i,stack} of saved) {
+            if (next && !next.getItem(i)) next.setItem(i,stack);
+            else block.dimension.spawnItem(stack,block.center());
+        }
+    }
 }
 
 system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
-    const onBreak = ({block}) => {
-        if (changing.has(key(block))) return;
-        const entity = storage(block);
-        if (entity) system.run(() => checkOwner(entity));
-    };
-    const onPlace = ({block}) => {
-        if (!changing.has(key(block))) storage(block, true);
-    };
-    blockComponentRegistry.registerCustomComponent("enormousbedrock:copper_idle", { onPlace, onBreak });
+    blockComponentRegistry.registerCustomComponent("enormousbedrock:copper_idle", {onPlace() {}});
     blockComponentRegistry.registerCustomComponent("enormousbedrock:copper_flow", {
         onTick: tickCopper,
-        onPlace, onBreak,
         onRedstoneUpdate({block, powerLevel}) {
             const level = Math.min(2, powerLevel);
             // A tipagem de BlockStateSuperset lista somente os estados vanilla.
@@ -73,15 +64,8 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
     });
 });
 
-// Libere o conteúdo se um comando tiver removido o bloco sem disparar onBreak.
 world.afterEvents.entityLoad.subscribe(({entity}) => {
-    if (entity.typeId !== STORAGE) return;
-    system.run(() => {
-        if (!entity.isValid) return;
-        entity.triggerEvent("enormousbedrock:restore_inventory");
-        exposed.delete(entity.id);
-        checkOwner(entity);
-    });
+    if (entity.typeId === STORAGE || entity.typeId === FIREBOX) system.run(() => migrateStorage(entity));
 });
 
 function feedback(block, wax, waxed) {
@@ -108,39 +92,6 @@ function treatment(state, itemId) {
     }
 }
 
-// Agachar com um item prioriza o bloco, inclusive para apoiar outros blocos.
-// Reduza apenas a caixa de interação do alvo, sem trocar a entidade.
-const exposed = new Map();
-system.runInterval(() => {
-    const targets = new Map();
-    for (const player of world.getPlayers()) {
-        if (!player.isSneaking) continue;
-        if (!player.getComponent("equippable")?.getEquipment(EquipmentSlot.Mainhand)) continue;
-        const block = player.getBlockFromViewDirection({maxDistance:6})?.block;
-        if (!block || !variants.has(block.typeId)) continue;
-        const entity = storage(block);
-        if (!entity || targets.has(entity.id)) continue;
-        targets.set(entity.id, entity);
-        if (!exposed.has(entity.id)) {
-            entity.triggerEvent("enormousbedrock:expose_block");
-            exposed.set(entity.id, entity);
-        }
-    }
-    for (const [id, entity] of exposed) {
-        if (targets.has(id)) continue;
-        if (entity.isValid) entity.triggerEvent("enormousbedrock:restore_inventory");
-        exposed.delete(id);
-    }
-}, 1);
-
-// A entidade abre o contêiner nativo. Só as ferramentas de tratamento
-// interceptam a interação, tanto na entidade quanto na borda do bloco.
-world.beforeEvents.playerInteractWithEntity.subscribe(event => {
-    if (event.cancel || event.target.typeId !== STORAGE) return;
-    const {x,y,z} = event.target.location;
-    const block = safeGetBlock(event.target.dimension, x,y,z);
-    if (block) handleUse(event, block);
-});
 world.beforeEvents.playerInteractWithBlock.subscribe(event => {
     if (!event.cancel && event.isFirstEvent) handleUse(event, event.block);
 });
@@ -152,16 +103,7 @@ function handleUse(event, block) {
     if (!state) return;
     const itemId = itemStack?.typeId;
     const next = player.isSneaking && treatment(state, itemId);
-    if (!next) {
-        if (event.target && player.isSneaking && itemId) event.cancel = true;
-        if (event.block && !player.isSneaking && !storage(block)) {
-            event.cancel = true;
-            system.run(() => {
-                if (block.isValid && variants.has(block.typeId)) storage(block, true);
-            });
-        }
-        return;
-    }
+    if (!next || !buffer(block)) return;
     event.cancel = true;
     const { location, dimension, typeId } = block;
     const slot = player.selectedSlotIndex;

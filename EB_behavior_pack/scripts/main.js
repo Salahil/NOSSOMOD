@@ -24,3 +24,5 @@ import "./systems/survival/durability.js";
 import "./systems/combat.js";
 import "./systems/rune_armor.js";
 import "./systems/survival/arrow_recovery.js";
+import "./systems/crafting/devils_furnace.js";
+import "./systems/world/soul_ashes.js";

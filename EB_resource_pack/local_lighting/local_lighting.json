@@ -4,6 +4,10 @@
     "enormousbedrock:hell_core": {
       "light_type": "static_light",
       "light_color": "#329AFF"
+    },
+    "enormousbedrock:devils_furnace": {
+      "light_type": "static_light",
+      "light_color": "#29CFFF"
     }
   }
 }

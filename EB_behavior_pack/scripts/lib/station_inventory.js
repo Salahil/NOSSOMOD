@@ -34,6 +34,7 @@ export function icon(item) {
 
 export function gearName(item) {
     if (item.nameTag) return { text: item.nameTag.slice(0, 32) };
+    if (item.localizationKey) return { translate: item.localizationKey };
     const id = item.typeId.split(":")[1];
     if (["shield","bow","crossbow"].includes(id)) return { translate: "item." + id + ".name" };
     return vanillaIcon(item) ? { translate: "item." + id + ".name" } : { text: id.replace(/_/g, " ") };

@@ -1,0 +1,14 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_brewing_mix": {
+    "description": {
+      "identifier": "enormousbedrock:brew_ancient_grudge_splash"
+    },
+    "tags": [
+      "brewing_stand"
+    ],
+    "input": "enormousbedrock:ancient_grudge_potion",
+    "reagent": "minecraft:gunpowder",
+    "output": "enormousbedrock:ancient_grudge_splash"
+  }
+}

@@ -2,6 +2,12 @@
   "resource_pack_name": "enormousbedrock",
   "texture_name": "atlas.items",
   "texture_data": {
+    "enormousbedrock:kiln_timer": {
+      "textures": "textures/ui/flame_empty_image"
+    },
+    "enormousbedrock:kiln_flame": {
+      "textures": "textures/ui/flame_full_image"
+    },
     "enormousbedrock:copper_hopper_minecart": {
       "textures": "textures/items/banded_copper_cart"
     },
@@ -88,6 +94,18 @@
     },
     "empty_spawner": {
       "textures": "textures/blocks/mob_spawner"
+    },
+    "soul_ashes": {
+      "textures": "textures/items/soul_ashes"
+    },
+    "ancient_grudge_potion": {
+      "textures": "textures/items/ancient_grudge_potion"
+    },
+    "ancient_grudge_splash": {
+      "textures": "textures/items/ancient_grudge_splash"
+    },
+    "ancient_grudge_lingering": {
+      "textures": "textures/items/ancient_grudge_lingering"
     }
   }
 }

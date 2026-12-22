@@ -4,7 +4,7 @@
     "description": {
       "identifier": "enormousbedrock:copper_storage",
       "is_spawnable": false,
-      "is_summonable": true
+      "is_summonable": false
     },
     "components": {
       "minecraft:type_family": {
@@ -16,8 +16,8 @@
       "minecraft:persistent": {},
       "minecraft:fire_immune": {},
       "minecraft:collision_box": {
-        "width": 0.94,
-        "height": 0.85
+        "height": 0,
+        "width": 0
       },
       "minecraft:physics": {
         "has_gravity": false,
@@ -43,58 +43,6 @@
       "minecraft:nameable": {
         "always_show": false,
         "allow_name_tag_renaming": false
-      }
-    },
-    "component_groups": {
-      "enormousbedrock:tool_access": {
-        "minecraft:collision_box": {
-          "width": 0,
-          "height": 0
-        }
-      },
-      "enormousbedrock:inventory_access": {
-        "minecraft:collision_box": {
-          "width": 0.94,
-          "height": 0.85
-        }
-      }
-    },
-    "events": {
-      "enormousbedrock:expose_block": {
-        "sequence": [
-          {
-            "remove": {
-              "component_groups": [
-                "enormousbedrock:inventory_access"
-              ]
-            }
-          },
-          {
-            "add": {
-              "component_groups": [
-                "enormousbedrock:tool_access"
-              ]
-            }
-          }
-        ]
-      },
-      "enormousbedrock:restore_inventory": {
-        "sequence": [
-          {
-            "remove": {
-              "component_groups": [
-                "enormousbedrock:tool_access"
-              ]
-            }
-          },
-          {
-            "add": {
-              "component_groups": [
-                "enormousbedrock:inventory_access"
-              ]
-            }
-          }
-        ]
       }
     }
   }

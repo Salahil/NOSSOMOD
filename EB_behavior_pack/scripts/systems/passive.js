@@ -1,3 +1,4 @@
+import { inscriptions } from "../lib/rune_rules.js";
 import { world, system, InputButton, ButtonState, GameMode } from "@minecraft/server";
 import { CONFIG } from "../config.js";
 import { consumeMana, flying } from "./mana.js";
@@ -26,7 +27,7 @@ function equipped(player) {
     const mode = player.getGameMode();
     if (mode !== GameMode.Survival && mode !== GameMode.Adventure) return false;
     const chest = player.getComponent("equippable")?.getEquipment("Chest");
-    return chest?.typeId === "minecraft:elytra" && chest.getLore().includes(CONFIG.runes.sorcerer.name)
+    return chest?.typeId === "minecraft:elytra" && inscriptions(chest).includes(CONFIG.runes.sorcerer.name)
         && !player.isInWater && !player.getComponent("minecraft:riding") && !player.isFlying;
 }
 

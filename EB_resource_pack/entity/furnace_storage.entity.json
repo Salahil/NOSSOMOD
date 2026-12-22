@@ -1,0 +1,22 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "enormousbedrock:furnace_storage",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/blocks/copper_hopper"
+      },
+      "geometry": {
+        "default": "geometry.eb_copper_hopper"
+      },
+      "render_controllers": [
+        {
+          "controller.render.default": "0"
+        }
+      ]
+    }
+  }
+}

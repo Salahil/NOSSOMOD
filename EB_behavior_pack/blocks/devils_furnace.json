@@ -1,0 +1,102 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:block": {
+    "description": {
+      "identifier": "enormousbedrock:devils_furnace",
+      "menu_category": {
+        "category": "items"
+      },
+      "traits": {
+        "minecraft:placement_direction": {
+          "enabled_states": [
+            "minecraft:cardinal_direction"
+          ],
+          "y_rotation_offset": 180
+        }
+      }
+    },
+    "components": {
+      "minecraft:block_entity": {
+        "container": {
+          "slot_count": 4, "title": "tile.enormousbedrock:devils_furnace.name"
+        }
+      },
+      "minecraft:display_name": "tile.enormousbedrock:devils_furnace.name",
+      "minecraft:geometry": "geometry.eb_devils_furnace",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "devils_furnace_side",
+          "render_method": "opaque"
+        },
+        "front": {
+          "texture": "devils_furnace_front",
+          "render_method": "opaque"
+        },
+        "lid": {
+          "texture": "devils_furnace_top",
+          "render_method": "opaque"
+        },
+        "base": {
+          "texture": "devils_furnace_bottom",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:light_emission": 12,
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 4
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 12
+      },
+      "minecraft:tick": {
+        "interval_range": [
+          5,
+          5
+        ],
+        "looping": true
+      },
+      "enormousbedrock:devils_furnace": {}
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              -90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

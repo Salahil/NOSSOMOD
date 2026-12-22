@@ -1,5 +1,131 @@
 # Enormous Bedrock
 
+## 5.15.0 — Marco da Fornalha do Diabo e do Rancor Antigo
+
+**Features novas nesta entrega: 0. Acumulado pós-marco: 0.**
+
+- O ciclo anterior fechou com oito novidades. O marco reúne a Fornalha do Diabo, Cinza de Almas, Rancor Antigo, elixires, conversão em rangente, tela de efeitos, inventários e traduções.
+- O comando de status passa de `/eb:status` para `/enormousbedrock:status`. Os dois comandos de efeitos agora compartilham o namespace do pacote. O comando `/enormousbedrock:efeitos` e o gesto de agachar duas vezes olhando para baixo continuam disponíveis.
+
+## 4.15.1 — Livro de receitas e luz da fornalha
+
+**Features novas nesta entrega: 0. Acumulado pós-marco: 8.**
+
+- A receita da Fornalha do Diabo fica sempre desbloqueada na bancada.
+- A luz local da fornalha passa a azul-ciano nos Visuais Vibrantes, mantendo o nível 12.
+
+## 4.15.0 — Infusão no suporte de poções
+
+**Features novas nesta entrega: 1. Acumulado pós-marco: 8.**
+
+- Três receitas de infusão no suporte substituem a troca de frascos na mochila. A sequência começa com a Poção de Fraqueza e segue com cinza, pólvora e bafo do dragão.
+- A cinza usa apenas a mão principal. Zumbis com a mão principal ocupada deixam a pilha no chão.
+- A fornalha usa tijolos vermelhos do Nether, cobre cinzelado e areia das almas. A areia desbloqueia a receita.
+
+## 4.14.1 — Receitas da fornalha e dos elixires
+
+**Features novas nesta entrega: 0. Acumulado pós-marco: 7.**
+
+- A Fornalha do Diabo combina tijolos do Nether, cobre cinzelado, lanterna das almas e alto-forno.
+- A Cinza de Almas agora requer a Poção de Fraqueza comum, obtida com água e olho de aranha fermentado. Pólvora e bafo do dragão completam as versões arremessável e persistente.
+
+## 4.14.0 — Conversão ampliada e chama da fornalha
+
+**Features novas nesta entrega: 1. Acumulado pós-marco: 7.**
+
+- O Rancor também transforma aldeões, mercadores viajantes, saqueadores, vindicadores, evocadores e bruxas. A busca de madeira pálida usa um raio de 10 blocos.
+- A chama do visor substitui o contador. A fornalha emite brasas durante a fundição e para quando bloqueada ou vazia.
+
+## 4.13.0 — Coração do rangente convertido
+
+**Features novas nesta entrega: 1. Acumulado pós-marco: 6.**
+
+- A conversão antecede o dano fatal do Rancor ou o golpe fatal em quem segura cinza. A madeira pálida mais próxima vira um coração. O vínculo salvo no rangente o protege da nuvem e de ataques. Um golpe revela o caminho até o coração.
+- A fornalha transmite o tempo pelo número de unidades na posição técnica bloqueada. O visor usa segundos inteiros e acompanha a pausa da receita.
+
+## 4.12.0 — Temporizador da fornalha
+
+**Features novas nesta entrega: 1. Acumulado pós-marco: 5.**
+
+- A barra do perfil Clássico mostra o tempo de fundição restante e pausa com a receita. Os três espaços de uso mantêm seus índices. A quarta posição fica reservada ao indicador bloqueado.
+- A consulta de efeitos tem dimensões fixas para evitar o colapso da moldura e das colunas. Para abrir, olhe para os pés e pressione agachar duas vezes em até 10 ticks.
+- Aldeões zumbis das duas versões podem recolher cinza e se converter em rangentes nas mesmas condições dos zumbis.
+
+## 4.11.0 — Acesso à lista de efeitos pelo teclado e controle
+
+**Features novas nesta entrega: 1. Acumulado pós-marco: 4.**
+
+- Olhar para cima e pressionar agachar duas vezes em até 10 ticks abre a lista de efeitos pelo evento de entrada. O gesto independe dos comandos. O registro de `/eb:status` e de `/enormousbedrock:efeitos` é isolado e informa falhas no log. Se a interface permanecer ocupada, a consulta envia os prazos do mod ao jogador.
+- No perfil Clássico, apenas a grade superior recebe a disposição de três espaços, setas e indicação fixa de 5 s. As telas e o seletor de perfis permanecem nativos. Outros contêineres personalizados de três espaços podem receber o mesmo layout.
+
+## 4.10.1 — Recuperação dos inventários e revisão da lista de efeitos
+
+**Features novas nesta entrega: 0. Acumulado pós-marco: 3.**
+
+- Retirados o registro extra de UI e os arquivos da tela personalizada dos contêineres após os travamentos da 4.10.0. Fornalha e funil voltam à grade nativa com os mesmos índices e estoques.
+- A consulta por comando passa a mostrar até 12 efeitos por página, em duas colunas. O Rancor fica visível no Criativo, preservando a imunidade ao dano e ao bloqueio de cura. A tecla F continua nativa.
+
+## 4.10.0 — Consulta conjunta de efeitos
+
+**Features novas nesta entrega: 1. Acumulado pós-marco: 3.**
+
+- A lista de jogador e alvo reúne efeitos nativos e do mod. Os botões mostram ícone, nome, nível quando aplicável, duração e descrição. Ao selecionar um efeito, consulte o tempo por fonte. O README explica o atalho opcional Alt + F pelas macros do cliente.
+- As dez variantes do funil de cobre permitem abrir baús sob o bloco, sem alterar colisão ou inventário.
+- A fornalha usa uma regra registrada no seletor nativo de telas para três posições. O funil de cinco posições continua usando a tela do jogo.
+
+## 4.9.0 — Tela de efeitos do mod
+
+**Features novas nesta entrega: 1. Acumulado pós-marco: 2.**
+
+- `/enormousbedrock:efeitos` abre uma tela própria em três idiomas. Mostra os efeitos do jogador e do alvo com as durações por fonte. A atualização é manual e a tecla F continua com os efeitos nativos.
+
+## 4.8.5 — Seleção do painel da fornalha
+
+**Features novas nesta entrega: 0. Acumulado pós-marco: 1.**
+
+- A grade nativa de três espaços seleciona o painel da fornalha sem comparar o título traduzido. O funil mantém o painel compacto de cinco espaços. Outros pacotes com contêineres personalizados de três espaços também recebem esse layout.
+
+## 4.8.4 — Painéis compactos e consulta de Rancor
+
+**Features novas nesta entrega: 0. Acumulado pós-marco: 1.**
+
+- Contêineres personalizados de uma fileira usam o formato compacto nos dois perfis. As três posições e o título da fornalha selecionam as setas e a indicação fixa de 5 s. A contagem ao vivo permanece pendente.
+- Rancor Antigo sai da barra de ação. A consulta por comando continua disponível. A tecla F depende de suporte a novos tipos nativos de efeito.
+
+## 4.8.3 — Painéis separados e tempo de fundição
+
+**Features novas nesta entrega: 0. Acumulado pós-marco: 1.**
+
+- A tela seleciona um único painel. Só a Fornalha do Diabo recebe a entrada, as duas saídas e o desenho da chama. Os funis mantêm a grade padrão.
+- Fundição de 100 ticks por unidade após detectar a entrada, com pausa por falta de espaço. O intervalo de extração pelo funil permanece em 40 ticks.
+- Faces redesenhadas em 32×32 com contornos definidos, reflexos de cobre e 16 quadros de fogo azul.
+
+## 4.8.2 — Inventário no bloco e correções do Rancor
+
+**Features novas nesta entrega: 0. Acumulado pós-marco: 1.**
+
+- Fornalha e funis de cobre usam contêineres do próprio bloco. Requer Bedrock 1.26.50+ com Recursos de Criador Futuros. A versão anterior usava entidades invisíveis.
+- Painel de três posições com legendas, retenção segura de materiais incompatíveis, desbloqueio da receita e parâmetros Molang da chama e das almas.
+- Rancor e Coragem compartilham um registro de status consultável por comando. Dano visual nas criaturas, fontes independentes, partículas acima da grama e correção dos dentes-de-leão.
+- Texturas de jogo em 32×32 e recortes das referências da cinza, dos elixires e das quatro faces da fornalha.
+
+## 4.8.1 — Correções da fornalha, do Rancor e do funil
+
+**Features novas nesta entrega: 0. Acumulado pós-marco: 1.**
+
+- O inventário nativo substitui a simulação por formulário. A fornalha migra a 4.8.0 e ganha grade em relevo, chama animada e texturas de 64 pixels.
+- A cinza funciona por interação, transforma também folhas e vegetação e pode ser recolhida por zumbis. Toras pálidas bastam para a conversão.
+- Elixires, partículas nos alvos e na área, cronômetro no HUD e renovação espaçada de efeitos de runas. O menu F continua restrito aos efeitos registrados pelo jogo.
+- Nos dez funis, colisão conforme o modelo e mineração de pé com picareta.
+
+## 4.8.0 — Fornalha do Diabo e Cinza de Almas
+
+**Features novas nesta entrega: 1. Acumulado pós-marco: 1.**
+
+- Fornalha sem combustível, inventário por seleção, receitas exclusivas e saída protegida de cinza.
+- Jardim Pálido, Rancor Antigo, defesa rúnica e três poções com preparo por interação.
+- Localização em pt_BR, en_US e es_ES, incluindo menus e inscrições novas. As antigas seguem reconhecidas.
+
 ## 4.7.0 — Marco das runas e do transporte de cobre
 
 **Features novas nesta entrega: 0. Acumulado pós-marco: 0.**

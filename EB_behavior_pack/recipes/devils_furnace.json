@@ -1,0 +1,33 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enormousbedrock:devils_furnace"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "BBB",
+      "CSC",
+      "BBB"
+    ],
+    "key": {
+      "B": {
+        "item": "minecraft:red_nether_brick"
+      },
+      "C": {
+        "item": "minecraft:chiseled_copper"
+      },
+      "S": {
+        "item": "minecraft:soul_sand"
+      }
+    },
+    "result": {
+      "item": "enormousbedrock:devils_furnace"
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
+  }
+}

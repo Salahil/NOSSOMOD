@@ -10,7 +10,7 @@
     "components": {
       "minecraft:icon": "morganite_fragment",
       "minecraft:display_name": {
-        "value": "Fragmento de Morganita"
+        "value": "item.enormousbedrock:morganite_fragment.name"
       },
       "minecraft:max_stack_size": 8
     }

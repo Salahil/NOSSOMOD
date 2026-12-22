@@ -44,7 +44,7 @@ function serializePlayerItems(player) {
                 slot: i,
                 typeId: stack.typeId,
                 amount: stack.amount,
-                lore: stack.getLore() ?? []
+                lore: stack.getRawLore?.() ?? stack.getLore() ?? []
             });
         }
     }
@@ -56,7 +56,7 @@ function serializePlayerItems(player) {
             saved.equipment[slot] = {
                 typeId: stack.typeId,
                 amount: stack.amount,
-                lore: stack.getLore() ?? []
+                lore: stack.getRawLore?.() ?? stack.getLore() ?? []
             };
         }
     }
@@ -146,7 +146,7 @@ world.afterEvents.playerSpawn.subscribe((event) => {
         if (typeof raw !== "string" || !raw) return;
         try {
             restorePlayerItems(player, JSON.parse(raw));
-            player.onScreenDisplay.setActionBar("§6§lO Totem da Ganância devolveu seus pertences.");
+            player.onScreenDisplay.setActionBar({ translate: "eb.returned" });
         } catch { /* stash inválido */ }
         player.setDynamicProperty(TOTEM_PENDING_KEY, undefined);
         player.setDynamicProperty(TOTEM_STASH_KEY, undefined);

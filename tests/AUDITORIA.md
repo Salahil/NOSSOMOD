@@ -1,4 +1,4 @@
-# Enormous Bedrock 4.7.0 • auditoria da main
+# Enormous Bedrock 5.15.0 • auditoria da main
 
 Para entregar o pacote atualizado, execute `python tests/build_test.py` na raiz de NOSSOMOD. Inclua a rodada rápida na resposta.
 
@@ -24,7 +24,7 @@ try {
 
 ## Resultado
 
-- BP e RP 4.7.0. Validação estática, checagem dos 29 scripts e [suíte de 128 testes](mechanics.test.mjs) com [simulação da API](bedrock.mjs). A validação estática não inicializa o registro do jogo.
+- BP e RP 5.15.0. Validação estática, checagem dos 32 scripts e [suíte de 172 testes](mechanics.test.mjs) com [simulação da API](bedrock.mjs). A validação estática não inicializa o registro do jogo.
 - Na 3.3.1, a rodada de saída pelo X passou em jogo nas duas estações.
 - Na 3.3.0, o usuário confirmou legibilidade, requisitos e log limpo. O botão sem combinação fechava a bigorna.
 - Na 3.2.1, os dois totens passaram no teste visual em jogo, sem erros de textura ou log.
@@ -86,7 +86,53 @@ Na 3.7.4, o usuário confirmou curvas, subidas e descidas com faixa e funil alin
 
 ### Rodada rápida
 
-- [ ] Mirar em funis novos e antigos depois de recarregar. Conferir ausência de nome flutuante e verificar se o título no inventário continua correto. Arrastar e dividir pilhas.
+Na 4.15.1 o usuário confirmou o livro de receitas e a iluminação. O registro do comando de status falhou por conflito de namespace.
+
+Na 4.15.0 o usuário confirmou a fabricação manual, os três elixires no suporte e a correção da mão esquerda. A receita não apareceu na busca mostrada.
+
+Na 4.14.1 a fornalha pôde ser fabricada. A cinza equipava na mão secundária e o suporte não reconhecia o ingrediente.
+
+Na 4.14.0 o usuário confirmou a conversão ampliada, o alcance, a chama e as brasas sem ressalvas.
+
+Na 4.13.0 o usuário confirmou a conversão sem morte, o vínculo e a ausência de duplicação à noite. O contador continuou sem funcionar.
+
+Na 4.12.0 o usuário confirmou a tela de efeitos e o funil. O temporizador estava estático, o zumbi exibia a morte e o rangente morria depois da invocação.
+
+Na 4.11.0 a fornalha e o funil abriram com o layout correto, sem erros de log ou queda perceptível de desempenho. A moldura da consulta de efeitos ficou estreita demais.
+
+Na 4.10.1 o usuário confirmou que os contêineres abriram sem crash, os baús funcionaram sob funis, o Rancor continuou ativo e o desempenho ficou estável. O comando completo foi desconhecido e faltaram as setas.
+
+Na 4.10.0 houve travamentos ao abrir os dois contêineres. O Windows registrou três falhas de acesso no Minecraft.Windows.exe 1.26.71.1 com o mesmo deslocamento. A causa exata não foi isolada. A 4.10.1 retirou a personalização dos contêineres do RP.
+
+Na 4.9.0 a tela por comando e o funil funcionaram sem erros de log. A fornalha continuou com três espaços em linha e o funil impediu a abertura do baú abaixo.
+
+Na 4.8.4 o usuário aprovou o funil compacto, a ausência de mensagens do Rancor e o log limpo. A fornalha exibiu uma linha de três espaços sem setas.
+
+Na 4.8.3 o usuário confirmou a textura, a fundição em 5 s e o log limpo. A interface abriu em tela cheia. Na 4.8.2 foram confirmados em jogo a interação e a mineração dos dois blocos, as conversões de vegetação, as partículas e o dano visível nos zumbis, a conversão em rangente e o log sem erros. As telas ficaram sobrepostas.
+
+- [ ] Abrir o mundo e conferir que o registro dos comandos não gera CustomCommandError.
+- [ ] Olhar diretamente para os pés e tocar duas vezes em agachar em até 10 ticks, no teclado e no controle. Conferir também `/enormousbedrock:status` e `/enormousbedrock:efeitos` sem efeitos, depois com cinza e elixir. Conferir ∞ e tempo restante, mirar um alvo, atualizar e usar Fechar. Combinar com efeito vanilla, conferir ícones, textos, detalhes por fonte e Voltar. Conferir Coragem em um alvo com a runa do Imperador.
+- [ ] Conferir que olhar para cima não abre a tela. Conferir moldura de 320 × 200, textos legíveis, duas colunas e 12 cartões por página, navegação, atualização e seleção de detalhes. Conferir Rancor no Criativo sem dano ou bloqueio de cura e na Sobrevivência com dano. Abrir também altar e bigorna.
+- [ ] Abrir baús simples e duplos sob funis comuns, oxidados e encerados. Conferir transporte pelos funis ativos.
+- [ ] Alternar fornalha e funil de cobre encerado, de preferência em Clássico e Pocket. Repetir a abertura sem travar. Conferir no Clássico a chama central e as saídas empilhadas da fornalha e cinco espaços sem setas no funil. Arrastar pilhas em ambos.
+- [ ] Cronometrar dois blocos de ferro bruto. Esperar cerca de 5 s para o primeiro e 10 s para os dois. Encher a saída de cinza durante o ciclo e confirmar pausa e retomada. Trocar a matéria-prima e conferir nova contagem. Conferir chama e brasas durante o ciclo, inclusive ao reabrir. Ambas devem parar durante bloqueios e ao terminar.
+- [ ] Testar uma fornalha antiga com estoque e outra nova. Verificar os três espaços, o bloqueio da posição técnica e a quebra sem drop do indicador.
+- [ ] Observar frente, laterais, topo e base em distâncias diferentes. Conferir contornos, grade, movimento da chama e log sem erros.
+
+- [ ] Usar uma cópia com Recursos de Criador Futuros ativos. Montar a fornalha conforme o README. Conferir a ausência de erros Molang ao fundir ferro bruto.
+- [ ] Sem materiais, buscar “Fornalha do Diabo” em todas as receitas da bancada. Com ingredientes na mochila, escolher a receita em Receitas Criáveis e fabricar o bloco.
+- [ ] Com Visuais Vibrantes, colocar a fornalha junto a uma parede branca no escuro e conferir a luz azul-ciano.
+- [ ] Mineração de pé e arraste nos dois blocos. Testar Clássico e Pocket. Conferir três posições na fornalha, cinco no funil, materiais incompatíveis recuperáveis sem ejeção e baús normais intactos.
+- [ ] Dente-de-leão dourado vira rosa do Wither e comum vira olhoquídea. Confirmar partículas acima da grama e recortes em 32×32.
+- [ ] Aplicar cinza sozinha, elixir sozinho e ambos ao zumbi. Verificar dano vermelho, almas, barra de ação livre do Rancor e fontes em /enormousbedrock:efeitos, sem duplicar o dano.
+
+- [ ] Abrir fornalha antiga e nova, conferir migração, chama animada, inventário nativo, arrastar e dividir pilhas e processar a tabela do README. Recusar comida. Encher ambas as saídas separadamente, recarregar e esvaziar. Conferir pausa, retomada, funil sem cinza e quebra sem duplicação.
+- [ ] Jogar cinza na lava, no fogo e junto a cacto. Conferir sobrevivência e remoção do cacto. Usar sobre madeira, folhas, grama, samambaia, musgo, flores e dente-de-leão de dia e à noite. Usar no ar não lança cinza.
+- [ ] Segurar cinza e testar cura, armadura, Proteção e Guerreiro. Conferir 1 HP/s salvo mitigação rúnica. Soltar uma pilha junto ao zumbi e verificar uma unidade na mão. Aplicar Rancor a zumbi, aldeão zumbi, esqueleto, aldeão, mercador viajante, saqueador, vindicador, evocador e bruxa com toras pálidas a 10 e 11 blocos. Só deve surgir rangente até 10 blocos, sem animação de morte nem rosa.
+- [ ] Conferir se apenas a madeira mais próxima vira coração. Manter o convertido dentro da nuvem e golpeá-lo. Conferir proteção, trilha de almas e vínculo após recarregar. Quebrar o coração e verificar o desaparecimento. Repetir à noite e verificar se surge outro rangente.
+- [ ] Infundir água com olho de aranha fermentado no suporte. Manter três frascos de Fraqueza no suporte e inserir no espaço de ingrediente a cinza, a pólvora e o bafo do dragão, nessa ordem. Conferir que a cinza não equipa na mão esquerda e que a mochila fica intacta ao abrir o suporte. Verificar os três elixires e o retorno do frasco. Conferir consulta própria e do alvo por comando, almas e contorno da nuvem encolhendo. Conferir Vida Extra entre 5 e 10 s na tecla F. Trocar entre os três idiomas e conferir nomes, telas, runas, barra de ação e log.
+
+- [ ] Minerar de pé com picareta pelo bico e pelas laterais. Mirar em funis novos e antigos depois de recarregar. Conferir ausência de nome flutuante e verificar se o título no inventário continua correto. Arrastar e dividir pilhas.
 - [ ] De pé, abrir segurando favo ou machado sem tratar o bloco. Com Shift, encerar, remover cera, raspar e apoiar um bloco na lateral. Soltar Shift e reabrir. Conferir som, partículas, desgaste e consumo.
 - [ ] Sem destino, manter cinco pilhas durante as trocas, oxidação natural e recarga. Conferir queda única ao minerar, sucção e trava externa.
 - [ ] Fabricar com quatro fases ativas, comuns e enceradas. Conferir ícone sem fundo rosa na barra rápida e faixa de cobre nos quatro lados do carrinho, inclusive em movimento. Recusar as duas variantes totalmente oxidadas.

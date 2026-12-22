@@ -1,3 +1,4 @@
+import { defineStatus } from "../lib/status_effects.js";
 import { world, system, EntityDamageCause } from "@minecraft/server";
 import { CONFIG } from "../config.js";
 import { equipped, gearType, hasRune } from "../lib/rune_rules.js";
@@ -7,7 +8,8 @@ import { blockCategory, isCreative } from "../lib/durability.js";
 import { weaponFor, markImpact } from "./rune_projectiles.js";
 
 const R = CONFIG.runes, B = CONFIG.runeBalance;
-const brave = new Map();
+const courage = defineStatus("enormousbedrock:coragem","eb.courage");
+const brave = courage.states;
 
 world.beforeEvents.entityHurt.subscribe(event => {
     if (event.cancel || event.damage <= 0) return;
@@ -52,7 +54,7 @@ world.afterEvents.entityHitEntity.subscribe(({ damagingEntity: player, hitEntity
 
 world.afterEvents.entityDie.subscribe(({ deadEntity, damageSource }) => {
     weakened.delete(deadEntity.id);
-    brave.delete(deadEntity.id);
+    courage.clear(deadEntity);
     const killer = damageSource.damagingEntity;
     if (killer?.typeId !== "minecraft:player" || !killer.isValid || deadEntity.typeId === "minecraft:player") return;
     const weapon = damageSource.damagingProjectile ? weaponFor(damageSource.damagingProjectile) :
@@ -98,23 +100,19 @@ world.beforeEvents.playerInteractWithEntity.subscribe(event => {
         if (!player.isValid || !living(target)) return;
         const held = equipped(player, "Mainhand");
         if (gearType(held) !== "sword" || !hasRune(held, R.emperor)) return;
-        brave.set(target.id, { target, until: system.currentTick + B.courageTicks });
+        courage.apply(target,"emperor",B.courageTicks);
         status(target, "strength", B.courageTicks, B.couragePower);
-        target.addTag("enormousbedrock:coragem");
-        if (target.typeId === "minecraft:player") /** @type {import("@minecraft/server").Player} */ (target).onScreenDisplay.setActionBar("§6§lCORAGEM");
-        player.onScreenDisplay.setActionBar("§6Coragem ativada");
+        if (target.typeId === "minecraft:player") /** @type {import("@minecraft/server").Player} */ (target).onScreenDisplay.setActionBar({ translate: "eb.courage" });
+        player.onScreenDisplay.setActionBar({ translate: "eb.brave" });
     });
 });
 
 // A API estável não expõe a troca de alvo da IA. Simule perseguição e ataque.
 system.runInterval(() => {
     for (const [id, until] of weakened) if (until <= system.currentTick) weakened.delete(id);
-    for (const [id, { target, until }] of brave) {
-        if (!target.isValid || system.currentTick >= until) {
-            if (target.isValid) target.removeTag("enormousbedrock:coragem");
-            brave.delete(id);
-            continue;
-        }
+    for (const [id,state] of brave) {
+        if (courage.expire(state)) continue;
+        const target = state.entity;
         if (target.typeId === "minecraft:player") continue;
         const mob = target.dimension.getEntities({location:target.location, maxDistance:12,
             families:["monster"], closest:2}).find(e => e.id !== id && !brave.has(e.id));

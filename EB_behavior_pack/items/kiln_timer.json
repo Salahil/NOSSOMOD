@@ -1,0 +1,19 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enormousbedrock:kiln_timer",
+      "menu_category": {
+        "category": "none",
+        "is_hidden_in_commands": true
+      }
+    },
+    "components": {
+      "minecraft:display_name": {
+        "value": "item.enormousbedrock:kiln_timer.name"
+      },
+      "minecraft:icon": "enormousbedrock:kiln_timer",
+      "minecraft:max_stack_size": 1
+    }
+  }
+}

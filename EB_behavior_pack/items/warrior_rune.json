@@ -7,7 +7,7 @@
       },
       "components": {
         "minecraft:icon": "warrior_rune",
-        "minecraft:display_name": { "value": "Runa do Guerreiro" },
+        "minecraft:display_name": { "value": "item.enormousbedrock:warrior_rune.name" },
         "minecraft:max_stack_size": 1,
         "minecraft:glint": true
       }

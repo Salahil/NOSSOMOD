@@ -185,7 +185,7 @@ world.afterEvents.entityDie.subscribe((event) => {
                         // Avisa os jogadores próximos quantas almas o cálice já bebeu
                         const players = dimension.getPlayers({ location: centerLoc, maxDistance: 12 });
                         for (const p of players) {
-                            p.onScreenDisplay.setActionBar(`§4§l[Cálice Profano] §cAlmas sacrificadas: ${chalice.souls}/${REQUIRED_SOULS}`);
+                            p.onScreenDisplay.setActionBar({rawtext:[{translate:"eb.chalice"},{text:` ${chalice.souls}/${REQUIRED_SOULS}`}]});
                         }
                     } catch {}
 

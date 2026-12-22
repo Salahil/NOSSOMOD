@@ -1,0 +1,14 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_brewing_mix": {
+    "description": {
+      "identifier": "enormousbedrock:brew_ancient_grudge_potion"
+    },
+    "tags": [
+      "brewing_stand"
+    ],
+    "input": "minecraft:potion_type:weakness",
+    "reagent": "enormousbedrock:soul_ashes",
+    "output": "enormousbedrock:ancient_grudge_potion"
+  }
+}

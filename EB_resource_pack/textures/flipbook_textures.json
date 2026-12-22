@@ -1,1 +1,8 @@
-[]
+[
+  {
+    "flipbook_texture": "textures/blocks/devils_furnace_flame",
+    "atlas_tile": "devils_furnace_front",
+    "ticks_per_frame": 2,
+    "blend_frames": false
+  }
+]

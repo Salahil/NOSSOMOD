@@ -16,29 +16,29 @@ function define(rune, types, effect) {
     for (const type of types) rules.set(type + "/" + rune.id, effect);
 }
 
-define(R.warrior, [...blades, "hoe", "pickaxe"], "Cura meio coração por acerto por 1 de mana.");
-define(R.warrior, armor, "Reduz o dano à metade por peça e 5 de mana.");
-define(R.guardian, ["shield"], "Velocidade ao erguer o escudo.");
-define(R.guardian, armor, "+1 coração máximo por peça.");
-define(R.guardian, blades, "Imobiliza a criatura por 3 segundos.");
-define(R.noble, weapons, "Impede ataques do alvo por 1,5 segundo.");
-define(R.noble, ["leggings", "boots"], "Velocidade II por 3 s ao sofrer dano.");
-define(R.tinker, ["arrow"], "Reutiliza a flecha por 1 de mana por disparo.");
-define(R.tinker, ranged, "Explosão no impacto sem destruir blocos.");
-define(R.tinker, ["shield"], "Repara 1 de durabilidade a cada 5 s.");
-define(R.sorcerer, ["elytra"], "Voo livre por 1 de mana por segundo.");
-define(R.sorcerer, armor, "+15 de mana máxima por peça.");
-define(R.sorcerer, [...blades, ...ranged], "+5 XP ao derrotar uma criatura.");
-define(R.emperor, ["sword"], "Interaja com um alvo para dar Coragem por 10 s.");
-define(R.emperor, ["helmet"], "Afasta mortos-vivos e bloqueia seus ataques.");
-define(R.emperor, ["pickaxe", "hoe"], "Gera um segundo saque no bloco adequado.");
-define(R.emperor, ["bow"], "Dispara com potência máxima ao soltar.");
-define(R.immortal, ["arrow"], "10 de mana por 25% de execução em mortos-vivos.");
-define(R.immortal, armor, "+2 corações máximos por peça.");
-define(R.immortal, ["shield"], "Regeneração ao erguer o escudo.");
-define(R.devil, weapons, "15% de saque extra. Desgaste alto a cada uso.");
-define(R.devil, ["chestplate"], "Renasce no local da morte. Resta 1 de durabilidade.");
-define(R.devil, ["helmet"], "Visão noturna, respiração e Coragem. Perde durabilidade.");
+define(R.warrior, [...blades, "hoe", "pickaxe"], "eb.effect.heal");
+define(R.warrior, armor, "eb.effect.defense");
+define(R.guardian, ["shield"], "eb.effect.speed");
+define(R.guardian, armor, "eb.effect.heart");
+define(R.guardian, blades, "eb.effect.immobilize");
+define(R.noble, weapons, "eb.effect.disarm");
+define(R.noble, ["leggings", "boots"], "eb.effect.sprint");
+define(R.tinker, ["arrow"], "eb.effect.reuse");
+define(R.tinker, ranged, "eb.effect.blast");
+define(R.tinker, ["shield"], "eb.effect.repair");
+define(R.sorcerer, ["elytra"], "eb.effect.flight");
+define(R.sorcerer, armor, "eb.effect.mana");
+define(R.sorcerer, [...blades, ...ranged], "eb.effect.xp");
+define(R.emperor, ["sword"], "eb.effect.courage");
+define(R.emperor, ["helmet"], "eb.effect.repel");
+define(R.emperor, ["pickaxe", "hoe"], "eb.effect.loot");
+define(R.emperor, ["bow"], "eb.effect.draw");
+define(R.immortal, ["arrow"], "eb.effect.execute");
+define(R.immortal, armor, "eb.effect.hearts");
+define(R.immortal, ["shield"], "eb.effect.regen");
+define(R.devil, weapons, "eb.effect.greed");
+define(R.devil, ["chestplate"], "eb.effect.revive");
+define(R.devil, ["helmet"], "eb.effect.vision");
 
 export function gearType(item) {
     if (!item || item.amount !== 1) return;
@@ -64,15 +64,24 @@ export function tierOf(rune) {
     return tiers.get(rune.name);
 }
 
+// Reconheça tanto a inscrição antiga quanto a chave traduzida no cliente.
+export function inscriptions(item) {
+    return (item.getRawLore?.() ?? item.getLore()).map(line => {
+        if (typeof line === "string") return line;
+        if (line.translate?.startsWith("eb.lore.")) return getRuneById("enormousbedrock:" + line.translate.slice(8))?.name;
+        return line.text;
+    });
+}
+
 export function compatible(item, rune) {
     return Boolean(runeEffect(gearType(item), rune)) &&
-        !item.getLore().some(line => tiers.get(line) === tierOf(rune));
+        !inscriptions(item).some(line => tiers.get(line) === tierOf(rune));
 }
 
 // Itens antigos mantêm o texto. Apenas a primeira inscrição de cada grau vale.
 export function hasRune(item, rune) {
     if (!item || !rune || !item.getLore) return false;
-    const inscription = item.getLore().find(line => tiers.get(line) === tierOf(rune));
+    const inscription = inscriptions(item).find(line => tiers.get(line) === tierOf(rune));
     return inscription === rune.name && Boolean(runeEffect(gearType(item), rune));
 }
 

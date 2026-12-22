@@ -11,19 +11,21 @@ const helmetUsers = new Set();
 function health(player, armor) {
     const hearts = armor.reduce((n, item) => n + Number(hasRune(item, R.guardian)) +
         2 * Number(hasRune(item, R.immortal)), 0);
-    const boost = player.getEffect("health_boost");
+    let boost = player.getEffect("health_boost");
     const own = player.getDynamicProperty("eb_heart_bonus");
     if (hearts !== (own ?? 0)) {
         if (boost && own && hearts < own && Math.ceil(hearts / 2) !== Math.ceil(own / 2) &&
-            boost.amplifier === Math.ceil(own / 2) - 1 && boost.duration <= 40)
+            boost.amplifier === Math.ceil(own / 2) - 1 && boost.duration >= 0 && boost.duration <= 200) {
             player.removeEffect("health_boost");
+            boost = undefined;
+        }
         player.setDynamicProperty("eb_heart_bonus", hearts || undefined);
     }
     if (!hearts) return;
     // O efeito vanilla cresce em pares de corações.
     const level = Math.ceil(hearts / 2) - 1;
-    if (!boost || boost.amplifier < level || boost.duration <= 15 || hearts !== own)
-        status(player, "health_boost", 40, level);
+    if (!boost || boost.amplifier < level || (boost.amplifier === level && boost.duration >= 0 && boost.duration <= 100))
+        status(player, "health_boost", 200, level);
     const hp = player.getComponent("health");
     const limit = 20 + 2 * hearts;
     if (hp && hp.currentValue > limit && hp.effectiveMax === limit + 2)
@@ -31,6 +33,12 @@ function health(player, armor) {
 }
 
 let elapsed = 0;
+// Renove só na segunda metade da janela, sem encurtar efeitos externos.
+function sustain(player, id, amplifier = 0, duration = 200) {
+    const old = player.getEffect(id);
+    if (!old || old.amplifier < amplifier || (old.amplifier === amplifier &&
+        old.duration >= 0 && old.duration <= duration - 100)) status(player,id,duration,amplifier);
+}
 function armorTick(player) {
     const head = equipped(player, "Head");
     const chest = equipped(player, "Chest");
@@ -39,22 +47,22 @@ function armorTick(player) {
         const shield = equipped(player, slot);
         if (shield?.typeId !== "minecraft:shield") continue;
         if (player.isSneaking) {
-            if (hasRune(shield, R.guardian)) status(player, "speed", 12);
-            if (hasRune(shield, R.immortal) && !player.getEffect("regeneration")) status(player, "regeneration", 50);
+            if (hasRune(shield, R.guardian)) sustain(player, "speed");
+            if (hasRune(shield, R.immortal)) sustain(player, "regeneration");
         }
         if (hasRune(shield, R.tinker) && elapsed % B.shieldRepairTicks === 0)
             wear(player, slot, -1, shield);
     }
     if (hasRune(head, R.devil)) {
         helmetUsers.add(player.id);
-        status(player, "night_vision", 240);
-        status(player, "water_breathing", 15);
-        status(player, "strength", 15, B.couragePower);
+        sustain(player, "night_vision", 0, 320);
+        sustain(player, "water_breathing");
+        sustain(player, "strength", B.couragePower);
         if (elapsed % B.helmetWearTicks === 0) wear(player, "Head", 1, head);
     }
     if (!hasRune(head, R.devil) && helmetUsers.delete(player.id)) {
         const vision = player.getEffect("night_vision");
-        if (vision?.amplifier === 0 && vision.duration <= 240) player.removeEffect("night_vision");
+        if (vision?.amplifier === 0 && vision.duration <= 320) player.removeEffect("night_vision");
     }
     if (hasRune(head, R.emperor)) {
         const origin = player.location;

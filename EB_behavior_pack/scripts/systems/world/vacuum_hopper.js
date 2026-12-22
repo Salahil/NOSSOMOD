@@ -57,7 +57,7 @@ export function vacuum(dim, corePos, hoppers) {
         if (!block) continue;
         if (pos.copper) {
             if (entity.location.y >= pos.y) continue;
-            const bag = buffer(block, true);
+            const bag = buffer(block);
             if (bag) collect(entity, bag);
             continue;
         }

@@ -1,5 +1,5 @@
 {
-  "format_version": "1.26.0",
+  "format_version": "1.26.50",
   "minecraft:block": {
     "description": {
       "identifier": "enormousbedrock:waxed_weathered_copper_hopper",
@@ -9,6 +9,7 @@
       }
     },
     "components": {
+      "minecraft:block_entity": { "container": { "slot_count": 5, "title": "tile.enormousbedrock:waxed_weathered_copper_hopper.name" } },
       "minecraft:display_name": "tile.enormousbedrock:waxed_weathered_copper_hopper.name",
       "minecraft:geometry": "geometry.eb_copper_hopper",
       "minecraft:material_instances": {
@@ -18,6 +19,7 @@
         }
       },
       "minecraft:light_dampening": 0,
+      "minecraft:chest_obstruction": { "obstruction_rule": "never" },
       "minecraft:movable": { "movement_type": "immovable" },
       "minecraft:redstone_consumer": { "min_power": 0, "propagates_power": false },
       "minecraft:destructible_by_mining": {
@@ -26,22 +28,16 @@
       "minecraft:destructible_by_explosion": {
         "explosion_resistance": 4.8
       },
-      "minecraft:collision_box": {
-        "origin": [
-          -8,
-          0,
-          -8
-        ],
-        "size": [
-          16,
-          12,
-          16
-        ]
-      },
-      "minecraft:selection_box": {
-        "origin": [-7, 0, -7],
-        "size": [14, 12, 14]
-      },
+      "minecraft:collision_box": [
+        {"origin": [-8, 0, -8], "size": [16, 5, 2]},
+        {"origin": [-8, 0, 6], "size": [16, 5, 2]},
+        {"origin": [-8, 0, -6], "size": [2, 5, 12]},
+        {"origin": [6, 0, -6], "size": [2, 5, 12]},
+        {"origin": [-8, 5, -8], "size": [16, 1, 16]},
+        {"origin": [-4, 6, -4], "size": [8, 6, 8]},
+        {"origin": [-2, 12, -2], "size": [4, 4, 4]}
+      ],
+      "minecraft:selection_box": true,
       "minecraft:map_color": "#54967d",
       "minecraft:loot": "loot_tables/blocks/waxed_weathered_copper_hopper.json",
       "minecraft:tick": {

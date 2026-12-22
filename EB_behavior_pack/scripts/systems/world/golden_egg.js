@@ -104,7 +104,7 @@ function exchangeEgg(player, spawnEggId, changeTarget) {
     try {
         reward = new ItemStack(spawnEggId, 1);
     } catch {
-        player.onScreenDisplay.setActionBar("§cSem ovo de invocação para esta criatura.");
+        player.onScreenDisplay.setActionBar({ translate: "eb.missing_egg" });
         return false;
     }
 
@@ -187,7 +187,7 @@ world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
             block.typeId !== VANILLA_SPAWNER_ID || player.dimension.id !== block.dimension.id) return;
         const id = world.getDynamicProperty(spawnerKey(block));
         if (typeof id !== "string" || !id.endsWith("_spawn_egg")) {
-            player.onScreenDisplay.setActionBar("§cUse primeiro um ovo de invocação para configurar o gerador.");
+            player.onScreenDisplay.setActionBar({ translate: "eb.configure" });
             return;
         }
         if (exchangeEgg(player, id, () => {
@@ -200,7 +200,7 @@ world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
             forgetSpawner(block);
             const { x, y, z } = block.location;
             celebrate(block.dimension, { x: x + 0.5, y: y + 1, z: z + 0.5 });
-            player.onScreenDisplay.setActionBar("§eGerador limpo! Ovo recebido.");
+            player.onScreenDisplay.setActionBar({ translate: "eb.clean" });
             block.dimension.playSound("random.orb", block.location);
         }
     });
@@ -220,7 +220,7 @@ function capture(player, target) {
     const center = { x: loc.x, y: loc.y + 0.5, z: loc.z };
     if (exchangeEgg(player, resolveSpawnEggId(target.typeId), () => target.remove())) {
         celebrate(player.dimension, center);
-        player.onScreenDisplay.setActionBar("§aEntidade capturada! Ovo recebido.");
+        player.onScreenDisplay.setActionBar({ translate: "eb.caught" });
         player.dimension.playSound("mob.chicken.plop", player.location);
     }
 }
@@ -307,7 +307,7 @@ world.afterEvents.entityDie.subscribe((event) => {
                             try {
                                 const dist = Math.hypot(p.location.x - loc.x, p.location.y - loc.y, p.location.z - loc.z);
                                 if (dist < 12) {
-                                    p.onScreenDisplay.setActionBar("§6§lGalinha deixou cair um OVO DOURADO!");
+                                    p.onScreenDisplay.setActionBar({ translate: "eb.gold" });
                                 }
                             } catch {}
                         }

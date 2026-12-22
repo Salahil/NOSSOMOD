@@ -37,6 +37,18 @@
     },
     "eb_oxidized_copper_hopper": {
       "textures": "textures/blocks/oxidized_copper_hopper"
+    },
+    "devils_furnace_front": {
+      "textures": "textures/blocks/devils_furnace_front"
+    },
+    "devils_furnace_top": {
+      "textures": "textures/blocks/devils_furnace_top"
+    },
+    "devils_furnace_side": {
+      "textures": "textures/blocks/devils_furnace_side"
+    },
+    "devils_furnace_bottom": {
+      "textures": "textures/blocks/devils_furnace_bottom"
     }
   }
 }

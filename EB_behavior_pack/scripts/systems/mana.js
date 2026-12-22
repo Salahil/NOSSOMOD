@@ -43,7 +43,7 @@ function setMana(player, previous, value, max) {
     player.setDynamicProperty("mana_current", current);
     const filled = max > 0 ? Math.floor(current / max * 10) : 0;
     const bar = CONFIG.mana.symbol_full.repeat(filled) + CONFIG.mana.symbol_empty.repeat(10 - filled);
-    player.onScreenDisplay.setActionBar(`§bMana: ${bar} §f(${current}/${max})`);
+    player.onScreenDisplay.setActionBar({rawtext:[{translate:"eb.mana"},{text:` ${bar} §f(${current}/${max})`}]});
 }
 
 export function addMana(player, amount) {

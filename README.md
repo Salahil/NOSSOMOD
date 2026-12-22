@@ -2,11 +2,85 @@
 
 Enormous Bedrock é o add-on de Minecraft Bedrock Edition desenvolvido no projeto NOSSOMOD. Ele reúne ideias de combate, progressão, exploração e sobrevivência para jogar em conjunto com outros mods.
 
+## Fornalha do Diabo · 5.15.0
+
+**Requisito novo** — Bedrock 1.26.50 ou superior, com o experimento **Recursos de Criador Futuros** (*Upcoming Creator Features*) ativo. A instalação de referência é 1.26.71. Os inventários de bloco dependem desse recurso. Use uma cópia de teste antes de ativar experimentos em um mundo existente. O pacote mantém a API de script estável.
+
+A receita fica sempre desbloqueada. No livro da bancada, selecione todas as receitas e busque **Fornalha do Diabo**. A opção de mostrar apenas as receitas criáveis exige ter os ingredientes disponíveis.
+
+Com **Visuais Vibrantes**, a fornalha ilumina os arredores em azul-ciano. A intensidade permanece em 12 em todos os modos gráficos.
+
+Na bancada, use seis blocos de tijolos vermelhos do Nether, dois blocos de cobre cinzelado e uma areia das almas.
+
+| Esquerda | Centro | Direita |
+|---|---|---|
+| Tijolos vermelhos do Nether | Tijolos vermelhos do Nether | Tijolos vermelhos do Nether |
+| Cobre cinzelado | Areia das almas | Cobre cinzelado |
+| Tijolos vermelhos do Nether | Tijolos vermelhos do Nether | Tijolos vermelhos do Nether |
+
+A Fornalha do Diabo (`enormousbedrock:devils_furnace`) trabalha sem combustível. Cada item leva 100 ticks (5 segundos a 20 TPS) a partir da detecção da entrada, verificada a cada 5 ticks. Saída bloqueada pausa a contagem. Trocar o tipo de material ou recarregar o mundo reinicia a contagem do item em andamento e preserva as pilhas.
+
+No perfil Clássico, a grade superior da fornalha usa a entrada à esquerda, o produto acima à direita e a Cinza de Almas abaixo à direita. A chama central acende durante a fundição e apaga quando falta material ou uma saída fica bloqueada. Enquanto trabalha, a fornalha emite duas brasas azuis a cada cinco ticks (oito por segundo a 20 TPS).
+
+Os três espaços de uso mantêm os índices anteriores. Uma quarta posição bloqueada mostra o ícone da chama acesa ou apagada. Em Pocket ou com a grade original, use os três primeiros espaços na ordem entrada, produto e cinza. O indicador pode aparecer no quarto. A personalização no Clássico depende do número de posições e pode afetar contêineres de quatro espaços de outros pacotes.
+
+ O funil de cobre mantém cinco espaços. O Bedrock permite depositar itens fora da receita. Eles ficam disponíveis para retirada e não são processados nem ejetados. Para minerar, basta mirar e quebrar de pé, mesmo com o inventário cheio. O estoque da 4.8.0 e os recipientes invisíveis da 4.8.1 têm migração ao carregar. Se uma posição já estiver ocupada, a pilha anterior cai no local.
+
+| Entrada | Produto |
+| --- | --- |
+| Ferro, ouro ou cobre brutos e respectivos minérios, inclusive de ardósia e ouro do Nether | Lingote correspondente |
+| Bloco de ferro, ouro ou cobre bruto | Bloco do metal |
+| Netherrack | Pedra-negra |
+| Terra das almas | Basalto |
+| Areia | Vidro fumê |
+| Obsidiana | Obsidiana chorona |
+| Bloco de ossos | Calcita |
+
+Cada operação gera uma cinza. A produção para com 64 cinzas, produto cheio ou saída incompatível. Um funil comum ou de cobre desbloqueado logo abaixo recebe apenas o produto. Quebrar a fornalha libera o estoque.
+
+### Cinza de Almas e Rancor Antigo
+
+A cinza (`enormousbedrock:soul_ashes`) resiste ao fogo e à lava e destrói cactos próximos quando caída. Interaja diretamente com o bloco. A cinza não pode ser arremessada. Troncos, madeira, tábuas, folhas e peças de construção viram equivalentes de carvalho pálido. Musgo e blocos de grama viram musgo pálido. Gramas e samambaias, inclusive altas, viram carpetes de musgo pálido. Flores viram olhoquídeas fechadas de dia ou abertas à noite. O dente-de-leão dourado vira rosa do Wither. O comum segue a regra das demais flores.
+
+A cinza só pode ser equipada na mão principal. Segurar a cinza aplica Rancor Antigo. O efeito por script tira 1 HP por segundo, ignora armadura e Proteção e reverte curas. Cada peça com Guerreiro reduz o dano à metade por 5 de mana. No Criativo, o Rancor aparece na consulta, mas não causa dano nem bloqueia a cura. No Espectador, o efeito fica inativo. Um zumbi ou aldeão zumbi com a mão principal livre pode recolher uma unidade da pilha no chão.
+
+### Transformação em rangente
+
+Quando o Rancor seria fatal, zumbis, aldeões zumbis, esqueletos, aldeões, mercadores viajantes, saqueadores, vindicadores, evocadores e bruxas podem virar rangentes no local, sem animação de morte nem saque. O mesmo vale para golpes letais recebidos com cinza na mão. A busca considera um raio esférico de 10 blocos a partir do bloco dos pés da criatura. Sem madeira pálida nesse alcance, o dano segue normalmente.
+
+**A transformação substitui a tora ou madeira de carvalho pálido mais próxima por um coração de rangente**, inclusive se for descascada ou fizer parte de uma construção. O script guarda o vínculo no rangente. Enquanto o coração existir, o convertido resiste aos golpes e à nuvem de Rancor. Golpeie-o para ver uma trilha de almas até o coração. Quebre o coração para desfazer a criatura. O vínculo é próprio do mod e não depende da geração noturna do jogo.
+
+### Consulta do Rancor
+
+Almas marcam os afetados e o dano em criaturas usa o evento de dano do jogo. O Rancor não ocupa a barra de ação. Consulte as fontes e os tempos com o comando abaixo. A cinza mostra ∞ enquanto estiver na mão. Elixir tem seu próprio contador. Com ambos ativos, o dano continua em 1 HP/s antes das runas. O símbolo ⊕ identifica os efeitos da entidade na mira.
+
+### Efeitos de status
+
+**Olhe diretamente para os pés e toque duas vezes em agachar.** Mantenha a mira a até 10° da vertical para baixo nos dois toques, com intervalo de até 10 ticks (meio segundo a 20 TPS). Use a ação de agachar do teclado ou do controle. O gesto funciona independentemente do registro de comandos.
+
+Também é possível solicitar a tela por `/enormousbedrock:status` ou `/enormousbedrock:efeitos`, sem exigir cheats. A lista mostra os seus e os da entidade na mira a até 16 blocos. A tela mostra até 12 efeitos por página em duas colunas. As setas alternam as páginas. Cada botão combina ícone, nome, tempo e descrição. Selecione o efeito para ver o prazo por fonte. No Rancor, ∞ indica cinza na mão mesmo quando há um elixir com prazo próprio. **Voltar** e **Atualizar** consultam novamente os tempos e a mira. A tela não faz contagem contínua. Use **Fechar** para sair.
+
+Se a interface continuar ocupada, o jogo envia os efeitos do mod e os prazos no seu chat privado. A tecla **F** continua abrindo os efeitos nativos. A API de entrada do pacote não oferece um evento para essa tecla.
+
+Rancor e Coragem do Imperador compartilham o registro em `scripts/lib/status_effects.js`. Sistemas podem consultar `getStatuses(entity)` e a tag `enormousbedrock:ancient_grudge`. São status geridos pelo BP. A API de efeitos nativos não registra novos tipos para a tecla F ou o comando vanilla `/effect`.
+
+Os ícones, faces e texturas quadradas de entidades usam 32×32 pixels. A frente da fornalha usa 16 quadros de 32×32. Os painéis da interface conservam as dimensões próprias.
+
+### Elixires e idiomas
+
+1. No suporte de poções abastecido com pó de blaze, infunda um frasco de água com olho de aranha fermentado para obter a Poção de Fraqueza comum.
+2. Deixe as poções de Fraqueza nos espaços inferiores. Coloque a Cinza de Almas no espaço de ingrediente, acima dos frascos, e aguarde a infusão do Elixir de Rancor Antigo.
+3. Para a versão arremessável, mantenha os elixires no suporte e adicione pólvora. Depois, adicione bafo do dragão para obter a versão persistente. Aguarde o fim de cada etapa antes de trocar o ingrediente.
+
+A bebida dura 30 s. O arremesso atinge até quatro blocos e perde duração com a distância. O círculo de almas indica o alcance da névoa, que encolhe por 15 s e renova o efeito por 7,5 s.
+
+O idioma do cliente seleciona português brasileiro, inglês americano ou espanhol da Espanha. As novas inscrições rúnicas acompanham o idioma. Inscrições antigas em português continuam válidas e mantêm o texto gravado.
+
 ## Marco 4.7.0
 
 As estações rúnicas permitem combinar até uma runa de cada tier por equipamento. Para transportar itens para cima, use o funil de cobre com cinco espaços ou o carrinho com funil de cobre nos trilhos.
 
-**Limitações conhecidas** — O inventário pode exibir “Desconhecido” como título. Funis colocados em versões anteriores ainda podem apresentar problemas de interação.
+**Reteste pendente** — Confira os estoques antigos após a migração e abra a fornalha nos perfis Clássico e Pocket.
 
 ## Mecânicas
 
@@ -21,7 +95,7 @@ Execute `python tests/build_test.py` na raiz do projeto. O comando valida os pac
 
 Para atualizar no mesmo mundo, importe diretamente o novo teste.mcaddon. Os UUIDs são preservados e a versão dos dois manifests aumenta. Confira uma única entrada ativa de cada tipo, com a mesma versão no nome do BP e do RP. Se houver duplicatas, feche o mundo e rode `python tests/check_world.py "<pasta do mundo>"` para comparar as listas e cópias locais com o ZIP. Esse diagnóstico é somente leitura.
 
-## Uso das mecânicas na versão 4.7.0
+## Uso das mecânicas na versão 5.15.0
 
 [Prévia dos menus rúnicos](tests/previa-estacoes.png) com dados de exemplo e fonte simulada.
 
@@ -53,10 +127,10 @@ Na bancada, use cinco lingotes de cobre e um baú.
 | Cobre | Baú | Cobre |
 | — | Cobre | — |
 
-- De pé, use o botão direito no centro ou no topo para abrir o inventário nativo de cinco espaços do funil de cobre, mesmo segurando um favo ou machado. A borda inferior da lateral serve para alcançar o bloco com a picareta. Em funis antigos ainda sem recipiente, a primeira interação pode criar a entidade. Interaja novamente nesse caso.
+- De pé, use o botão direito no centro ou no topo para abrir o inventário nativo de cinco espaços do funil de cobre, mesmo segurando um favo ou machado. Para quebrar de pé, mire com uma picareta. Um baú com o funil diretamente em cima pode ser aberto, inclusive nas variantes enceradas e oxidadas do funil. A colisão segue as paredes, o corpo e o bico do funil. A interação é diretamente com o bloco.
 - A cada 8 ticks, recolhe uma unidade do recipiente inferior ou uma pilha solta na célula abaixo até o limite de uma posição livre ou parcial. Envia uma unidade por ciclo apenas para cima, inclusive para outro funil de cobre ativo. Sem destino ou com a saída cheia, continua armazenando até encher. Ao quebrar, libera o conteúdo. Pistões e britadeiras não deslocam o funil.
 - Redstone externa pausa a entrada, a saída e a sucção. O inventário continua disponível. Encoste um Núcleo do Inferno em uma face para atrair itens em até 8 blocos até a boca inferior. O sinal 1 do próprio núcleo é ignorado. Para travar com um núcleo conectado, prefira uma alavanca ou um sinal maior que 1.
-- As dez variantes compartilham o mesmo recipiente invisível, ancorado ao bloco. Evite comandos que removam todas as entidades. Encerar, raspar ou oxidar mantém o recipiente e suas pilhas. A troca de fase deixa de executar a lógica de quebra.
+- As dez variantes guardam as pilhas no próprio bloco. Encerar, raspar ou oxidar esvazia os espaços antes da troca e restaura cada pilha na posição original.
 - Cobre → Exposto → Manchado → Desgastado → Oxidado. A última fase para completamente. No padrão de 20 TPS, cada avanço leva em média 10 minutos com o bloco ativo. O tempo é aleatório e pode variar. A chance por ciclo fica em `CONFIG.copperHopper.oxidationChance`.
 - Segure **Shift** (agachar) com um item na mão e mire no funil para usar o item diretamente no bloco. Use um favo para encerar, um machado para raspar ou um bloco para construir na face. Solte Shift para abrir o inventário. Também é possível combinar o funil com um favo na bancada. A cera fixa a fase, inclusive a parada. Use um machado para retirar a cera e depois para regredir uma fase por uso. A raspagem emite som e estrelas verdes, a remoção da cera usa estrelas claras e o favo produz estrelas douradas. Ao minerar, o funil mantém a fase e a cera.
 
@@ -87,7 +161,7 @@ Na bigorna, use **uma runa por tier**, tanto pelo menu quanto soltando os itens.
 - Para infundir, separe **uma flecha**. Para disparar, use a mão secundária ou deixe apenas essa flecha na mochila. A seleção usa a mão secundária e depois a ordem dos slots. Evite trocar de munição durante a puxada. A besta precisa ser carregada e disparada na mesma sessão. Artífice sem mana cancela o projétil. Artífice e Imortal juntos podem gastar 11 de mana.
 - O arco de Imperador ainda exige soltar o disparo vanilla. O script acelera o projétil. A explosão do Artífice respeita a janela de invulnerabilidade do jogo. A segunda rolagem do Imperador pode variar com Fortuna e outros saques aleatórios.
 - Coragem usa Força IV. Criaturas perseguem e atacam monstros próximos por script. Jogadores mantêm controle. O capacete de Imperador afasta os mortos-vivos, que ainda podem mirar no jogador.
-- O escudo usa o agachamento como sinal de defesa. O bônus vanilla de vida cresce de dois em dois corações. Com bônus ímpar, pode aparecer um coração vazio extra. O script limita a vida útil a cada 5 ticks.
+- Os efeitos contínuos de vida extra, escudo, força e respiração duram 10 s e são renovados após 5 s de uso. Visão noturna dura 16 s para evitar a piscada ao renovar. O escudo usa o agachamento como sinal de defesa. O bônus vanilla de vida cresce de dois em dois corações. Com bônus ímpar, pode aparecer um coração vazio extra. O script limita a vida útil a cada 5 ticks.
 - O peitoral do Diabo fica retido na morte, mesmo guardado. Só a peça vestida ativa o retorno. O local pode continuar perigoso.
 - Os valores de balanceamento estão em `CONFIG.runeBalance` em [config.js](EB_behavior_pack/scripts/config.js). A compatibilidade de outros mods depende do identificador ou da categoria de encantamento.
 
@@ -108,7 +182,7 @@ Os scripts são carregados por [main.js](EB_behavior_pack/scripts/main.js). Os p
 
 ## Compatibilidade
 
-Use Bedrock 1.26.0 ou superior com suporte a `@minecraft/server` 2.6.0 e `@minecraft/server-ui` 2.0.0 com BP e RP da mesma versão. Os dois manifests declaram dependência recíproca e o RP é exclusivo do mundo, conforme as [orientações de integração da Microsoft](https://learn.microsoft.com/en-us/minecraft/creator/documents/practices/guidelinesforbuildingcooperativeaddons?view=minecraft-bedrock-stable). A tela do Bedrock controla a desativação. Veja os requisitos de [redstone](https://learn.microsoft.com/en-us/minecraft/creator/reference/content/blockreference/examples/blockcomponents/minecraftblock_redstone_producer?view=minecraft-bedrock-stable) e [iluminação local](https://learn.microsoft.com/en-us/minecraft/creator/documents/vibrantvisuals/lightingcustomization?view=minecraft-bedrock-stable). Confira as dependências no [manifesto do BP](EB_behavior_pack/manifest.json) e a versão do [RP](EB_resource_pack/manifest.json). A compatibilidade com outros mods depende das versões usadas em conjunto.
+Use Bedrock 1.26.50 ou superior com Recursos de Criador Futuros ativos, com suporte a `@minecraft/server` 2.6.0 e `@minecraft/server-ui` 2.0.0 com BP e RP da mesma versão. Os dois manifests declaram dependência recíproca e o RP é exclusivo do mundo, conforme as [orientações de integração da Microsoft](https://learn.microsoft.com/en-us/minecraft/creator/documents/practices/guidelinesforbuildingcooperativeaddons?view=minecraft-bedrock-stable). A tela do Bedrock controla a desativação. Veja os requisitos de [redstone](https://learn.microsoft.com/en-us/minecraft/creator/reference/content/blockreference/examples/blockcomponents/minecraftblock_redstone_producer?view=minecraft-bedrock-stable) e [iluminação local](https://learn.microsoft.com/en-us/minecraft/creator/documents/vibrantvisuals/lightingcustomization?view=minecraft-bedrock-stable). Confira as dependências no [manifesto do BP](EB_behavior_pack/manifest.json) e a versão do [RP](EB_resource_pack/manifest.json). A compatibilidade com outros mods depende das versões usadas em conjunto.
 
 ## Versionamento
 

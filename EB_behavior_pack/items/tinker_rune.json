@@ -7,7 +7,7 @@
       },
       "components": {
         "minecraft:icon": "tinker_rune",
-        "minecraft:display_name": { "value": "Runa do Artífice" },
+        "minecraft:display_name": { "value": "item.enormousbedrock:tinker_rune.name" },
         "minecraft:max_stack_size": 1,
         "minecraft:glint": true
       }

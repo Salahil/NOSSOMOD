@@ -10,7 +10,7 @@
       "components": {
         "minecraft:icon": "broken_totem",
         "minecraft:display_name": {
-          "value": "Totem Quebrado"
+          "value": "item.enormousbedrock:broken_totem.name"
         },
         "minecraft:max_stack_size": 1
       }

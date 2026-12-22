@@ -23,7 +23,7 @@ function tryDropMorganite(event) {
         z: loc.z + 0.5
     });
     dimension.playSound(CONFIG.morganite.sound, loc);
-    player.onScreenDisplay.setActionBar("§d§oUm fragmento de morganita brilhou no escuro...");
+    player.onScreenDisplay.setActionBar({ translate: "eb.gem" });
 }
 
 world.afterEvents.playerBreakBlock.subscribe(tryDropMorganite);

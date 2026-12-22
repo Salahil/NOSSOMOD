@@ -45,17 +45,17 @@ async function showAnvil(player, block) {
         index = material?.slot;
         rune = getRuneById(material?.item.typeId);
         const ready = gear && rune;
-        const form = new ActionFormData().title("§8Bigorna Rúnica");
+        const form = new ActionFormData().title("§0EB:A");
         form.button(gear ? { rawtext: [gearName(gear), { text: " §7#" + (slot + 1) }] } :
-            "§cSem equipamento", icon(gear));
-        form.button(rune ? ["", "I ", "II ", "III "][tierOf(rune)] + rune.name.replace(/^§.Runa: /, "") : "§7Sem combinação", icon(material?.item));
-        form.button(ready ? runeEffect(gearType(gear), rune) :
-            gear ? "Use uma runa compatível de grau livre." : "Leve uma arma, ferramenta ou armadura.");
+            { translate: "eb.no_gear" }, icon(gear));
+        form.button(rune ? { rawtext: [{text:["", "I ", "II ", "III "][tierOf(rune)]}, {translate:"eb.rune." + rune.id.split(":")[1]}] } : { translate: "eb.no_match" }, icon(material?.item));
+        form.button(ready ? {translate:runeEffect(gearType(gear), rune)} :
+            gear ? { translate: "eb.compatible" } : { translate: "eb.bring" });
         form.button("", icon(gear)).button("", icon(material?.item));
-        form.button(ready ? "§lINFUNDIR EQUIPAMENTO" : "§7Faltam requisitos");
+        form.button(ready ? { translate: "eb.infuse" } : { translate: "eb.need" });
         form.button("", ready ? icon(gear) : "");
-        form.button(ready ? "§a1 runa   §8|   §bSem custo de XP" : "§7Infusão indisponível");
-        form.button("Equipamentos  " + equipment.length + "     Runas compatíveis  " + runes.length);
+        form.button(ready ? { translate: "eb.cost" } : { translate: "eb.disabled" });
+        form.button({rawtext:[{translate:"eb.gear"},{text:"  "+equipment.length+"     "},{translate:"eb.runes"},{text:"  "+runes.length}]});
         form.button("X");
         const action = stationSelection(await form.show(player));
         if (action === undefined || !canUse(player, block)) return;
@@ -77,7 +77,8 @@ async function showAnvil(player, block) {
 
 function infuseItem(item, rune) {
     const result = item.clone();
-    result.setLore([...item.getLore(), rune.name]);
+    const inscription = {translate:"eb.lore." + rune.id.split(":")[1]};
+    result.setLore([...(item.getRawLore?.() ?? item.getLore()), inscription]);
     if (gearType(result) === "chestplate" && rune.id === "enormousbedrock:devil_rune") {
         result.keepOnDeath = true;
         result.setDynamicProperty("eb_chest_id", system.currentTick + "-" + Math.random());
@@ -101,7 +102,7 @@ function applyInfusion(player, block, bag, slot, gear, index, rune) {
         throw err;
     }
     block.dimension.playSound("block.anvil.use", block.location);
-    player.onScreenDisplay.setActionBar("§aInfusão concluída! " + rune.name);
+    player.onScreenDisplay.setActionBar({rawtext:[{translate:"eb.success"},{text:" "},{translate:"eb.lore."+rune.id.split(":")[1]}]});
 }
 
 function interact({ player = undefined, block }) {

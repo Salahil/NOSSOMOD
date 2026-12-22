@@ -4,7 +4,7 @@
 
 import { world, system, ItemStack } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
-import { CONFIG, getRuneById } from "../../config.js";
+import { CONFIG } from "../../config.js";
 import { HELL_CORE_ID, PISTON_FACE_OFFSET, blockPosAdd } from "../../lib/hell_core.js";
 import { safeGetBlock, setBlockId } from "../../lib/blocks.js";
 import { RUNE_ALTAR_BLOCK_ID, ENCHANT_BOOK_ID, activeAltars, altarKey, unregisterAltar, shatterAltar, playRend } from "../../lib/altar.js";
@@ -39,7 +39,7 @@ function weightedPick(entries) {
 }
 
 function getRuneName(id) {
-    return getRuneById(id).name.replace(/^§./, "");
+    return { translate: "eb.rune." + id.split(":")[1] };
 }
 
 // Um sorteio ponderado no grau I e dois sem reposição em cada grau superior.
@@ -57,7 +57,7 @@ function generateRuneOptions() {
 }
 
 function requirement(name, ok) {
-    return (ok ? "§a" : "§c") + name + (ok ? "\n§a1/1" : "\n§c0/1");
+    return {rawtext:[{text:ok ? "§a" : "§c"}, {translate:name}, {text:ok ? "\n§a1/1" : "\n§c0/1"}]};
 }
 
 // Consome 1 unidade de um slot do inventário
@@ -123,21 +123,21 @@ async function openRuneAltarMenu(player, dim, loc) {
         const currentRuneSlot = items.find(e => e.item.typeId === EMPTY_RUNE_ID)?.slot;
         const currentSoulSlot = items.find(e => e.item.typeId === "minecraft:soul_sand")?.slot;
         const materials = currentRuneSlot !== undefined && currentSoulSlot !== undefined;
-        const form = new ActionFormData().title("§8Altar de Runas");
+        const form = new ActionFormData().title("§0EB:R");
         for (const opt of options) {
             const available = materials && player.level >= opt.cost;
             const color = chosen === opt ? "§d> " : available ? "§f" : "§7";
             const grade = ["", "I", "II", "III"][opt.tier];
-            const name = getRuneName(opt.runeId).replace("Runa: ", "");
-            form.button(color + grade + "   " + name + "   " +
-                (player.level >= opt.cost ? "§a" : "§c") + opt.cost + " níveis",
+            const name = getRuneName(opt.runeId);
+            form.button({rawtext:[{text:color+grade+"   "}, name,
+                {text:"   "+(player.level >= opt.cost ? "§a" : "§c")+opt.cost+" "}, {translate:"eb.levels"}]},
                 "textures/items/" + opt.runeId.split(":")[1]);
         }
         const ready = materials && chosen && player.level >= chosen.cost;
-        form.button(!materials ? "§7Faltam materiais" : !chosen ? "§7Selecione uma runa" :
-            ready ? "§lENCANTAR RUNA" : "§cNíveis insuficientes");
-        form.button(requirement("Runa vazia", currentRuneSlot !== undefined), "textures/items/empty_rune");
-        form.button(requirement("Areia das almas", currentSoulSlot !== undefined), "textures/blocks/soul_sand");
+        form.button(!materials ? { translate: "eb.materials" } : !chosen ? { translate: "eb.select" } :
+            ready ? { translate: "eb.enchant" } : { translate: "eb.insufficient" });
+        form.button(requirement("item.enormousbedrock:empty_rune.name", currentRuneSlot !== undefined), "textures/items/empty_rune");
+        form.button(requirement("eb.sand", currentSoulSlot !== undefined), "textures/blocks/soul_sand");
         form.button((chosen && player.level < chosen.cost ? "§c" : "§a") + "XP  " + player.level +
             (chosen ? " / " + chosen.cost : ""), "textures/items/experience_bottle");
         form.button("X");
@@ -185,7 +185,7 @@ function forgeRune(player, dim, loc, container, currentRuneSlot, currentSoulSlot
         }
     } catch {}
 
-    player.onScreenDisplay.setActionBar(`§a§lRuna Forjada: §d${getRuneName(chosen.runeId)}!`);
+    player.onScreenDisplay.setActionBar({rawtext:[{translate:"eb.forged"}, {text:" §d"}, getRuneName(chosen.runeId)]});
 
 }
 

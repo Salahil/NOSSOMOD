@@ -21,7 +21,7 @@ export function serializeContainer(container) {
             slot: i,
             typeId: stack.typeId,
             amount: stack.amount,
-            lore: stack.getLore() ?? []
+            lore: stack.getRawLore?.() ?? stack.getLore() ?? []
         });
     }
     return out;
