@@ -6,6 +6,8 @@
 
 - O ciclo anterior fechou com oito novidades. O marco reúne a Fornalha do Diabo, Cinza de Almas, Rancor Antigo, elixires, conversão em rangente, tela de efeitos, inventários e traduções.
 - O comando de status passa de `/eb:status` para `/enormousbedrock:status`. Os dois comandos de efeitos agora compartilham o namespace do pacote. O comando `/enormousbedrock:efeitos` e o gesto de agachar duas vezes olhando para baixo continuam disponíveis.
+- Na validação em jogo, o mundo abriu sem o erro de registro dos comandos. Também foram confirmados a receita no livro da bancada, a iluminação azul da fornalha e o preparo dos três elixires no suporte.
+- O pacote inclui os recursos visuais necessários e não exige texturas ou animações de terceiros.
 
 ## 4.15.1 — Livro de receitas e luz da fornalha
 

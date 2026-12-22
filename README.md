@@ -2,9 +2,15 @@
 
 Enormous Bedrock é o add-on de Minecraft Bedrock Edition desenvolvido no projeto NOSSOMOD. Ele reúne ideias de combate, progressão, exploração e sobrevivência para jogar em conjunto com outros mods.
 
-## Fornalha do Diabo · 5.15.0
+## Instalação da versão 5.15.0
 
-**Requisito novo** — Bedrock 1.26.50 ou superior, com o experimento **Recursos de Criador Futuros** (*Upcoming Creator Features*) ativo. A instalação de referência é 1.26.71. Os inventários de bloco dependem desse recurso. Use uma cópia de teste antes de ativar experimentos em um mundo existente. O pacote mantém a API de script estável.
+1. Abra o [teste.mcaddon](teste.mcaddon) no Minecraft Bedrock 1.26.50 ou superior. O arquivo inclui o pacote de comportamento (BP) e o pacote de recursos (RP).
+2. Nas configurações do mundo, confira se os dois pacotes **Enormous Bedrock 5.15.0** estão ativos. O add-on inclui os próprios recursos visuais e dispensa pacotes de textura e animação de terceiros.
+3. Ative **Recursos de Criador Futuros** (*Upcoming Creator Features*) para usar os inventários de bloco. Antes de ativar experimentos em um mundo existente, faça uma cópia.
+
+Para consultar os efeitos, olhe para os pés e agache duas vezes rapidamente ou digite `/enormousbedrock:efeitos`. Veja [Efeitos de status](#efeitos-de-status) e o [histórico de versões](CHANGELOG.md).
+
+## Fornalha do Diabo
 
 A receita fica sempre desbloqueada. No livro da bancada, selecione todas as receitas e busque **Fornalha do Diabo**. A opção de mostrar apenas as receitas criáveis exige ter os ingredientes disponíveis.
 
@@ -76,11 +82,11 @@ A bebida dura 30 s. O arremesso atinge até quatro blocos e perde duração com 
 
 O idioma do cliente seleciona português brasileiro, inglês americano ou espanhol da Espanha. As novas inscrições rúnicas acompanham o idioma. Inscrições antigas em português continuam válidas e mantêm o texto gravado.
 
-## Marco 4.7.0
+## Estações rúnicas e transporte de cobre
 
 As estações rúnicas permitem combinar até uma runa de cada tier por equipamento. Para transportar itens para cima, use o funil de cobre com cinco espaços ou o carrinho com funil de cobre nos trilhos.
 
-**Reteste pendente** — Confira os estoques antigos após a migração e abra a fornalha nos perfis Clássico e Pocket.
+Ao atualizar um mundo antigo, confira os estoques após a migração. A seção da fornalha descreve a disposição dos espaços nos perfis Clássico e Pocket.
 
 ## Mecânicas
 
