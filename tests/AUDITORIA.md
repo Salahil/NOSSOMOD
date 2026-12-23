@@ -1,4 +1,4 @@
-# Enormous Bedrock 6.17.0 • auditoria da main
+# Enormous Bedrock 6.22.0 • auditoria da main
 
 Para entregar o pacote atualizado, execute `python tests/build_test.py` na raiz de NOSSOMOD. Inclua a rodada rápida na resposta.
 
@@ -24,7 +24,7 @@ try {
 
 ## Resultado
 
-- BP e RP 6.17.0. Validação estática, checagem dos 34 scripts e [suíte de 190 testes](mechanics.test.mjs) com [simulação da API](bedrock.mjs). A validação estática não inicializa o registro do jogo.
+- BP e RP 6.22.0. Validação estática, checagem dos 38 scripts e [suíte de 218 testes](mechanics.test.mjs) com [simulação da API](bedrock.mjs). A validação estática não inicializa o registro do jogo.
 - Na 5.17.2, o usuário confirmou viagens curtas, longas, ao próprio pilar e no Nether, com cobrança única. Na Superfície, confirmou chegadas a céu aberto sobre copas, montanhas, rios e oceanos. A versão 6.17.0 mantém esse comportamento.
 - Na 3.3.1, a rodada de saída pelo X passou em jogo nas duas estações.
 - Na 3.3.0, o usuário confirmou legibilidade, requisitos e log limpo. O botão sem combinação fechava a bigorna.
@@ -86,6 +86,15 @@ Na 3.7.3, as interações com Shift e os inventários funcionaram. A etiqueta do
 Na 3.7.4, o usuário confirmou curvas, subidas e descidas com faixa e funil alinhados. Transporte, trava por redstone, sucção e Shift passaram sem erros no log. Funis antigos ainda apresentaram problemas e o inventário mostrou “Desconhecido”. A 4.7.0 mantém o comportamento dessa rodada.
 
 ### Rodada rápida
+
+Na 6.21.0 o usuário confirmou o funcionamento dos cinco usos do óleo, log limpo, escadas aparentemente corretas e repetidor sem travamento ou atraso. As paredes ainda apresentavam aberturas e conexões indevidas.
+
+- [ ] Montar e desmontar paredes retas nos dois eixos e fazer quinas. Conferir pontas sem lacunas, colisões e ausência de braços para flores, grama e lajes.
+- [ ] Conferir minérios comuns e de ardósia, os dois produtos e as cadeias da matriz no README. Testar gelo, XP e poções.
+- [ ] Em cópia do mundo, comparar slime, mel e magnetita nos dois modelos. Confirmar explosão de ambos com maça, obsidianas, rocha-mãe, ardósia reforçada e catalisador.
+- [ ] Conferir os nomes das duas fogueiras e o log.
+
+### Regressão de viagens
 
 - [ ] Configurar a Porta na dimensão atual e viajar para perto, para longe e para o próprio pilar. Conferir a chegada a céu aberto na Superfície, a chegada abaixo do teto no Nether e a cobrança única pelo valor exibido.
 - [ ] Gravar uma Fundação, cobrir a Ponte e usar o Totem de outra dimensão. Conferir o retorno lateral e o desconto com Pilar. Sem espaço disponível, confirmar que o saldo permanece intacto.

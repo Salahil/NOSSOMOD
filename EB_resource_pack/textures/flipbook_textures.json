@@ -52,5 +52,53 @@
     "atlas_tile": "enormousbedrock:soul_bridge_extender_alt",
     "ticks_per_frame": 5,
     "blend_frames": false
+  },
+  {
+    "flipbook_texture": "textures/blocks/grinder_motion",
+    "atlas_tile": "grinder_active",
+    "ticks_per_frame": 2,
+    "blend_frames": false
+  },
+  {
+    "flipbook_texture": "textures/blocks/powerful_grinder_motion",
+    "atlas_tile": "powerful_grinder_active",
+    "ticks_per_frame": 2,
+    "blend_frames": false
+  },
+  {
+    "flipbook_texture": "textures/blocks/grinder_front_motion",
+    "atlas_tile": "grinder_front",
+    "ticks_per_frame": 6,
+    "blend_frames": false
+  },
+  {
+    "flipbook_texture": "textures/blocks/grinder_side_motion",
+    "atlas_tile": "grinder_side",
+    "ticks_per_frame": 4,
+    "blend_frames": false
+  },
+  {
+    "flipbook_texture": "textures/blocks/grinder_top_motion",
+    "atlas_tile": "grinder_top",
+    "ticks_per_frame": 4,
+    "blend_frames": false
+  },
+  {
+    "flipbook_texture": "textures/blocks/powerful_grinder_front_motion",
+    "atlas_tile": "powerful_grinder_front",
+    "ticks_per_frame": 6,
+    "blend_frames": false
+  },
+  {
+    "flipbook_texture": "textures/blocks/powerful_grinder_side_motion",
+    "atlas_tile": "powerful_grinder_side",
+    "ticks_per_frame": 4,
+    "blend_frames": false
+  },
+  {
+    "flipbook_texture": "textures/blocks/powerful_grinder_top_motion",
+    "atlas_tile": "powerful_grinder_top",
+    "ticks_per_frame": 4,
+    "blend_frames": false
   }
 ]

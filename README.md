@@ -2,13 +2,132 @@
 
 Enormous Bedrock é o add-on de Minecraft Bedrock Edition desenvolvido no projeto NOSSOMOD. Ele reúne ideias de combate, progressão, exploração e sobrevivência para jogar em conjunto com outros mods.
 
-## Instalação da versão 6.17.0
+## Instalação da versão 6.22.0
+
+**Se ainda estiver na 6.19.0**, esvazie os trituradores antigos. O novo inventário tem apenas um espaço e o jogo pode descartar o conteúdo dos oito espaços removidos. Faça a primeira prova das explosões em uma cópia do mundo.
+
+A 6.21.0 retirou o Dejeto do pacote. Use os antigos antes de atualizar. A Sucata passa a cumprir as duas funções.
 
 1. Abra o [teste.mcaddon](teste.mcaddon) no Minecraft Bedrock 1.26.50 ou superior. O arquivo inclui o pacote de comportamento (BP) e o pacote de recursos (RP).
-2. Nas configurações do mundo, confira se os dois pacotes **Enormous Bedrock 6.17.0** estão ativos. O add-on inclui os próprios recursos visuais e dispensa pacotes de textura e animação de terceiros.
+2. Nas configurações do mundo, confira se os dois pacotes **Enormous Bedrock 6.22.0** estão ativos. O add-on inclui os próprios recursos visuais e dispensa pacotes de textura e animação de terceiros.
 3. Ative **Recursos de Criador Futuros** (*Upcoming Creator Features*) para usar os inventários de bloco. Antes de ativar experimentos em um mundo existente, faça uma cópia.
 
 Para consultar os efeitos, olhe para os pés e agache duas vezes rapidamente ou digite `/enormousbedrock:efeitos`. Veja [Efeitos de status](#efeitos-de-status) e o [histórico de versões](CHANGELOG.md).
+
+## Triturador e Triturador Potente
+
+Com **Recursos de Criador Futuros** ativos, procure os dois blocos no Criativo ou use `/give @s enormousbedrock:grinder` e `/give @s enormousbedrock:powerful_grinder`. A boca aponta para fora da face onde você coloca o bloco, inclusive no piso ou no teto. Nesta versão, os blocos ainda não têm receita de fabricação.
+
+Coloque uma pilha no único espaço do triturador. As engrenagens e as moendas giram mesmo em repouso. Cada vez que o sinal de redstone passa de zero para uma potência positiva, o triturador consome uma unidade e cospe o resultado pela boca, com som e partículas. Deixe a saída livre. Manter a alavanca ligada ou mudar a potência sem desligar não repete a operação.
+
+| Entrada | Resultado por pulso |
+| --- | --- |
+| Armadura de ferro, malha, ouro ou cobre | Pepitas do metal, com ferro para malha. Capacete 5, peitoral 8, calças 7 e botas 4 |
+| Ferramenta ou arma de ferro, ouro ou cobre | 1 graveto e pepitas do metal. Machado e picareta 3, espada, enxada e tesoura 2, pá e lança 1 |
+| Arma ou ferramenta de pedra ou madeira | 1 graveto |
+| Equipamento de diamante | 1 diamante por peça, mais 1 graveto para arma ou ferramenta |
+| Tora, inclusive descascada, ou caule de fungo do Nether | 10 gravetos |
+| Folhas | 2 serrapilheiras |
+| Flor com receita de corante | 1 corante correspondente |
+| Pedra → pedregulho → cascalho → areia | Uma etapa por pulso. Reinsira o resultado para continuar |
+| Granito, diorito, andesito e outras rochas comuns | 1 cascalho |
+| Arenito comum ou vermelho e derivados | 1 areia |
+| Tufo e derivados, calcita, bloco de espeleotema ou andaime | 1 sucata |
+| Cana-de-açúcar | 2 açúcares |
+| Osso ou bloco de ossos | 4 ou 12 farinhas de osso, respectivamente |
+| Bloco de magma | 1 bola de fogo |
+| Bloco de ferro, ouro ou cobre | 80 pepitas do metal em pilhas de 64 e 16 |
+| Bloco de diamante, esmeralda, lápis-lazúli, redstone ou carvão | 8 unidades do material |
+| Carnes e peixes crus, carne podre, cogumelo vermelho ou marrom | 1 óleo |
+| Farinha de osso, sementes, vegetais, abóbora, melancia e alimentos comuns sem receita | Consumidos sem saída |
+| Item com `totem` no ID ou Totem da Impermanência, exceto o próprio Totem Quebrado | 1 Totem Quebrado |
+| Barra, bloco, arma, ferramenta ou armadura de netherita e núcleo pesado | A peça volta intacta, mas a máquina explode |
+| Totem Quebrado | 1 sucata, sem explosão |
+| Bloco de ametista | 4 fragmentos de ametista |
+| Demais itens, inclusive de outros pacotes sem regra específica | 1 sucata |
+
+### Minérios com Toque Suave
+
+Cada minério da tabela libera o material indicado **e um pedregulho**. Na variante de ardósia, a segunda saída é um pedregulho de ardósia. O rendimento é fixo, independentemente da Fortuna.
+
+| Minério | Material recuperado |
+| --- | --- |
+| Ferro ou ouro | 2 unidades do metal bruto |
+| Cobre | 8 cobres brutos |
+| Diamante, esmeralda ou carvão | 2 unidades do mineral |
+| Lápis-lazúli | 9 lápis-lazúlis |
+| Redstone | 6 pós de redstone |
+
+O minério de ouro do Nether rende 8 pepitas de ouro e o de quartzo rende 2 quartzos. Ambos também devolvem uma netherrack.
+
+### Reciclagem por material
+
+| Entrada | Resultado por pulso |
+| --- | --- |
+| Barra ou unidade bruta de ferro, cobre ou ouro | 8 pepitas correspondentes |
+| Bloco de metal bruto | 8 unidades brutas |
+| Grades de ferro ou cobre | 3 pepitas do metal por grade |
+| Porta de ferro ou cobre | 2 pepitas do metal |
+| Alçapão de ferro ou cobre | 4 pepitas do metal |
+| Balde, funil e carrinho comuns | 3, 5 e 5 pepitas de ferro, respectivamente |
+| Bigorna, inclusive desgastada | 31 pepitas de ferro |
+| Cobre cortado, suas escadas, cobre cinzelado ou gradeado | 17 pepitas de cobre. A laje rende 8. Cera e oxidação não alteram o rendimento |
+| Prismarinho e derivados | 4 fragmentos, ou 2 por laje. Lanterna do mar rende 4 cristais |
+| Lã e tapete de lã | 4 e 2 linhas, respectivamente |
+| Portas, alçapões, tábuas, cercas, portões e escadas de madeira, escada de mão | 2 gravetos. Mudas e lajes de madeira rendem 1 |
+| Ardósia e derivados | Pedregulho de ardósia → cascalho → areia → nenhuma saída |
+| Vidros, painéis, pedra do End, tijolos do End e quartzo | 1 areia. Areia comum ou vermelha é consumida sem saída |
+| Blocos e peças de quartzo | 4 quartzos, ou 2 por laje |
+| Concreto e pó de concreto | 1 areia e 1 cascalho |
+| Bloco de resina, tijolo avulso, bloco de tijolos, laje de tijolos | 8, 1, 4 e 2 grumos de resina, respectivamente. Cada grumo rende 1 óleo |
+| Terracota colorida, argila, lama e lama compactada | 4 bolas de argila |
+| Terracota vitrificada, barro endurecido, tijolos de barro, tijolos de argila e Terra Desolada | 1 sucata |
+| Gelo comum, compactado, azul ou congelado | 4 bolas de gelo. Se o jogo não reconhecer o item, a entrada fica intacta |
+| Bloco de neve ou camada de neve | 4 ou 1 bola de neve |
+| Bloco de favos de mel e fardo de feno | 4 favos e 9 sementes de trigo, respectivamente |
+| Blocos de fungos do Nether e cogubrilho | 4 fungos do Nether. Fungos carmesim ou distorcidos avulsos rendem 1 |
+| Corais, inclusive mortos | 1 farinha de osso |
+| Trepadeiras, gramas, raízes e samambaias | 1 serrapilheira |
+| Frasco de experiência | O projétil vanilla libera XP no impacto. Não sobra frasco |
+| Outras poções | Consumidas sem saída |
+
+### Flores e corantes
+
+Cada flor rende um corante, inclusive as flores altas. A cor depende da espécie.
+
+| Cor | Flores |
+| --- | --- |
+| Vermelho | Papoula, roseira e tulipa vermelha |
+| Laranja | Tulipa laranja, flor de tocha e olho-flor aberto |
+| Amarelo | Dente-de-leão comum ou dourado, girassol e flores silvestres |
+| Azul e azul-claro | Centáurea e orquídea azul, respectivamente |
+| Rosa | Tulipa rosa, peônia, pétalas rosas e flor de cacto |
+| Cinza-claro | Tulipa branca, margarida e flor silvestre azul (`azure_bluet`) |
+| Magenta | Alho silvestre e lilás |
+| Branco, preto, cinza e ciano | Lírio-do-vale, rosa do Wither, olho-flor fechado e planta de jarro, respectivamente |
+
+**Risco de explosão.** O comum explode ao moer totens inteiros, TNT, carrinho com TNT, foguetes, estrelas de fogos, bolas de fogo ou pólvora. O Potente resiste a esses materiais. Bloco e bola de slime, bloco de mel e magnetita também explodem o comum. O Potente consome o slime e o bloco de mel sem saída e recupera 10 pepitas de ferro da magnetita.
+
+**Ambos os modelos explodem** com equipamentos, barras e blocos de netherita, núcleo pesado, maça, obsidiana comum ou chorona, rocha-mãe, ardósia reforçada e catalisador de sculk. Esses materiais resistentes voltam intactos. Moer o Totem da Impermanência apaga os destinos guardados nele.
+
+A máquina destruída não cai como item. A explosão pode ferir entidades e quebrar blocos próximos. O raio padrão é 3, sem fogo. Ajuste `CONFIG.grinder.explosionRadius` e `CONFIG.grinder.breaksBlocks` em [config.js](EB_behavior_pack/scripts/config.js). O script afasta temporariamente os itens soltos da área, devolve-os após a onda e só então libera o produto e o restante da pilha.
+
+### Óleo
+
+- **Velas.** Ponha uma linha diretamente acima de uma unidade de óleo na bancada para obter uma vela.
+- **Combustível.** Uma unidade de óleo alimenta a fornalha por 80 segundos, o equivalente a oito operações comuns.
+- **Cobre.** Use o óleo no bloco para encerar sem alterar a oxidação. Para o funil de cobre do pacote, agache ao aplicar. Para baús de cobre, use um baú simples vazio. Baús duplos ou com itens ficam intactos.
+- **Fogueiras.** Use o óleo em uma fogueira comum ou das almas acesa e vazia. A **Fogueira Ensebada** e a **Fogueira de Alma Ensebada** mantêm a chama e a iluminação sem fumaça. Essas variantes decorativas não cozinham alimentos. Quebre a fogueira para recuperar a fogueira vanilla correspondente.
+- **Consumo.** Beber óleo causa náusea por 10 segundos e veneno por 5 segundos, sem devolver frasco.
+
+### Terra Desolada e construção com sucata
+
+Use a **Sucata** na terra comum ou no bloco de grama para criar **Terra Desolada**. Em Sobrevivência, cada aplicação consome uma sucata. O novo bloco decorativo não aceita plantio nem fertilização com farinha de osso.
+
+1. Preencha a bancada com 9 sucatas para obter um Bloco de Sucata. Funda o bloco na fornalha comum para obter Sucata Fundida.
+2. Monte um quadrado de 2×2 com Sucata Fundida para obter 4 blocos de Tijolos de Sucata Fundida.
+3. Com qualquer uma dessas duas variantes, use 3 blocos em linha para 6 lajes ou 6 em degraus para 4 escadas. Duas linhas de 3 blocos de tijolos rendem 6 paredes.
+4. Empilhe duas lajes de Sucata Fundida lisa na bancada para obter Sucata Fundida Cinzelada. No mundo, aplicar uma laje igual na face interna de outra recompõe o bloco inteiro. As escadas lisas e de tijolos formam cantos internos e externos entre si. As paredes de tijolos se ligam nas quatro direções horizontais. O trecho reto fica fino e as quinas e interseções mantêm o poste. Grama, flores, samambaias e lajes simples não criam braços. Interaja com uma parede antiga para recalcular as junções próximas.
 
 ## Pilares da Criação
 
@@ -133,7 +252,7 @@ Execute `python tests/build_test.py` na raiz do projeto. O comando valida os pac
 
 Para atualizar no mesmo mundo, importe diretamente o novo teste.mcaddon. Os UUIDs são preservados e a versão dos dois manifests aumenta. Confira uma única entrada ativa de cada tipo, com a mesma versão no nome do BP e do RP. Se houver duplicatas, feche o mundo e rode `python tests/check_world.py "<pasta do mundo>"` para comparar as listas e cópias locais com o ZIP. Esse diagnóstico é somente leitura.
 
-## Uso das mecânicas na versão 6.17.0
+## Uso das mecânicas na versão 6.22.0
 
 [Prévia dos menus rúnicos](tests/previa-estacoes.png) com dados de exemplo e fonte simulada.
 

@@ -1,5 +1,46 @@
 # Enormous Bedrock
 
+## 6.22.0 — Beneficiamento de minérios e reciclagem
+
+**Features novas nesta entrega: 1. Acumulado pós-marco: 5.**
+
+- Minérios preservados com Toque Suave devolvem o mineral e a rocha de origem. A matriz de moagem ganha regras de recuperação para metais, tecidos, madeiras, prismarinho, concreto, gelo, resina, vegetação e outros materiais.
+- Novas condições de explosão para cada triturador. Frascos de experiência liberam XP no impacto.
+- Ajuste do eixo X dos braços da parede e seleção dos vizinhos compatíveis. As escadas foram preservadas.
+- Fogueira Ensebada e Fogueira de Alma Ensebada recebem os novos nomes nos três idiomas, mantendo os IDs e os usos do óleo.
+
+## 6.21.0 — Usos do óleo e revisão da moagem
+
+**Features novas nesta entrega: 1. Acumulado pós-marco: 4.**
+
+- O óleo substitui o favo na receita de vela, encera cobre, alimenta fornalhas e converte fogueiras acesas em variantes decorativas sem fumaça. Bebê-lo causa náusea e veneno.
+- O triturador verifica o sinal local além de ouvir o evento de redstone. O impulso e os efeitos são independentes da entrega. A partícula recebe a direção da boca.
+- A sucata substitui o dejeto e também cria Terra Desolada. Ametista rende quatro fragmentos. Armas, armaduras e ferramentas de netherita detonam os dois trituradores e voltam com os dados originais.
+- Corrigidos os lados das escadas, as junções das paredes e a rotação fora do intervalo do carrinho de cobre.
+
+## 6.20.0 — Óleo, moagem e explosões
+
+**Features novas nesta entrega: 1. Acumulado pós-marco: 3.**
+
+- O triturador passa de nove espaços para um. Esvazie os antigos antes de atualizar. Cada pulso processa uma unidade. A moagem inclui óleo, açúcar, farinha de osso, bolas de fogo e recuperação de materiais de blocos.
+- As explosões quebram blocos próximos e consomem a máquina. O produto e o saldo saem após a detonação. Totens inteiros e explosivos detonam o comum. Núcleo pesado e netherita em barra ou bloco detonam ambos.
+- Novas texturas para os trituradores e a sucata fundida, movimento contínuo, cantos das escadas e conexões das paredes. Terra Infértil passa a se chamar Terra Desolada, com o mesmo ID.
+
+## 6.19.0 — Reciclagem por redstone e construção com sucata
+
+**Features novas nesta entrega: 1. Acumulado pós-marco: 2.**
+
+- Os dois trituradores usam nove espaços de entrada. Cada pulso ejeta o produto de uma unidade pela boca. A moagem automática e o espaço de saída da prévia 6.18.0 foram removidos.
+- A matriz inclui equipamentos, toras, folhas, flores, rochas e totens. Vegetação sem receita e comida são destruídas. Outras entradas rendem sucata.
+- Dejeto transforma terra ou grama em Terra Infértil. A sucata pode ser compactada, fundida e usada para fazer lajes, escadas, tijolos, paredes e um bloco cinzelado.
+
+## 6.18.0 — Trituradores
+
+**Features novas nesta entrega: 1. Acumulado pós-marco: 1.**
+
+- Triturador e Triturador Potente com inventário nativo, seis orientações, texturas de 32 px, animação, partículas e som.
+- Pedra, pedregulho e cascalho rendem o material seguinte até chegar à areia. Totens rendem um Totem Quebrado. Só o modelo comum explode, com raio e quebra de blocos configuráveis.
+
 ## 6.17.0 — Marco dos Pilares da Criação e do Totem da Impermanência
 
 **Features novas nesta entrega: 0. Acumulado pós-marco: 0.**

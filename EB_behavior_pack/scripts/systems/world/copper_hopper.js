@@ -85,7 +85,7 @@ function feedback(block, wax, waxed) {
 }
 
 function treatment(state, itemId) {
-    if (itemId === "minecraft:honeycomb" && !state.waxed) return hopperId(state.stage, true);
+    if ((itemId === "minecraft:honeycomb" || itemId === "enormousbedrock:oil") && !state.waxed) return hopperId(state.stage, true);
     if (itemId?.endsWith("_axe")) {
         if (state.waxed) return hopperId(state.stage, false);
         if (state.stage > 0) return hopperId(state.stage - 1, false);
@@ -114,7 +114,7 @@ function handleUse(event, block) {
         const bag = player.getComponent("minecraft:inventory")?.container;
         const held = bag?.getItem(slot);
         if (!held || held.typeId !== itemId) return;
-        const wax = held.typeId === "minecraft:honeycomb";
+        const wax = held.typeId === "minecraft:honeycomb" || held.typeId === "enormousbedrock:oil";
         const mode = player.getGameMode();
         if (mode === GameMode.Spectator) return;
         const changed = held.clone();

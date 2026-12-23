@@ -1,0 +1,156 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:block": {
+    "description": {
+      "identifier": "enormousbedrock:powerful_grinder",
+      "menu_category": {
+        "category": "items"
+      },
+      "traits": {
+        "minecraft:placement_position": {
+          "enabled_states": [
+            "minecraft:block_face"
+          ]
+        }
+      },
+      "states": {
+        "enormousbedrock:grinding": [
+          "idle",
+          "running"
+        ]
+      }
+    },
+    "components": {
+      "minecraft:block_entity": {
+        "container": {
+          "slot_count": 1,
+          "title": "eb.powerful_grinder.title"
+        }
+      },
+      "minecraft:display_name": "tile.enormousbedrock:powerful_grinder.name",
+      "minecraft:geometry": "geometry.eb_grinder",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "powerful_grinder_side",
+          "render_method": "opaque"
+        },
+        "front": {
+          "texture": "powerful_grinder_front",
+          "render_method": "opaque"
+        },
+        "lid": {
+          "texture": "powerful_grinder_top",
+          "render_method": "opaque"
+        },
+        "base": {
+          "texture": "powerful_grinder_bottom",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 4
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 12
+      },
+      "minecraft:chest_obstruction": {
+        "obstruction_rule": "never"
+      },
+      "minecraft:loot": "loot_tables/blocks/powerful_grinder.json",
+      "minecraft:redstone_consumer": {
+        "min_power": 0,
+        "propagates_power": false
+      },
+      "minecraft:tick": { "interval_range": [2, 2], "looping": true },
+      "enormousbedrock:grinder_pulse": {}
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('minecraft:block_face') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              -90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:block_face') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:block_face') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:block_face') == 'up'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              90,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:block_face') == 'down'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              -90,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('enormousbedrock:grinding') == 'running'",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "powerful_grinder_side",
+              "render_method": "opaque"
+            },
+            "front": {
+              "texture": "powerful_grinder_active",
+              "render_method": "opaque"
+            },
+            "lid": {
+              "texture": "powerful_grinder_top",
+              "render_method": "opaque"
+            },
+            "base": {
+              "texture": "powerful_grinder_bottom",
+              "render_method": "opaque"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

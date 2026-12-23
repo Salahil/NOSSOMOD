@@ -47,6 +47,20 @@
   "enormousbedrock:oxidized_copper_hopper": {
     "sound": "metal"
   },
+  "enormousbedrock:infertile_dirt": { "sound": "gravel" },
+  "enormousbedrock:junk_block": { "sound": "metal" },
+  "enormousbedrock:molten_junk": { "sound": "stone" },
+  "enormousbedrock:molten_junk_bricks": { "sound": "stone" },
+  "enormousbedrock:chiseled_molten_junk": { "sound": "stone" },
+  "enormousbedrock:molten_junk_slab": { "sound": "stone" },
+  "enormousbedrock:molten_junk_brick_slab": { "sound": "stone" },
+  "enormousbedrock:molten_junk_stairs": { "sound": "stone" },
+  "enormousbedrock:molten_junk_brick_stairs": { "sound": "stone" },
+  "enormousbedrock:molten_junk_brick_wall": { "sound": "stone" },
+  "enormousbedrock:smokeless_campfire": { "sound": "wood" },
+  "enormousbedrock:smokeless_soul_campfire": { "sound": "wood" },
+  "enormousbedrock:grinder": { "sound": "metal" },
+  "enormousbedrock:powerful_grinder": { "sound": "metal" },
   "enormousbedrock:waxed_oxidized_copper_hopper": {
     "sound": "metal"
   }

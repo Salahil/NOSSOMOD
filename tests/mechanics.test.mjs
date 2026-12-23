@@ -1899,6 +1899,17 @@ test('funil acima não suga nem cinza nem entrada da fornalha',async()=>{
 test('texturas de jogo em 32 px e animação com quadros de 32',()=>{
   const frames=new Map([['textures/blocks/devils_furnace_flame',16]]);
   const animations=jsonAt(rp,'textures/flipbook_textures.json');
+  for(const name of ['grinder','powerful_grinder']){
+    const anim=animations.find(a=>a.atlas_tile===name+'_active');
+    assert.equal(anim.flipbook_texture,'textures/blocks/'+name+'_motion');
+    assert.equal(anim.blend_frames,false);
+    frames.set(anim.flipbook_texture,4);
+    for(const face of ['side','top','front']){
+      const idle=animations.find(a=>a.atlas_tile===name+'_'+face);
+      assert.equal(idle.blend_frames,false);
+      frames.set(idle.flipbook_texture,face==='top'?8:4);
+    }
+  }
   const atlas=jsonAt(rp,'textures/terrain_texture.json').texture_data;
   const lights=jsonAt(rp,'local_lighting/local_lighting.json')['minecraft:local_light_settings'];
   for(const name of ['traveler_anchor','return_anchor','soul_bridge_cap','soul_bridge_extender']){
@@ -2756,4 +2767,516 @@ test('Porta usa leitura vertical final quando o raio falha e nunca presume ar em
   await f.click(base,{selection:1});
   assert.equal(f.arrival.y,102);
   assert.equal(f.xp,980);
+});
+
+async function grinder(name='grinder',face='north'){
+  const f=await load('systems/crafting/grinder.js');
+  const def=jsonAt(bp,'blocks/'+name+'.json')['minecraft:block'];
+  let handler;
+  f.emit('system.startup',{blockComponentRegistry:{registerCustomComponent(id,h){
+    assert.ok(def.components[id]);
+    handler=h;
+  }}});
+  const block=f.put(def.description.identifier);
+  const {slots,storage,sounds}=mockBuffer(f);
+  const bag=storage.getComponent().container;
+  bag.size=def.components['minecraft:block_entity'].container.slot_count;
+  assert.equal(bag.size,1);
+  f.dim.heightRange={min:-64,max:320};
+  f.dim.getEntities=()=>[];
+  assert.equal(def.components['minecraft:redstone_consumer'].min_power,0);
+  assert.equal(typeof handler.onTick,"function");
+  block.getComponent=storage.getComponent;
+  const states={'minecraft:block_face':face,'enormousbedrock:grinding':'idle'};
+  block.permutation={getState:key=>states[key],withState:(key,value)=>({key,value})};
+  block.setPermutation=perm=>{
+    if(perm===block.permutation) block.setType(def.description.identifier);
+    else states[perm.key]=perm.value;
+  };
+  const blasts=[],shots=[];
+  f.dim.createExplosion=(loc,radius,options)=>{
+    assert.equal(shots.length,0);
+    blasts.push({loc,radius,...options});
+    return true;
+  };
+  f.dim.spawnItem=(stack,loc)=>{
+    const drop={stack,loc,isValid:true,applyImpulse(v){this.v=v;},remove(){shots.splice(shots.indexOf(this),1);}};
+    shots.push(drop);
+    return drop;
+  };
+  const pulse=(powerLevel=15,previousPowerLevel=0)=>handler.onRedstoneUpdate({block,powerLevel,previousPowerLevel});
+  return {...f,block,bag,slots,blasts,shots,sounds,states,def,pulse,tick:()=>handler.onTick({block})};
+}
+
+test('somente a borda de subida ejeta uma unidade da única pilha',async()=>{
+  const f=await grinder();
+  f.slots[0]=new f.ItemStack('minecraft:stone',3);
+  await f.flush();
+  f.pulse(0,0); f.pulse(0,15);
+  assert.equal(f.slots[0].amount,3);
+  f.pulse(1,0); f.pulse(15,1); f.pulse(10,15);
+  assert.equal(f.slots[0].amount,2);
+  assert.equal(f.shots[0].stack.typeId,'minecraft:cobblestone');
+  assert.equal(f.states['enormousbedrock:grinding'],'running');
+  f.pulse(0,10); await f.flush();
+  assert.equal(f.states['enormousbedrock:grinding'],'idle');
+  f.pulse();
+  assert.equal(f.sounds.length,2);
+  assert.equal(f.shots.length,2);
+  assert.equal(f.slots[0].amount,1);
+});
+
+test('trituradores giram a boca, o modelo e as partículas nas seis faces',async()=>{
+  const rotations={north:[0,0,0],east:[0,-90,0],south:[0,180,0],west:[0,90,0],up:[90,0,0],down:[-90,0,0]};
+  for(const name of ['grinder','powerful_grinder']) for(const [face,rotation] of Object.entries(rotations)){
+    const f=await grinder(name,face);
+    assert.deepEqual(f.def.description.traits['minecraft:placement_position'].enabled_states,['minecraft:block_face']);
+    const p=f.def.permutations.find(v=>v.condition==="q.block_state('minecraft:block_face') == '"+face+"'");
+    assert.deepEqual(p?.components['minecraft:transformation'].rotation??[0,0,0],rotation);
+    f.slots[0]=new f.ItemStack('minecraft:stone');
+    f.pulse();
+    const {x,y,z}=f.particles[0].loc;
+    assert.deepEqual(f.shots[0].loc,f.particles[0].loc);
+    assert.deepEqual(f.particles[0].vars["variable.direction"],f.shots[0].v);
+    const [rx,ry]=rotation.map(d=>d*Math.PI/180);
+    const delta=[x-.5,y-64.5,z-.5];
+    [-Math.sin(ry),Math.sin(rx),-Math.cos(rx)*Math.cos(ry)].forEach((v,i)=>assert.ok(Math.abs(delta[i]-v*.8)<1e-6));
+  }
+});
+
+test('totens vanilla, do pack e externos explodem uma única vez só no comum',async()=>{
+  for(const name of ['grinder','powerful_grinder']) for(const id of ['minecraft:totem_of_undying','enormousbedrock:totem_of_greed','enormousbedrock:soul_stone','other:ancient_totem_gold']){
+    const f=await grinder(name,'up');
+    f.slots[0]=new f.ItemStack(id);
+    f.pulse(); f.pulse();
+    assert.equal(f.slots[0],undefined);
+    assert.equal(f.shots[0].stack.typeId,'enormousbedrock:broken_totem');
+    assert.equal(f.blasts.length,name==='grinder'?1:0);
+    if(f.blasts.length){
+      const hit=f.blasts[0];
+      assert.equal(hit.loc.y,64.5);
+      assert.equal(hit.radius,CONFIG.grinder.explosionRadius);
+      assert.equal(hit.breaksBlocks,CONFIG.grinder.breaksBlocks);
+      assert.equal(hit.causesFire,false);
+    }
+  }
+});
+
+test('matriz de moagem preserva proporções e exceções',async()=>{
+  const {api}=await load('lib/grinding.js');
+  const recipe=(name,food=false)=>Array.from(api.grindRecipe('minecraft:'+name,food),([id,n])=>id+'*'+n);
+  for(const [part,n] of Object.entries({helmet:5,chestplate:8,leggings:7,boots:4})){
+    assert.deepEqual(recipe('iron_'+part),['minecraft:iron_nugget*'+n]);
+    assert.deepEqual(recipe('diamond_'+part),['minecraft:diamond*1']);
+  }
+  for(const [tool,n] of Object.entries({axe:3,pickaxe:3,sword:2,hoe:2,shovel:1,spear:1})){
+    assert.deepEqual(recipe('golden_'+tool),['minecraft:gold_nugget*'+n,'minecraft:stick*1']);
+    assert.deepEqual(recipe('copper_'+tool),['minecraft:copper_nugget*'+n,'minecraft:stick*1']);
+    for(const base of ['stone','wooden'])assert.deepEqual(recipe(base+'_'+tool),['minecraft:stick*1']);
+  }
+  for(const [id,out] of Object.entries({stone:'cobblestone',cobblestone:'gravel',gravel:'sand',
+    granite:'gravel',diorite:'gravel',andesite:'gravel',sandstone:'sand',cut_red_sandstone_slab:'sand',
+    poppy:'red_dye',white_tulip:'light_gray_dye',allium:'magenta_dye',pitcher_plant:'cyan_dye'}))
+    assert.deepEqual(recipe(id),['minecraft:'+out+'*1']);
+  assert.deepEqual(recipe('stripped_oak_log'),['minecraft:stick*10']);
+  assert.deepEqual(recipe('birch_leaves'),['minecraft:leaf_litter*2']);
+  assert.deepEqual(recipe('netherite_pickaxe'),['minecraft:netherite_pickaxe*1']);
+  assert.deepEqual(recipe('tuff'),['enormousbedrock:junk*1']);
+  assert.deepEqual(recipe('bucket'),['minecraft:iron_nugget*3']);
+  assert.deepEqual(recipe('cooked_beef',true),[]);
+});
+
+test('sementes, vegetais e alimentos são consumidos sem ejeção',async()=>{
+  const f=await grinder();
+  for(const id of ['pumpkin','wheat_seeds','potato','melon_block']){
+    f.slots[0]=new f.ItemStack('minecraft:'+id);
+    f.pulse(0); f.pulse();
+    assert.equal(f.slots[0],undefined);
+  }
+  assert.equal(f.sounds.length,4);
+  assert.equal(f.shots.length,0);
+});
+
+test('falha na segunda ejeção remove a primeira e devolve a ferramenta com dados',async()=>{
+  const f=await grinder();
+  const item=f.slots[0]=new f.ItemStack('minecraft:iron_axe');
+  item.nameTag='A';
+  f.pulse();
+  assert.deepEqual(f.shots.map(d=>d.stack.amount),[3,1]);
+  f.shots.length=0;
+  const spawn=f.dim.spawnItem;
+  f.dim.spawnItem=(...args)=>{if(f.shots.length)throw Error('blocked');return spawn(...args);};
+  f.slots[0]=item;
+  f.pulse(0); f.pulse();
+  assert.equal(f.slots[0],item);
+  assert.equal(f.shots.length,0);
+});
+
+test('sucata só altera terra e grama, revalida a mão e não consome no criativo',async()=>{
+  const f=await load('systems/world/junk.js');
+  const block=f.put('minecraft:dirt');
+  f.items[0]=new f.ItemStack('enormousbedrock:junk',3);
+  function use(){
+    const event={player:f.player,block,itemStack:f.items[0],isFirstEvent:true};
+    f.emit('before.playerInteractWithBlock',event);
+    return event.cancel;
+  }
+  assert.ok(use());f.player.selectedSlotIndex=1;await f.flush();
+  assert.equal(block.typeId,'minecraft:dirt');
+  f.player.selectedSlotIndex=0;
+  for(const id of ['dirt','grass_block']){
+    block.setType('minecraft:'+id); assert.ok(use()); await f.flush();
+    assert.equal(block.typeId,'enormousbedrock:infertile_dirt');
+    assert.ok(!use());
+  }
+  block.setType('minecraft:dirt'); f.player.getGameMode=()=>'Creative';
+  use();await f.flush();
+  assert.equal(f.items[0].amount,1);
+});
+
+test('sucata tem compactação, fundição, tijolos e derivados na bancada',()=>{
+  const shaped=id=>jsonAt(bp,'recipes/'+id+'.json')['minecraft:recipe_shaped'];
+  const furnace=jsonAt(bp,'recipes/molten_junk.json')['minecraft:recipe_furnace'];
+  assert.deepEqual(furnace.tags,['furnace']);
+  assert.equal(furnace.input,'enormousbedrock:junk_block');
+  assert.equal(furnace.output,'enormousbedrock:molten_junk');
+  for(const [out,src,n,count] of [
+    ['junk_block','junk',9,1],['molten_junk_bricks','molten_junk',4,4],
+    ['chiseled_molten_junk','molten_junk_slab',2,1],
+    ['molten_junk_brick_wall','molten_junk_bricks',6,6],
+    ['molten_junk_slab','molten_junk',3,6],['molten_junk_stairs','molten_junk',6,4],
+    ['molten_junk_brick_slab','molten_junk_bricks',3,6],['molten_junk_brick_stairs','molten_junk_bricks',6,4]]){
+    const rule=shaped(out);
+    assert.equal(rule.pattern.join('').replaceAll(' ','').length,n);
+    assert.equal(rule.key.X.item,'enormousbedrock:'+src);
+    assert.deepEqual(rule.result,{item:'enormousbedrock:'+out,count});
+  }
+});
+
+test('lajes se juntam pela face interna e a parede prevê as quinze conexões',async()=>{
+  const f=await load('systems/world/junk.js');
+  for(const [base,full] of [['molten_junk','molten_junk'],['molten_junk_brick','molten_junk_bricks']]){
+    const id='enormousbedrock:'+base+'_slab';
+    const block=f.put(id);
+    block.permutation.getState=()=>'bottom';
+    f.items[0]=new f.ItemStack(id);
+    f.emit('before.playerInteractWithBlock',{player:f.player,block,itemStack:f.items[0],isFirstEvent:true,blockFace:'Up'});
+    await f.flush();
+    assert.equal(block.typeId,'enormousbedrock:'+full);
+    assert.equal(f.items[0],undefined);
+  }
+  const wall=jsonAt(bp,'blocks/molten_junk_brick_wall.json')['minecraft:block'];
+  assert.equal(new Set(wall.permutations.map(p=>p.condition)).size,15);
+});
+
+test('explosão cancelada conserva o totem e não libera produto',async()=>{
+  const f=await grinder();
+  const totem=f.slots[0]=new f.ItemStack('enormousbedrock:soul_stone');
+  totem.setDynamicProperty('destinations','ABC');
+  f.dim.createExplosion=()=>false;
+  f.pulse();
+  assert.equal(f.block.typeId,"enormousbedrock:grinder");
+  assert.equal(f.slots[0],totem);
+  assert.equal(f.slots[0].getDynamicProperty('destinations'),'ABC');
+  assert.equal(f.shots.length,0);
+  assert.equal(f.sounds.length,0);
+});
+
+test('moagem de cana, ossos, magma, minério e óleo respeita quantidades e pilhas',async()=>{
+  for(const [id,result,n] of [
+    ['sugar_cane','sugar',2],['bone','bone_meal',4],['bone_block','bone_meal',12],
+    ['bone_meal',null,0],['magma','fire_charge',1],['iron_block','iron_nugget',80],
+    ['gold_block','gold_nugget',80],['copper_block','copper_nugget',80],['diamond_block','diamond',8],
+    ['beef','oil',1],['chicken','oil',1],['rotten_flesh','oil',1],['red_mushroom','oil',1],['brown_mushroom','oil',1]
+  ]){
+    const f=await grinder();
+    f.slots[0]=new f.ItemStack('minecraft:'+id,2);
+    f.pulse();
+    assert.equal(f.slots[0].amount,1,id);
+    assert.equal(f.shots.reduce((sum,d)=>sum+d.stack.amount,0),n,id);
+    for(const {stack} of f.shots){
+      assert.equal(stack.typeId,(result==='oil'?'enormousbedrock:':'minecraft:')+result);
+      assert.ok(stack.amount<=stack.maxAmount);
+    }
+    assert.equal(f.blasts.length,0);
+  }
+});
+
+test('explosivos, netherita e núcleo pesado respeitam o tipo de máquina',async()=>{
+  for(const name of ['grinder','powerful_grinder']){
+    for(const id of ['tnt','gunpowder','fire_charge','firework_rocket','firework_star','netherite_ingot','netherite_block','heavy_core','broken_totem']){
+      const f=await grinder(name);
+      const hard=['netherite_block','netherite_ingot','heavy_core'].includes(id);
+      const explodes=hard || (name==='grinder' && id!=='broken_totem');
+      const type=(id==='broken_totem'?'enormousbedrock:':'minecraft:')+id;
+      f.slots[0]=new f.ItemStack(type);
+      f.pulse();
+      assert.equal(f.blasts.length,Number(explodes),id);
+      if(explodes)assert.ok(f.blasts[0].breaksBlocks);
+      assert.equal(f.block.typeId,explodes?'minecraft:air':'enormousbedrock:'+name);
+      assert.equal(f.shots[0].stack.typeId,hard?type:'enormousbedrock:junk');
+    }
+  }
+});
+
+test('detonação preserva itens soltos, saldo com dados e ejeta só um totem quebrado',async()=>{
+  const f=await grinder();
+  const item={isValid:true,location:{x:1,y:64,z:1},teleport(point){this.location=point;}};
+  const initial=item.location;
+  f.dim.getEntities=()=>[item];
+  let safe=false;
+  f.dim.createExplosion=(loc,radius)=>{
+    safe=item.location.y>loc.y+radius*2 && f.block.typeId==='minecraft:air' && f.shots.length===0;
+    return true;
+  };
+  f.slots[0]=new f.ItemStack('other:totem',5);
+  f.slots[0].nameTag='Runa';
+  f.pulse();
+  assert.ok(safe);
+  assert.equal(item.location,initial);
+  assert.deepEqual(f.shots.map(d=>[d.stack.typeId,d.stack.amount]),[['enormousbedrock:broken_totem',1],['other:totem',4]]);
+  assert.equal(f.shots[1].stack.nameTag,'Runa');
+});
+
+test('parede liga os quatro vizinhos e desfaz os dois lados após quebra',async()=>{
+  const f=await load('systems/world/junk.js');
+  let handler;
+  f.emit('system.startup',{blockComponentRegistry:{registerCustomComponent(id,h){handler=h;}}});
+  const walls=[[0,0],[0,-1],[0,1],[1,0],[-1,0]].map(([x,z])=>{
+    const b=f.put('enormousbedrock:molten_junk_brick_wall',x,64,z);
+    b.mask=0;
+    b.permutation={getState:()=>b.mask,withState:(k,v)=>v};
+    b.setPermutation=v=>b.mask=v;
+    return b;
+  });
+  handler.onPlace({block:walls[0]}); await f.flush();
+  assert.deepEqual(walls.map(b=>b.mask),[15,2,1,8,4]);
+  walls[0].setType('minecraft:air');
+  handler.onBreak({block:walls[0]}); await f.flush();
+  assert.ok(walls.slice(1).every(b=>b.mask===0));
+});
+
+test('escadas lisas e de tijolos têm quatro cantos nas duas metades',()=>{
+  for(const name of ['molten_junk_stairs','molten_junk_brick_stairs']){
+    const b=jsonAt(bp,'blocks/'+name+'.json')['minecraft:block'];
+    assert.deepEqual(b.description.traits['minecraft:placement_direction'].enabled_states,['minecraft:corner_and_cardinal_direction']);
+    const corners=b.permutations.filter(p=>p.condition.includes('minecraft:corner'));
+    assert.equal(corners.length,8);
+    for(const p of corners) assert.equal(p.components['minecraft:collision_box'].length,p.condition.includes('inner')?3:2);
+  }
+});
+
+test('primeiro pulso, repetidor e amostragem local não duplicam a moagem',async()=>{
+  for(const [id,out,n] of [['sugar_cane','sugar',2],['iron_chestplate','iron_nugget',8],
+    ['iron_leggings','iron_nugget',7],['iron_helmet','iron_nugget',5],['iron_boots','iron_nugget',4],
+    ['amethyst_block','amethyst_shard',4],['scaffolding','junk',1],['calcite','junk',1]]){
+    const f=await grinder();
+    f.slots[0]=new f.ItemStack('minecraft:'+id,2);
+    let power=15;
+    f.block.getRedstonePower=()=>power;
+    f.tick();f.pulse(15,0);f.tick();f.pulse(5,15);
+    assert.equal(f.shots.length,1,id);
+    assert.equal(f.slots[0].amount,1);
+    assert.equal(f.shots[0].stack.typeId,(out==='junk'?'enormousbedrock:':'minecraft:')+out);
+    assert.equal(f.shots[0].stack.amount,n);
+    power=0;f.tick();f.pulse(1,0);
+    assert.equal(f.shots.length,2);
+    assert.equal(f.slots[0],undefined);
+  }
+});
+
+test('falhas de impulso, som e partículas não cancelam a entrega de pepitas',async()=>{
+  const f=await grinder();
+  f.slots[0]=new f.ItemStack('minecraft:iron_chestplate');
+  const fail=()=>{throw Error('unavailable');};
+  const spawn=f.dim.spawnItem;
+  f.dim.spawnItem=(...args)=>Object.assign(spawn(...args),{applyImpulse:fail});
+  f.dim.playSound=fail;f.dim.spawnParticle=fail;
+  f.pulse();
+  assert.equal(f.shots[0].stack.amount,8);
+  assert.equal(f.slots[0],undefined);
+});
+
+test('equipamentos de netherita detonam ambos e voltam com os dados preservados',async()=>{
+  for(const name of ['grinder','powerful_grinder']){
+    for(const suffix of ['ingot','axe','hoe','sword','spear','pickaxe','shovel','boots','leggings','chestplate','helmet']){
+      const f=await grinder(name);
+      const input=f.slots[0]=new f.ItemStack('minecraft:netherite_'+suffix);
+      input.nameTag='Teste';
+      f.pulse();
+      assert.equal(f.blasts.length,1);
+      assert.equal(f.shots[0].stack.typeId,input.typeId);
+      assert.equal(f.shots[0].stack.nameTag,'Teste');
+    }
+  }
+});
+
+test('óleo alimenta fornalhas, faz vela e causa efeitos sem frasco',async()=>{
+  const item=jsonAt(bp,'items/oil.json')['minecraft:item'].components;
+  assert.equal(item['minecraft:fuel'].duration,80);
+  assert.equal(item['minecraft:food'].using_converts_to,undefined);
+  const recipe=jsonAt(bp,'recipes/oil_candle.json')['minecraft:recipe_shaped'];
+  assert.equal(recipe.key.H.item,'enormousbedrock:oil');
+  assert.equal(recipe.key.S.item,'minecraft:string');
+  assert.equal(recipe.result.item,'minecraft:candle');
+  const f=await load('systems/world/oil.js');
+  const effects=[];
+  f.emit('itemCompleteUse',{source:{addEffect:(...args)=>effects.push(args)},itemStack:new f.ItemStack('enormousbedrock:oil')});
+  assert.deepEqual(effects,[['nausea',200],['poison',100]]);
+});
+
+test('óleo encera cobre e converte as duas fogueiras acesas, preservando inventários ocupados',async()=>{
+  const f=await load('systems/world/oil.js');
+  const item=f.items[0]=new f.ItemStack('enormousbedrock:oil',6);
+  for(const [src,dest] of [['copper_block','minecraft:waxed_copper'],['weathered_cut_copper_stairs','minecraft:waxed_weathered_cut_copper_stairs'],
+     ['campfire','enormousbedrock:smokeless_campfire'],['soul_campfire','enormousbedrock:smokeless_soul_campfire'],['copper_chest','minecraft:copper_chest']]){
+    const block=f.put('minecraft:'+src);
+    block.permutation.getAllStates=()=>({'minecraft:cardinal_direction':'north',extinguished:false});
+    if(src==='copper_chest')block.getComponent=()=>({container:{size:27,emptySlotsCount:26}});
+    f.emit('before.playerInteractWithBlock',{block,player:f.player,itemStack:item,isFirstEvent:true});
+    await f.flush();assert.equal(block.typeId,dest);
+    if(src.includes('campfire')){
+      const c=jsonAt(bp,'blocks/'+dest.split(':')[1]+'.json')['minecraft:block'].components;
+      assert.ok(c['minecraft:light_emission']>=10);
+      assert.equal(c['minecraft:material_instances'].flame.texture,src+'_fire');
+    }
+  }
+  assert.equal(f.items[0].amount,2);
+  const hopper=await farm();hopper.player.isSneaking=true;
+  assert.ok(await hopper.use(new hopper.ItemStack('enormousbedrock:oil',2)));
+  assert.equal(hopper.hopper.typeId,'enormousbedrock:waxed_copper_hopper');
+  assert.equal(hopper.items[0].amount,1);
+});
+
+test('parede afina em linhas retas nos dois eixos e ignora lajes',async()=>{
+  const f=await load('systems/world/junk.js');
+  let handler;
+  f.emit('system.startup',{blockComponentRegistry:{registerCustomComponent(id,h){handler=h;}}});
+  const id='enormousbedrock:molten_junk_brick_wall';
+  const wall=jsonAt(bp,'blocks/molten_junk_brick_wall.json')['minecraft:block'];
+  const b=f.put(id);
+  b.mask=0;
+  b.permutation={getState:k=>k==='enormousbedrock:links'?b.mask:true,withState:(k,v)=>v};
+  b.setPermutation=v=>b.mask=v;
+  for(const [mask,w,d] of [[3,6,16],[12,16,6]]){
+    for(const [i,[x,z]] of [[0,-1],[0,1],[1,0],[-1,0]].entries()){
+      const other=f.put(mask&(1<<i)?id:'minecraft:stone_slab',x,64,z);
+      other.permutation.getState=()=>0; other.permutation.withState=()=>({type:{id}});
+    }
+    handler.onPlace({block:b});await f.flush();
+    assert.equal(b.mask,mask);
+    const shape=wall.permutations.find(p=>p.condition.endsWith('== '+mask));
+    assert.deepEqual(shape.components['minecraft:selection_box'].size,[w,14,d]);
+  }
+});
+
+test('carrinho normaliza curva de 225 graus para a faixa válida',async()=>{
+  const f=await load('systems/world/copper_cart.js');
+  const {storage}=mockBuffer(f);
+  const props=new Map([['enormousbedrock:track_yaw',180]]);
+  Object.assign(storage,{typeId:cartId,getProperty:k=>props.get(k),setProperty:(k,v)=>props.set(k,v)});
+  f.put('minecraft:rail').permutation.getState=()=>7;
+  f.emit('entitySpawn',{entity:storage});f.system.currentTick++;f.timers[0][0]();
+  assert.equal(props.get('enormousbedrock:track_yaw'),-135);
+});
+
+test('minérios preservados devolvem mineral e a rocha hospedeira no mesmo pulso',async()=>{
+  for(const [ore,out,n] of [['iron','raw_iron',2],['gold','raw_gold',2],['copper','raw_copper',8],
+      ['coal','coal',2],['diamond','diamond',2],['emerald','emerald',2],['lapis','lapis_lazuli',9],['redstone','redstone',6]]){
+    for(const prefix of ['','deepslate_']){
+      const f=await grinder();
+      f.slots[0]=new f.ItemStack('minecraft:'+prefix+ore+'_ore',2);
+      f.pulse();
+      assert.deepEqual(f.shots.map(({stack})=>[stack.typeId,stack.amount]),[
+        ['minecraft:'+out,n],[prefix?'minecraft:cobbled_deepslate':'minecraft:cobblestone',1]]);
+      assert.equal(f.slots[0].amount,1);
+      assert.equal(f.blasts.length,0);
+    }
+  }
+});
+
+test('recuperação de ligas, grades, ferramentas e peças de construção',async()=>{
+  const {api}=await load('lib/grinding.js');
+  const cases=[
+    ['iron_bars','iron_nugget',3],['copper_bars','copper_nugget',3],['waxed_oxidized_copper_bars','copper_nugget',3],
+    ['weathered_cut_copper_slab','copper_nugget',8],['iron_door','iron_nugget',2],['iron_chestplate','iron_nugget',8],
+    ['gold_ingot','gold_nugget',8],['prismarine_bricks_stairs','prismarine_shard',4],['dark_prismarine_slab','prismarine_shard',2],
+    ['white_wool','string',4],['red_carpet','string',2],['oak_sapling','stick',1],['ladder','stick',2],
+    ['wooden_door','stick',2],['trapdoor','stick',2],['fence_gate','stick',2],['oak_fence','stick',2],
+    ['birch_planks','stick',2],['crimson_trapdoor','stick',2],['dark_oak_door','stick',2],
+    ['nether_gold_ore','gold_nugget',8],['quartz_ore','quartz',2]];
+  for(const [id,out,n] of cases) assert.deepEqual([...api.grindRecipe('minecraft:'+id)[0]],['minecraft:'+out,n],id);
+});
+
+test('cadeias de ardósia, vidro, concreto, resina, quartzo, gelo e argila',async()=>{
+  const {api}=await load('lib/grinding.js');
+  const result=id=>Array.from(api.grindRecipe('minecraft:'+id),([item,n])=>item.split(':')[1]+'*'+n);
+  for(const [id,out] of Object.entries({
+    deepslate:'cobbled_deepslate*1',deepslate_tiles:'cobbled_deepslate*1',cobbled_deepslate:'gravel*1',
+    gravel:'sand*1',glass:'sand*1',cyan_stained_glass_pane:'sand*1',end_bricks:'sand*1',end_stone:'sand*1',
+    quartz_pillar:'quartz*4',smooth_quartz_slab:'quartz*2',quartz:'sand*1',resin_brick_wall:'resin_clump*4',
+    resin_clump:'oil*1',brick_block:'junk*1',mud_bricks:'junk*1',hardened_clay:'junk*1',blue_glazed_terracotta:'junk*1',
+    red_terracotta:'clay_ball*4',mud:'clay_ball*4',blue_ice:'ice_ball*4',snow:'snowball*4',snow_layer:'snowball*1',
+    honeycomb_block:'honeycomb*4',hay_block:'wheat_seeds*9',shroomlight:'nether_wart*4',warped_wart_block:'nether_wart*4',
+    dead_fire_coral_fan:'bone_meal*1',vine:'leaf_litter*1',fern:'leaf_litter*1',hanging_roots:'leaf_litter*1',
+    short_grass:'leaf_litter*1'
+  })) assert.deepEqual(result(id),[out],id);
+  for(const id of ['red_concrete','white_concrete_powder'])assert.deepEqual(result(id),['sand*1','gravel*1']);
+  for(const id of ['sand','red_sand','potion','splash_potion','lingering_potion','melon_slice','pumpkin','melon_seeds'])
+    assert.deepEqual(result(id),[],id);
+  assert.equal(api.grindRecipe('enormousbedrock:infertile_dirt')[0][0],'enormousbedrock:junk');
+});
+
+test('geleia, mel e magnetita travam só o comum, materiais resistentes travam ambos',async()=>{
+  for(const name of ['grinder','powerful_grinder']){
+    const weak=name==='grinder';
+    for(const id of ['slime','slime_ball','honey_block','lodestone','obsidian','crying_obsidian','bedrock','reinforced_deepslate','sculk_catalyst','mace']){
+      const hard=!['slime','slime_ball','honey_block','lodestone'].includes(id);
+      const f=await grinder(name);
+      f.slots[0]=new f.ItemStack('minecraft:'+id);
+      f.pulse();
+      assert.equal(f.blasts.length,Number(weak||hard),id);
+      if(hard) assert.equal(f.shots[0].stack.typeId,'minecraft:'+id);
+      else if(!weak&&id==='lodestone') assert.deepEqual(f.shots.map(d=>[d.stack.typeId,d.stack.amount]),[['minecraft:iron_nugget',10]]);
+      else assert.equal(f.shots.length,0);
+    }
+  }
+});
+
+test('frasco de experiência lança o projétil vanilla sem criar item ou consumir a pilha toda',async()=>{
+  const f=await grinder();
+  let fired=false;
+  f.dim.spawnEntity=id=>{
+    assert.equal(id,'minecraft:xp_bottle');
+    return {getComponent:key=>({shoot:v=>{fired=key==='minecraft:projectile'&&v.y<0;}})};
+  };
+  f.slots[0]=new f.ItemStack('minecraft:experience_bottle',2);
+  f.pulse();
+  assert.ok(fired);
+  assert.equal(f.slots[0].amount,1);
+  assert.equal(f.shots.length,0);
+});
+
+test('parede ignora grama, flores e meias faces mesmo com conexão nativa positiva',async()=>{
+  const f=await load('systems/world/junk.js');
+  let h;
+  f.emit('system.startup',{blockComponentRegistry:{registerCustomComponent(id,v){h=v;}}});
+  const b=f.put('enormousbedrock:molten_junk_brick_wall');
+  let mask=15;
+  b.permutation={getState:key=>key==='enormousbedrock:links'?mask:true,withState:(key,v)=>v};
+  b.setPermutation=v=>mask=v;
+  f.put('minecraft:poppy',0,64,-1);f.put('minecraft:short_grass',0,64,1);
+  f.put('minecraft:oak_slab',1,64,0);f.put('minecraft:fern',-1,64,0);
+  h.onPlayerInteract({block:b});await f.flush();assert.equal(mask,0);
+  f.put('minecraft:stone',1,64,0);f.put('minecraft:dandelion',-1,64,0);
+  h.onPlayerInteract({block:b});await f.flush();assert.equal(mask,4);
+  const data=jsonAt(rp,'models/blocks/junk.geo.json')['minecraft:geometry'].find(g=>g.description.identifier==='geometry.eb_junk_wall');
+  const def=jsonAt(bp,'blocks/molten_junk_brick_wall.json')['minecraft:block'];
+  for(const [i,face] of ['north','south','east','west'].entries()){
+    const c=def.permutations.find(p=>p.condition.endsWith('== '+(1<<i))).components;
+    assert.equal(c['minecraft:geometry'].bone_visibility[face],'1');
+    const cube=data.bones.find(b=>b.name===face).cubes[0];
+    const [x,y,z]=cube.origin;
+    assert.deepEqual(c['minecraft:collision_box'][1].origin,[-x-cube.size[0],y,z],face);
+  }
 });

@@ -2,6 +2,8 @@
   "resource_pack_name": "enormousbedrock",
   "texture_name": "atlas.items",
   "texture_data": {
+    "enormousbedrock:oil": { "textures": "textures/items/oil" },
+    "enormousbedrock:junk": { "textures": "textures/items/junk" },
     "enormousbedrock:soul_stone": { "textures": "textures/items/soul_stone" },
     "enormousbedrock:kiln_timer": {
       "textures": "textures/ui/flame_empty_image"

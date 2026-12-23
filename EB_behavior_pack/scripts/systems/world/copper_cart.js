@@ -30,6 +30,8 @@ function orient(cart, rail) {
         yaw -= Math.sign(delta) * 180;
         slope = -slope;
     }
+    if (yaw > 180) yaw -= 360;
+    if (yaw < -180) yaw += 360;
     if (yaw !== previous) cart.entity.setProperty("enormousbedrock:track_yaw", yaw);
     if (slope !== cart.slope) cart.entity.setProperty("enormousbedrock:track_slope", slope);
     cart.yaw = yaw;

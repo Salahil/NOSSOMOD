@@ -1,4 +1,5 @@
 export const CONFIG = {
+    grinder: { explosionRadius: 3, breaksBlocks: true },
     soulBridge: {
         baseRange: 5000, extraRange: 10000, blocksPerXP: 10,
         returnDivisor: 10, maxDestinations: 64
