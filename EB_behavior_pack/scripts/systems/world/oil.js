@@ -1,5 +1,23 @@
-import { BlockPermutation, GameMode, system, world } from "@minecraft/server";
+import { BlockPermutation, EntityDamageCause, GameMode, system, world } from "@minecraft/server";
 import { safeGetBlock } from "../../lib/blocks.js";
+
+const toggles = new Map();
+for (const id of ["enormousbedrock:smokeless_campfire","enormousbedrock:smokeless_soul_campfire"]) {
+    toggles.set(id,id + "_off");
+    toggles.set(id + "_off",id);
+}
+
+// A caixa de colisão das quatro fogueiras tem 7/16 de bloco de altura.
+system.runInterval(() => {
+    for (const player of world.getPlayers()) {
+        const {x,y,z} = player.location;
+        if (Math.abs(y - Math.floor(y) - 7/16) > 0.01) continue;
+        const block = safeGetBlock(player.dimension,x,y,z);
+        if (block && toggles.has(block.typeId)) {
+            player.applyDamage(1,{cause:EntityDamageCause.fire});
+        }
+    }
+},10);
 
 const oil = "enormousbedrock:oil";
 
@@ -34,10 +52,17 @@ function prepare(block, target) {
 }
 
 world.beforeEvents.playerInteractWithBlock.subscribe(event => {
-    if (event.cancel || event.itemStack?.typeId !== oil) return;
+    const itemId = event.itemStack?.typeId;
+    if (event.cancel || !itemId) return;
     const {block,player} = event;
     const {dimension,location:{x,y,z},typeId} = block;
-    const target = oilTarget(typeId);
+    const toggle = toggles.get(typeId);
+    if (toggle && (itemId === "minecraft:flint_and_steel" || itemId.endsWith("_shovel"))) {
+        event.cancel = true;
+        return;
+    }
+    const target = toggle && itemId.endsWith("_axe") ? toggle :
+        itemId === oil ? oilTarget(typeId) : undefined;
     if (!target) return;
     event.cancel = true;
     if (!event.isFirstEvent) return;
@@ -49,8 +74,11 @@ world.beforeEvents.playerInteractWithBlock.subscribe(event => {
         const live = safeGetBlock(dimension,x,y,z);
         const bag = player.getComponent("minecraft:inventory")?.container;
         const held = bag?.getItem(slot);
-        if (live?.typeId !== typeId || held?.typeId !== oil) return;
-        const changes = prepare(live,target);
+        if (live?.typeId !== typeId || held?.typeId !== itemId) return;
+        const changes = toggle ? [{
+            part:live, before:live.permutation,
+            after:BlockPermutation.resolve(target,live.permutation.getAllStates())
+        }] : prepare(live,target);
         if (!changes) return;
         const done = [];
         try {
@@ -58,7 +86,16 @@ world.beforeEvents.playerInteractWithBlock.subscribe(event => {
                 change.part.setPermutation(change.after);
                 done.push(change);
             }
-            if (mode === GameMode.Survival) {
+            if (mode === GameMode.Survival && toggle) {
+                const durability = held.getComponent("minecraft:durability");
+                if (durability) {
+                    if (durability.damage + 1 >= durability.maxDurability) bag.setItem(slot,undefined);
+                    else {
+                        durability.damage++;
+                        bag.setItem(slot,held);
+                    }
+                }
+            } else if (mode === GameMode.Survival) {
                 const rest = held.amount > 1 ? held.clone() : undefined;
                 if (rest) rest.amount--;
                 bag.setItem(slot,rest);
@@ -67,7 +104,7 @@ world.beforeEvents.playerInteractWithBlock.subscribe(event => {
             for (const {part,before} of done.reverse()) part.setPermutation(before);
             throw error;
         }
-        dimension.playSound("copper.wax.on",live.center());
+        dimension.playSound(toggle ? "use.wood" : "copper.wax.on",live.center());
     });
 });
 

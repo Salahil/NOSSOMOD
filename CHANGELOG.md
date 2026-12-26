@@ -1,5 +1,13 @@
 # Enormous Bedrock
 
+## 6.22.1 — Orientação dos trituradores e fogueiras ensebadas
+
+**Features novas nesta entrega: 0. Acumulado pós-marco: 5.**
+
+- Os dois trituradores orientam a boca e a saída dos itens para o jogador na colocação.
+- O machado apaga e reacende as duas fogueiras ensebadas preservando a direção, com desgaste em Sobrevivência. Pá e pederneira não têm efeito.
+- Pisar nas fogueiras ensebadas causa dano de fogo mesmo quando apagadas.
+
 ## 6.22.0 — Beneficiamento de minérios e reciclagem
 
 **Features novas nesta entrega: 1. Acumulado pós-marco: 5.**

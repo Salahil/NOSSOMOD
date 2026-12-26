@@ -146,6 +146,15 @@ function pulse({block, powerLevel}) {
 
 system.beforeEvents.startup.subscribe(({blockComponentRegistry}) => {
     blockComponentRegistry.registerCustomComponent("enormousbedrock:grinder_pulse", {
+        beforeOnPlayerPlace(event) {
+            if (!event.player) return;
+            const {x,y,z} = event.player.getViewDirection();
+            // A boca aponta contra o eixo predominante da mira.
+            let face = z > 0 ? "north" : "south";
+            if (Math.abs(x) > Math.abs(z)) face = x > 0 ? "west" : "east";
+            if (Math.abs(y) > Math.max(Math.abs(x),Math.abs(z))) face = y > 0 ? "down" : "up";
+            event.permutationToPlace = event.permutationToPlace.withState("minecraft:block_face",face);
+        },
         onRedstoneUpdate:pulse,
         onTick({block}) {
             const powerLevel = block.getRedstonePower();

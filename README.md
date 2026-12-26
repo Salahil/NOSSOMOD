@@ -2,21 +2,21 @@
 
 Enormous Bedrock é o add-on de Minecraft Bedrock Edition desenvolvido no projeto NOSSOMOD. Ele reúne ideias de combate, progressão, exploração e sobrevivência para jogar em conjunto com outros mods.
 
-## Instalação da versão 6.22.0
+## Instalação da versão 6.22.1
 
 **Se ainda estiver na 6.19.0**, esvazie os trituradores antigos. O novo inventário tem apenas um espaço e o jogo pode descartar o conteúdo dos oito espaços removidos. Faça a primeira prova das explosões em uma cópia do mundo.
 
 A 6.21.0 retirou o Dejeto do pacote. Use os antigos antes de atualizar. A Sucata passa a cumprir as duas funções.
 
 1. Abra o [teste.mcaddon](teste.mcaddon) no Minecraft Bedrock 1.26.50 ou superior. O arquivo inclui o pacote de comportamento (BP) e o pacote de recursos (RP).
-2. Nas configurações do mundo, confira se os dois pacotes **Enormous Bedrock 6.22.0** estão ativos. O add-on inclui os próprios recursos visuais e dispensa pacotes de textura e animação de terceiros.
+2. Nas configurações do mundo, confira se os dois pacotes **Enormous Bedrock 6.22.1** estão ativos. O add-on inclui os próprios recursos visuais e dispensa pacotes de textura e animação de terceiros.
 3. Ative **Recursos de Criador Futuros** (*Upcoming Creator Features*) para usar os inventários de bloco. Antes de ativar experimentos em um mundo existente, faça uma cópia.
 
 Para consultar os efeitos, olhe para os pés e agache duas vezes rapidamente ou digite `/enormousbedrock:efeitos`. Veja [Efeitos de status](#efeitos-de-status) e o [histórico de versões](CHANGELOG.md).
 
 ## Triturador e Triturador Potente
 
-Com **Recursos de Criador Futuros** ativos, procure os dois blocos no Criativo ou use `/give @s enormousbedrock:grinder` e `/give @s enormousbedrock:powerful_grinder`. A boca aponta para fora da face onde você coloca o bloco, inclusive no piso ou no teto. Nesta versão, os blocos ainda não têm receita de fabricação.
+Com **Recursos de Criador Futuros** ativos, procure os dois blocos no Criativo ou use `/give @s enormousbedrock:grinder` e `/give @s enormousbedrock:powerful_grinder`. Ao colocar qualquer um dos dois, a boca fica voltada para você conforme a direção da mira. Mire para cima para obter uma saída para baixo, ou para baixo para obter uma saída para cima. Nesta versão, os blocos ainda não têm receita de fabricação.
 
 Coloque uma pilha no único espaço do triturador. As engrenagens e as moendas giram mesmo em repouso. Cada vez que o sinal de redstone passa de zero para uma potência positiva, o triturador consome uma unidade e cospe o resultado pela boca, com som e partículas. Deixe a saída livre. Manter a alavanca ligada ou mudar a potência sem desligar não repete a operação.
 
@@ -117,7 +117,7 @@ A máquina destruída não cai como item. A explosão pode ferir entidades e que
 - **Velas.** Ponha uma linha diretamente acima de uma unidade de óleo na bancada para obter uma vela.
 - **Combustível.** Uma unidade de óleo alimenta a fornalha por 80 segundos, o equivalente a oito operações comuns.
 - **Cobre.** Use o óleo no bloco para encerar sem alterar a oxidação. Para o funil de cobre do pacote, agache ao aplicar. Para baús de cobre, use um baú simples vazio. Baús duplos ou com itens ficam intactos.
-- **Fogueiras.** Use o óleo em uma fogueira comum ou das almas acesa e vazia. A **Fogueira Ensebada** e a **Fogueira de Alma Ensebada** mantêm a chama e a iluminação sem fumaça. Essas variantes decorativas não cozinham alimentos. Quebre a fogueira para recuperar a fogueira vanilla correspondente.
+- **Fogueiras.** Use o óleo em uma fogueira comum ou das almas acesa e vazia. A **Fogueira Ensebada** e a **Fogueira de Alma Ensebada** mantêm a chama e a iluminação sem fumaça. Use um machado para apagar ou reacender sem remover o óleo nem mudar a direção. Cada uso gasta um ponto de durabilidade em Sobrevivência. Pá e pederneira não têm efeito. Mesmo apagadas, as duas fogueiras causam dano de fogo ao pisar. Essas variantes decorativas não cozinham alimentos. Quebre a fogueira para recuperar a fogueira vanilla correspondente.
 - **Consumo.** Beber óleo causa náusea por 10 segundos e veneno por 5 segundos, sem devolver frasco.
 
 ### Terra Desolada e construção com sucata
@@ -252,7 +252,7 @@ Execute `python tests/build_test.py` na raiz do projeto. O comando valida os pac
 
 Para atualizar no mesmo mundo, importe diretamente o novo teste.mcaddon. Os UUIDs são preservados e a versão dos dois manifests aumenta. Confira uma única entrada ativa de cada tipo, com a mesma versão no nome do BP e do RP. Se houver duplicatas, feche o mundo e rode `python tests/check_world.py "<pasta do mundo>"` para comparar as listas e cópias locais com o ZIP. Esse diagnóstico é somente leitura.
 
-## Uso das mecânicas na versão 6.22.0
+## Uso das mecânicas na versão 6.22.1
 
 [Prévia dos menus rúnicos](tests/previa-estacoes.png) com dados de exemplo e fonte simulada.
 

@@ -58,7 +58,9 @@
   "enormousbedrock:molten_junk_brick_stairs": { "sound": "stone" },
   "enormousbedrock:molten_junk_brick_wall": { "sound": "stone" },
   "enormousbedrock:smokeless_campfire": { "sound": "wood" },
+  "enormousbedrock:smokeless_campfire_off": { "sound": "wood" },
   "enormousbedrock:smokeless_soul_campfire": { "sound": "wood" },
+  "enormousbedrock:smokeless_soul_campfire_off": { "sound": "wood" },
   "enormousbedrock:grinder": { "sound": "metal" },
   "enormousbedrock:powerful_grinder": { "sound": "metal" },
   "enormousbedrock:waxed_oxidized_copper_hopper": {
