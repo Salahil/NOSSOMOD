@@ -1,5 +1,25 @@
 # Enormous Bedrock
 
+## 7.22.0 — Nova versão principal
+
+**Features novas nesta entrega: 0. Acumulado pós-marco: 5.**
+
+- Subida de versão principal para 7.22.0.
+
+## 6.22.3 — Quebra das fogueiras ensebadas
+
+**Features novas nesta entrega: 0. Acumulado pós-marco: 5.**
+
+- O tempo de quebra configurado passou de 2 para 0,5 segundo nas fogueiras ensebadas comum e de alma, acesas e apagadas.
+
+## 6.22.2 — Trituradores, funis e fogueiras ensebadas
+
+**Features novas nesta entrega: 0. Acumulado pós-marco: 5.**
+
+- Corrigidas as rotações leste, oeste, cima e baixo do Triturador comum. Os dois modelos aceitam uma unidade de funil adjacente desbloqueado ao receber um pulso com a entrada vazia.
+- Pá apaga e pederneira reacende as fogueiras ensebadas. Apagadas, não iluminam nem queimam. Acesas, emitem luz laranja ou azul com Vibrant Visuals.
+- A quebra rende dois carvões vegetais ou a fogueira vanilla correspondente com Toque Suave.
+
 ## 6.22.1 — Orientação dos trituradores e fogueiras ensebadas
 
 **Features novas nesta entrega: 0. Acumulado pós-marco: 5.**

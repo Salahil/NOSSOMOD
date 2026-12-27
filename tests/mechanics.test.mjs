@@ -2805,7 +2805,7 @@ async function grinder(name='grinder',face='north'){
     return drop;
   };
   const pulse=(powerLevel=15,previousPowerLevel=0)=>handler.onRedstoneUpdate({block,powerLevel,previousPowerLevel});
-  return {...f,block,bag,slots,blasts,shots,sounds,states,def,pulse,tick:()=>handler.onTick({block})};
+  return {...f,block,bag,slots,blasts,shots,sounds,states,def,pulse,place:handler.beforeOnPlayerPlace,tick:()=>handler.onTick({block})};
 }
 
 test('somente a borda de subida ejeta uma unidade da única pilha',async()=>{
@@ -2826,10 +2826,44 @@ test('somente a borda de subida ejeta uma unidade da única pilha',async()=>{
   assert.equal(f.slots[0].amount,1);
 });
 
+test('pulso puxa uma unidade de funil desbloqueado em qualquer face e só com entrada vazia',async()=>{
+  for(const name of ['grinder','powerful_grinder']) for(const [x,y,z] of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){
+    const f=await grinder(name);
+    const hopper=f.put('minecraft:hopper',x,64+y,z);
+    const {slots,storage}=mockBuffer(f);
+    hopper.getComponent=storage.getComponent;
+    slots[3]=new f.ItemStack('minecraft:stone',3);
+    let locked=true;
+    hopper.permutation.getState=k=>k==='toggle_bit' && locked;
+    f.pulse();
+    assert.equal(slots[3].amount,3);
+    assert.equal(f.shots.length,0);
+    locked=false;
+    f.pulse(0);
+    f.pulse();
+    f.pulse();
+    assert.equal(slots[3].amount,2);
+    assert.equal(f.slots[0],undefined);
+    assert.ok(f.shots.length);
+    f.slots[0]=new f.ItemStack('minecraft:stone');
+    f.pulse(0);
+    f.pulse();
+    assert.equal(slots[3].amount,2);
+    hopper.typeId='enormousbedrock:copper_hopper';
+    f.pulse(0);
+    f.pulse();
+    assert.equal(slots[3].amount,1);
+  }
+});
+
 test('trituradores giram a boca, o modelo e as partículas nas seis faces',async()=>{
   const rotations={north:[0,0,0],east:[0,-90,0],south:[0,180,0],west:[0,90,0],up:[90,0,0],down:[-90,0,0]};
   for(const name of ['grinder','powerful_grinder']) for(const [face,rotation] of Object.entries(rotations)){
     const f=await grinder(name,face);
+    const [vx,vy,vz]={north:[0,0,1],south:[0,0,-1],west:[1,0,0],east:[-1,0,0],up:[0,-1,0],down:[0,1,0]}[face];
+    const event={player:{getViewDirection:()=>({x:vx,y:vy,z:vz})},permutationToPlace:f.block.permutation};
+    f.place(event);
+    assert.deepEqual(event.permutationToPlace,{key:'minecraft:block_face',value:face});
     assert.deepEqual(f.def.description.traits['minecraft:placement_position'].enabled_states,['minecraft:block_face']);
     const p=f.def.permutations.find(v=>v.condition==="q.block_state('minecraft:block_face') == '"+face+"'");
     assert.deepEqual(p?.components['minecraft:transformation'].rotation??[0,0,0],rotation);
@@ -3108,6 +3142,69 @@ test('equipamentos de netherita detonam ambos e voltam com os dados preservados'
       assert.equal(f.shots[0].stack.typeId,input.typeId);
       assert.equal(f.shots[0].stack.nameTag,'Teste');
     }
+  }
+});
+
+test('pá apaga, pederneira reacende e só fogueiras acesas queimam',async()=>{
+  for(const name of ['smokeless_campfire','smokeless_soul_campfire']){
+    const f=await load('systems/world/oil.js');
+    const id='enormousbedrock:'+name;
+    const block=f.put(id);
+    const states={'minecraft:cardinal_direction':'west'};
+    block.permutation.getAllStates=()=>states;
+    block.setPermutation=perm=>{
+      assert.equal(perm.getAllStates()['minecraft:cardinal_direction'],'west');
+      block.typeId=perm.type.id;
+      block.permutation=perm;
+    };
+    const damage=[];
+    f.player.applyDamage=(amount,{cause})=>damage.push([amount,cause]);
+    const wear={damage:0,maxDurability:2};
+    async function use(tool,first=true){
+      const itemStack=f.items[0]=new f.ItemStack('minecraft:'+tool);
+      itemStack.getComponent=()=>wear;
+      const e={block,itemStack,player:f.player,isFirstEvent:first};
+      f.emit('before.playerInteractWithBlock',e);
+      assert.equal(!!e.cancel,tool!=='iron_axe');
+      await f.flush();
+    }
+    for(const suffix of ['','_off']){
+      await use(suffix?'iron_shovel':'flint_and_steel');
+      await use(suffix?'flint_and_steel':'iron_shovel',false);
+      await use('iron_axe');
+      assert.equal(block.typeId,id+suffix);
+      const tick=f.timers[0][0];
+      f.player.location={x:0,y:64.8,z:0};
+      tick();
+      f.player.location={x:0,y:64+7/16,z:0};
+      tick();
+      assert.deepEqual(damage.splice(0),suffix?[]:[[1,'fire']]);
+      await use(suffix?'flint_and_steel':'iron_shovel');
+      assert.equal(block.typeId,suffix?id:id+'_off');
+      if (!suffix) assert.equal(wear.damage,1);
+    }
+    assert.equal(f.items[0],undefined);
+    f.player.getGameMode=()=>'Creative';
+    await use('iron_shovel');
+    assert.ok(f.items[0]);
+    assert.equal(block.typeId,id+'_off');
+    const lights=jsonAt(rp,'local_lighting/local_lighting.json')['minecraft:local_light_settings'];
+    assert.equal(lights[id].light_color,name.includes('soul')?'#329AFF':'#FF872D');
+    assert.equal(lights[id+'_off'],undefined);
+    const loot=jsonAt(bp,'loot_tables/blocks/'+name+'.json').pools[0].entries[0];
+    assert.equal(loot.name,'minecraft:charcoal');
+    assert.equal(loot.functions[0].count,2);
+    for(const suffix of ['','_off']){
+      let removed=false,drop;
+      f.dim.spawnItem=item=>{drop=item;};
+      f.emit('entitySpawn',{entity:{typeId:'minecraft:item',isValid:true,dimension:f.dim,
+        getComponent:()=>({itemStack:new f.ItemStack(id+suffix)}),remove(){removed=true;}}});
+      assert.ok(removed);
+      assert.equal(drop.typeId,'minecraft:'+name.slice('smokeless_'.length));
+    }
+    const off=jsonAt(bp,'blocks/'+name+'_off.json')['minecraft:block'].components;
+    assert.equal(off['minecraft:light_emission'],0);
+    assert.deepEqual(off['minecraft:geometry'].bone_visibility,{flame0:'0',flame1:'0'});
   }
 });
 

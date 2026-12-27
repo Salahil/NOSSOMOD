@@ -5,7 +5,10 @@
       "entries": [
         {
           "type": "item",
-          "name": "minecraft:soul_campfire"
+          "name": "minecraft:charcoal",
+          "functions": [
+            { "function": "set_count", "count": 2 }
+          ]
         }
       ]
     }

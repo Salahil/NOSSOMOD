@@ -1,4 +1,4 @@
-import { BlockPermutation, EntityDamageCause, GameMode, system, world } from "@minecraft/server";
+import { BlockPermutation, EntityDamageCause, GameMode, ItemStack, system, world } from "@minecraft/server";
 import { safeGetBlock } from "../../lib/blocks.js";
 
 const toggles = new Map();
@@ -13,11 +13,22 @@ system.runInterval(() => {
         const {x,y,z} = player.location;
         if (Math.abs(y - Math.floor(y) - 7/16) > 0.01) continue;
         const block = safeGetBlock(player.dimension,x,y,z);
-        if (block && toggles.has(block.typeId)) {
+        if (block && toggles.has(block.typeId) && !block.typeId.endsWith("_off")) {
             player.applyDamage(1,{cause:EntityDamageCause.fire});
         }
     }
 },10);
+
+// Toque Suave pode soltar o próprio bloco oculto em vez de consultar a tabela.
+world.afterEvents.entitySpawn.subscribe(({entity}) => {
+    if (!entity.isValid || entity.typeId !== "minecraft:item") return;
+    const stack = entity.getComponent("minecraft:item")?.itemStack;
+    if (!stack || !toggles.has(stack.typeId)) return;
+    const id = stack.typeId.includes("soul_") ? "minecraft:soul_campfire" : "minecraft:campfire";
+    const drop = entity.dimension.spawnItem(new ItemStack(id,stack.amount),entity.location);
+    try { entity.remove(); }
+    catch (error) { drop.remove(); throw error; }
+});
 
 const oil = "enormousbedrock:oil";
 
@@ -57,12 +68,13 @@ world.beforeEvents.playerInteractWithBlock.subscribe(event => {
     const {block,player} = event;
     const {dimension,location:{x,y,z},typeId} = block;
     const toggle = toggles.get(typeId);
-    if (toggle && (itemId === "minecraft:flint_and_steel" || itemId.endsWith("_shovel"))) {
+    if (toggle) {
+        const ignite = itemId === "minecraft:flint_and_steel";
+        if (!ignite && !itemId.endsWith("_shovel")) return;
         event.cancel = true;
-        return;
-    }
-    const target = toggle && itemId.endsWith("_axe") ? toggle :
-        itemId === oil ? oilTarget(typeId) : undefined;
+        if (ignite !== typeId.endsWith("_off")) return;
+    } else if (itemId !== oil) return;
+    const target = toggle ?? oilTarget(typeId);
     if (!target) return;
     event.cancel = true;
     if (!event.isFirstEvent) return;

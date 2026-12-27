@@ -1,6 +1,14 @@
 {
   "format_version": "1.21.120",
   "minecraft:local_light_settings": {
+    "enormousbedrock:smokeless_campfire": {
+      "light_type": "static_light",
+      "light_color": "#FF872D"
+    },
+    "enormousbedrock:smokeless_soul_campfire": {
+      "light_type": "static_light",
+      "light_color": "#329AFF"
+    },
     "enormousbedrock:hell_core": {
       "light_type": "static_light",
       "light_color": "#329AFF"

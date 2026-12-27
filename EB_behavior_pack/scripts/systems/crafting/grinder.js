@@ -1,6 +1,8 @@
 import { ItemStack, MolangVariableMap, system } from "@minecraft/server";
 import { CONFIG } from "../../config.js";
-import { buffer } from "../../lib/copper_storage.js";
+import { safeGetBlock } from "../../lib/blocks.js";
+import { ADJACENT_OFFSETS } from "../../lib/hell_core.js";
+import { buffer, locked, transfer, variants } from "../../lib/copper_storage.js";
 import { grindRecipe, detonates, unstable } from "../../lib/grinding.js";
 
 const active = "enormousbedrock:grinding";
@@ -90,6 +92,19 @@ function detonate(block, input, rest, products, mouth, direction) {
     }
 }
 
+function pullFromHopper(block, bag) {
+    if (!bag || bag.getItem(0)) return;
+    const {x,y,z} = block.location;
+    for (const offset of ADJACENT_OFFSETS) {
+        const hopper = safeGetBlock(block.dimension,x+offset.x,y+offset.y,z+offset.z);
+        if (!hopper) continue;
+        if (hopper.typeId === "minecraft:hopper") {
+            if (hopper.permutation.getState("toggle_bit") || hopper.getRedstonePower()) continue;
+        } else if (!variants.has(hopper.typeId) || locked(hopper)) continue;
+        if (transfer(buffer(hopper),bag)) return;
+    }
+}
+
 // O estado gravado no bloco trava o ciclo até o sinal voltar a zero.
 // A conferência local cobre botões que não emitiram a primeira atualização.
 function pulse({block, powerLevel}) {
@@ -99,6 +114,7 @@ function pulse({block, powerLevel}) {
     block.setPermutation(perm.withState(active, powered ? "running" : "idle"));
     if (!powered) return;
     const bag = buffer(block);
+    pullFromHopper(block,bag);
     const input = bag?.getItem(0);
     if (!input) return;
     let products;

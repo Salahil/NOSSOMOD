@@ -86,7 +86,7 @@
           "minecraft:transformation": {
             "rotation": [
               0,
-              90,
+              -90,
               0
             ]
           }
@@ -98,7 +98,7 @@
           "minecraft:transformation": {
             "rotation": [
               0,
-              -90,
+              90,
               0
             ]
           }
@@ -121,7 +121,7 @@
         "components": {
           "minecraft:transformation": {
             "rotation": [
-              -90,
+              90,
               0,
               0
             ]
@@ -133,7 +133,7 @@
         "components": {
           "minecraft:transformation": {
             "rotation": [
-              90,
+              -90,
               0,
               0
             ]
