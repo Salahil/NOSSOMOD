@@ -1,5 +1,13 @@
 # Enormous Bedrock
 
+## 7.25.2 — Correção da interface do Cortador
+
+**Features novas nesta entrega: 0. Acumulado pós-marco: 4.**
+
+- A seleção do painel usa os 20 espaços do contêiner. A comparação por título falhou no Bedrock 26.71. O painel esquerdo fica vazio até inserir madeira.
+- A entrada recusa materiais incompatíveis e a saída recusa depósitos. A devolução pelo inventário do jogador corrige as pilhas invisíveis após fechar.
+- [Teste no cliente e limites de compatibilidade](tests/CORTADOR_UI.md).
+
 ## 7.25.1 — Painéis e proteção da madeira no Cortador
 
 **Features novas nesta entrega: 0. Acumulado pós-marco: 4.**

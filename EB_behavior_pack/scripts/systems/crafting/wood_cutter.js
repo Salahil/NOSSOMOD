@@ -55,24 +55,24 @@ const address = ({dimension,location:{x,y,z}}) => [dimension.id,x,y,z].join("/")
 const isChoice = stack => stack?.typeId.startsWith(selector);
 const choiceId = product => selector + product.typeId.slice(10);
 
-// A transferência nativa mantém a pilha na origem se a mochila recusar a operação.
-// A conferência do restante cobre também devoluções parciais e mochilas cheias.
+// transferItem atualiza o servidor, mas no cliente 26.71 as pilhas podem
+// permanecer invisíveis até a próxima interação. Grave pelo inventário do jogador.
 function returnSlot(s,box,index) {
     const item = box.getItem(index);
+    if (!item) return;
     const bag = s.player.isValid && s.player.getComponent("minecraft:inventory")?.container;
     if (bag) {
-        const extra = box.transferItem(index,bag);
+        const extra = bag.addItem(item);
+        box.setItem(index,extra);
         if (!extra) {
             console.log(`[EB Cortador] espaço ${index} -> inventário, ${item.amount} x ${item.typeId}`);
             return;
         }
-        if (!box.getItem(index)) box.setItem(index,extra);
     }
     const rest = box.getItem(index);
     if (!rest) return;
     s.block.dimension.spawnItem(rest,s.block.center());
     box.setItem(index);
-    console.log(`[EB Cortador] espaço ${index} -> chão, ${rest.amount} x ${rest.typeId}`);
 }
 
 function sameStack(a,b) {
@@ -110,11 +110,16 @@ function release(s,box) {
 // Preserve a pilha, inclusive nome e metadados, e nunca fabrique só por depositar.
 function routeDeposits(s,box) {
     let displaced = false;
+    const input = box.getItem(0);
+    if (input && !families.has(input.typeId)) {
+        returnSlot(s,box,0);
+        displaced = true;
+    }
     for (let i=1;i<box.size;i++) {
         if (i === 1 && (s.preview || s.remainder)) continue;
         const item = box.getItem(i);
         if (!item || isChoice(item)) continue;
-        if (!s.paid && !box.getItem(0) && families.has(item.typeId)) {
+        if (i >= 2 && !s.paid && !box.getItem(0) && families.has(item.typeId)) {
             box.swapItems(i,0,box);
             console.log(`[EB Cortador] espaço ${i} -> entrada, ${item.amount} x ${item.typeId}`);
         } else returnSlot(s,box,i);
@@ -242,13 +247,19 @@ const events = world.afterEvents;
 events["blockContainerOpened"]?.subscribe(({block,openSource}) => start(block,openSource.entity));
 events["blockContainerClosed"]?.subscribe(({block,closeSource}) => {
     const s = sessions.get(address(block));
-    if (s && (!closeSource.entity || s.player.id === closeSource.entity.id)) finish(s);
+    if (!s || (closeSource.entity && s.player.id !== closeSource.entity.id)) return;
+    console.log("[EB Cortador] fechamento recebido");
+    // Espere o cliente encerrar a transação do cursor antes de devolver as pilhas.
+    s.closing = true;
+    system.runTimeout(() => {
+        if (sessions.get(s.key) === s) finish(s);
+    },3);
 });
 world.beforeEvents.playerInteractWithBlock.subscribe(event => {
     const {block,player} = event;
     if (event.cancel || block.typeId !== cutter || player.isSneaking) return;
     const current = sessions.get(address(block));
-    if (current && current.player.id !== player.id) {
+    if (current && (current.closing || current.player.id !== player.id)) {
         event.cancel = true;
         return;
     }
@@ -285,6 +296,6 @@ system.runInterval(() => {
             continue;
         }
         const box = buffer(block);
-        if (box) refresh(s,box);
+        if (box && !s.closing) refresh(s,box);
     }
 },1);

@@ -3554,8 +3554,8 @@ test('o cortador usa o inventário do jogo e os 20 índices de uma única coleç
       assert.equal(route['$eb_is_cutter|default'],false);
       assert.equal(route.variables[0].$eb_is_cutter,true);
     }
-    assert.ok(condition.includes(box.title));
-    assert.ok(condition.includes('$container_size = '+box.slot_count));
+    assert.equal(condition,patch.desktop_panel.$eb_is_cutter);
+    assert.equal(condition,'($container_size = '+box.slot_count+')');
     const [change]=route.modifications;
     assert.equal(change.array_name,'controls');
     assert.equal(change.operation,'insert_front');
@@ -3583,7 +3583,7 @@ async function cutting(){
   const slots=Array(20).fill(undefined);
   const box={size:20,getItem:i=>slots[i]?.clone(),setItem:(i,item)=>slots[i]=item?.clone(),
     swapItems(i,j,to){assert.equal(to,this);[slots[i],slots[j]]=[slots[j],slots[i]];},
-    transferItem(i,to){const rest=to.addItem(this.getItem(i));this.setItem(i,rest);return rest;},
+    transferItem(){assert.fail("transferItem não sincroniza a mochila no cliente 26.71");},
     get emptySlotsCount(){return slots.filter(x=>!x).length;}};
   block.getComponent=()=>({container:box});
   const cursor=f.components.cursor_inventory={clear(){this.item=undefined;}};
@@ -3594,7 +3594,12 @@ async function cutting(){
   };
   f.emit('blockContainerOpened',{block,openSource:{entity:f.player}});
   const step=()=>f.timers[0][0]();
-  const close=()=>f.emit('blockContainerClosed',{block,closeSource:{entity:f.player}});
+  const close=()=>{
+    f.emit('blockContainerClosed',{block,closeSource:{entity:f.player}});
+    const [finish,delay]=f.queue.shift();
+    assert.equal(delay,3);
+    finish();
+  };
   const choose=name=>{
     const i=slots.findIndex(s=>s?.typeId==='enormousbedrock:cut_'+name);
     assert.ok(i>=2,name);
@@ -3604,12 +3609,18 @@ async function cutting(){
   return {...f,block,slots,step,close,choose};
 }
 
-test('qualquer um dos 20 espaços recebe madeira sem gastar, perder ou duplicar',async()=>{
+test('os 20 espaços conservam madeira e a saída rejeita depósitos',async()=>{
   for(let i=0;i<20;i++){
     const f=await cutting();
     f.slots[i]=new f.ItemStack('minecraft:oak_log',17);
     f.slots[i].nameTag='Pilha '+i;
     f.step();
+    if(i===1){
+      assert.equal(f.items[0].amount,17);
+      assert.equal(f.slots[0],undefined);
+      f.close();
+      continue;
+    }
     assert.equal(f.slots[0]?.amount,17);
     assert.equal(f.slots[1],undefined);
     assert.ok(f.slots[2]?.typeId.startsWith('enormousbedrock:cut_'));
@@ -3620,6 +3631,16 @@ test('qualquer um dos 20 espaços recebe madeira sem gastar, perder ou duplicar'
     assert.equal(f.drops.length,0);
     assert.ok(f.slots.every(x=>!x));
   }
+});
+
+test('entrada recusa ferro e devolve sem esperar pelo fechamento',async()=>{
+  const f=await cutting();
+  f.slots[0]=new f.ItemStack('minecraft:iron_ingot',7);
+  f.step();
+  assert.equal(f.items[0].amount,7);
+  assert.ok(f.slots.every(x=>!x));
+  f.close();
+  assert.equal(f.items.length,1);
 });
 
 test('troca por ícone e retorno recusado deixam a madeira recuperável',async()=>{

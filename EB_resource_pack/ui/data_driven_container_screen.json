@@ -1,7 +1,7 @@
 {
   "namespace": "data_driven_container",
   "desktop_panel": {
-    "$eb_is_cutter": "(($container_size = 20) and (($container_title = 'tile.enormousbedrock:wood_cutter.name') or ($container_title = 'Cortador de Madeira') or ($container_title = 'Wood Cutter') or ($container_title = 'Cortador de madera')))",
+    "$eb_is_cutter": "($container_size = 20)",
     "modifications": [
       {
         "array_name": "controls",
@@ -23,7 +23,7 @@
     "$eb_is_cutter|default": false,
     "variables": [
       {
-        "requires": "(($container_size = 20) and (($container_title = 'tile.enormousbedrock:wood_cutter.name') or ($container_title = 'Cortador de Madeira') or ($container_title = 'Wood Cutter') or ($container_title = 'Cortador de madera')))",
+        "requires": "($container_size = 20)",
         "$eb_is_cutter": true
       }
     ],

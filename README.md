@@ -2,14 +2,14 @@
 
 Enormous Bedrock é o add-on de Minecraft Bedrock Edition desenvolvido no projeto NOSSOMOD. Ele reúne ideias de combate, progressão, exploração e sobrevivência para jogar em conjunto com outros mods.
 
-## Instalação da versão 7.25.1
+## Instalação da versão 7.25.2
 
 **Se ainda estiver na 6.19.0**, esvazie os trituradores antigos. O novo inventário tem apenas um espaço e o jogo pode descartar o conteúdo dos oito espaços removidos. Faça a primeira prova das explosões em uma cópia do mundo.
 
 A 6.21.0 retirou o Dejeto do pacote. Use os antigos antes de atualizar. A Sucata passa a cumprir as duas funções.
 
 1. Abra o [teste.mcaddon](teste.mcaddon) no Minecraft Bedrock 1.26.50 ou superior. O arquivo inclui o pacote de comportamento (BP) e o pacote de recursos (RP).
-2. Nas configurações do mundo, confira se os dois pacotes **Enormous Bedrock 7.25.1** estão ativos. O add-on inclui os próprios recursos visuais e dispensa pacotes de textura e animação de terceiros.
+2. Nas configurações do mundo, confira se os dois pacotes **Enormous Bedrock 7.25.2** estão ativos. O add-on inclui os próprios recursos visuais e dispensa pacotes de textura e animação de terceiros.
 3. Ative **Recursos de Criador Futuros** (*Upcoming Creator Features*) para usar os inventários de bloco. Antes de ativar experimentos em um mundo existente, faça uma cópia.
 
 Para consultar os efeitos, olhe para os pés e agache duas vezes rapidamente ou digite `/enormousbedrock:efeitos`. Veja [Efeitos de status](#efeitos-de-status) e o [histórico de versões](CHANGELOG.md).
@@ -32,7 +32,9 @@ Aceita toras, madeira com casca, hastes, hifas, blocos de bambu, suas versões d
 
 As 13 famílias, incluindo álamo (`poplar`), têm cortes próprios. Os cortes incluem cercas, portões, portas, alçapões, placas de pressão, botões, placas, placas suspensas e prateleiras da própria espécie. Há também madeira e hifas descascadas, mosaicos de bambu, barcos, jangadas e versões com baú. A embarcação com ou sem baú custa uma tora ou um bloco de bambu, sem exigir baú à parte. As madeiras do Nether não geram barcos. Graveto e produtos genéricos ficam de fora.
 
-O Cortador usa o contêiner do bloco e tenta carregar o painel de corte nos perfis Clássico e Pocket. Se aparecer a grade genérica de 20 espaços, feche a tela e confira a devolução. Se uma pilha de madeira cair em outro espaço, o script a move para a entrada livre ou a devolve se já houver material ou uma reserva. O log de conteúdo registra as movimentações com `[EB Cortador]`. A lista de receitas é própria. A estação atende um jogador por vez. Recomenda-se Bedrock 26.70 ou posterior para a devolução ao fechar. Sem eventos de fechamento, afaste-se mais de oito blocos para encerrar a sessão. Outros pacotes que substituem a tela de contêineres podem interferir. Evite acoplar funis vanilla durante os testes.
+O Cortador aceita apenas madeira compatível na entrada e devolve depósitos indevidos na saída. O script faz essa verificação no próximo ciclo do jogo. Ao fechar, aguarde três ticks para receber as sobras. [Veja a bancada no Minecraft 26.71 para Windows](tests/cortador-26-71.png).
+
+A interface identifica o Cortador pelos 20 espaços do contêiner personalizado. Outro add-on que use exatamente 20 espaços em um bloco com `minecraft:block_entity` também pode mostrar esse painel. A estação atende um jogador por vez. Recomenda-se Bedrock 26.70 ou posterior para a devolução ao fechar. Sem eventos de fechamento, afaste-se mais de oito blocos para encerrar a sessão. Outros pacotes que substituem a tela de contêineres podem interferir. Evite acoplar funis vanilla durante os testes.
 
 Consulte o [mapa de compatibilidade](COMPATIBILIDADE.md) antes de combinar o pacote com outros add-ons.
 
@@ -278,7 +280,7 @@ Execute `python tests/build_test.py` na raiz do projeto. O comando valida os pac
 
 Para atualizar no mesmo mundo, importe diretamente o novo teste.mcaddon. Os UUIDs são preservados e a versão dos dois manifests aumenta. Confira uma única entrada ativa de cada tipo, com a mesma versão no nome do BP e do RP. Se houver duplicatas, feche o mundo e rode `python tests/check_world.py "<pasta do mundo>"` para comparar as listas e cópias locais com o ZIP. Esse diagnóstico é somente leitura.
 
-## Uso das mecânicas na versão 7.25.1
+## Uso das mecânicas na versão 7.25.2
 
 [Prévia dos menus rúnicos](tests/previa-estacoes.png) com dados de exemplo e fonte simulada.
 

@@ -215,3 +215,7 @@ Consulte a [análise das ferramentas de UI](CORTADOR_UI.md). A 7.25.0 exibiu a g
 - [ ] Colocar três toras, fechar sem escolher e contar três toras devolvidas. Repetir com Shift e com inventário cheio.
 - [ ] Alternar receitas e retirar oito lajes. Confirmar duas toras restantes. Retirar duas de quatro tábuas e conferir as outras duas na saída.
 - [ ] Conferir os demais contêineres e as linhas de diagnóstico `[EB Cortador]`.
+
+### Rodada da 7.25.2
+
+[Testes executados no cliente Windows 26.71](CORTADOR_UI.md). Repetir a rodada da 7.25.1 com o pacote de entrega. Conferir a devolução de ferro na entrada e de madeira na saída. Conferir a seleção de lajes, retirada de oito unidades e retorno de duas toras sem outra interação. O perfil Pocket e a coexistência com outros contêineres personalizados de 20 espaços precisam de avaliação separada.

@@ -1,4 +1,17 @@
-# UI do Cortador de Madeira · 7.25.1
+# Cortador de Madeira · 7.25.2
+
+## Experimento no Minecraft para Windows 26.71
+
+[Captura da bancada em funcionamento](cortador-26-71.png). Mundo local isolado em Sobrevivência com Recursos de Criador Futuros e multijogador desativado. Pacotes de desenvolvimento com UUIDs próprios e um script auxiliar para preparar a plataforma, o bloco e os itens. O script de corte e os controles de UI da última rodada são os da branch.
+
+- Com a comparação do título, inclusive após trocar a chave por uma palavra sem pontuação, o cliente desenhou a grade genérica. Mantendo apenas a comparação de tamanho, o mesmo cliente abriu o painel de receitas à esquerda e a mochila à direita. Esse resultado não identifica o motivo interno da falha de comparação.
+- O contêiner genérico da [Mojang](https://github.com/Mojang/bedrock-samples/blob/v1.26.70.3/resource_pack/ui/data_driven_container_screen.json) publica uma única coleção. O [cortador de pedra](https://github.com/Mojang/bedrock-samples/blob/v1.26.70.3/resource_pack/ui/stonecutter_screen.json) tem um controlador próprio. A bancada implementa os papéis dos espaços por script, com rejeição após o depósito. O layout aplica-se também a outros blocos personalizados de 20 espaços. É a única estação desse tamanho no projeto.
+- A transferência direta deixou a barra desatualizada mesmo após esperar três ticks. Com addItem no inventário do jogador, o retorno apareceu sem novo clique. A limpeza da origem ocorre depois da inserção.
+- Na rodada final, o log registrou devolução de sete barras de ferro da entrada e três toras da saída. Três toras de carvalho exibiram 17 cortes. Trocar tábuas por lajes na seleção, pegar oito lajes e fechar pelo X devolveu duas toras no mesmo segundo. Shift inseriu oito tábuas, com 13 cortes. Selecionar e fechar por Esc devolveu oito tábuas no mesmo segundo.
+
+O cliente validado usava teclado, mouse e perfil Clássico. Pocket, controle, outros add-ons e interrupção abrupta continuam sem confirmação em jogo. Os testes anteriores abaixo detalham a investigação inicial.
+
+## Histórico da 7.25.1
 
 ## O que a captura e o log permitem afirmar
 
