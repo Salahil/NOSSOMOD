@@ -1,0 +1,21 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enormousbedrock:fat",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "enormousbedrock:fat",
+      "minecraft:display_name": {
+        "value": "item.enormousbedrock:fat.name"
+      },
+      "minecraft:max_stack_size": 64,
+      "minecraft:fuel": {
+        "duration": 80
+      }
+    }
+  }
+}

@@ -1632,31 +1632,15 @@ test('migração 4.8.0 ocorre uma vez e entrada inválida permanece intacta sem 
   assert.equal(slots[0],invalid);assert.equal(drops.length,0);
 });
 
-test('fornalha altera só a grade superior, sem registrar ou substituir telas',()=>{
+test('fornalha usa os quatro espaços nativos, sem sobrepor a grade de contêineres',()=>{
   const files=readdirSync(new URL('ui/',rp),{recursive:true});
-  assert.ok(!files.includes('_ui_defs.json') && !files.includes('eb_container_routes.json'));
-  const ui=jsonAt(rp,'ui/data_driven_container_screen.json');
-  assert.deepEqual(Object.keys(ui),['namespace','item_grid','panel_top_half','eb_smelting']);
-  assert.doesNotMatch(JSON.stringify(ui),/screen_content|variables|desktop_panel|pocket_panel/);
-  assert.equal(ui.panel_top_half.modifications.length,1);
-  assert.equal(ui.panel_top_half.modifications[0].array_name,'controls');
-  const gate=ui.eb_smelting.bindings[0].source_property_name;
-  assert.equal(gate,'(#eb_slots = 4)');
-  assert.equal(ui.item_grid.bindings[0].source_property_name,'(not '+gate+')');
-  for(const node of [ui.item_grid,ui.eb_smelting]){
-    assert.equal(node.property_bag['#eb_slots'],'$container_size');
-    assert.equal(node.bindings[0].target_property_name,'#visible');
-  }
-  const children=Object.assign({},...ui.eb_smelting.controls);
-  const slots=[children.slot0,children.slot1,children.slot2];
-  assert.deepEqual(slots.map(s=>s.controls[0]['item@common.container_item'].collection_index),[0,1,2]);
-  assert.ok(slots.every(s=>s.collection_name==='container_items' && s.offset[1]+s.size[1]<=42));
-  assert.ok(slots[0].offset[0]<slots[1].offset[0]);
-  assert.ok(slots[1].offset[1]+18<=slots[2].offset[1]);
-  const icon=children.flame.controls[0]['icon@common.item_renderer'];
-  assert.equal(icon.collection_index,3);
-  assert.equal(icon.$item_collection_name,'container_items');
-  assert.equal(children.flame.collection_name,'container_items');
+  assert.ok(!files.includes('eb_container_routes.json'));
+  const defs=jsonAt(rp,'ui/_ui_defs.json');
+  assert.deepEqual(defs.ui_defs,['ui/eb_wood_cutter.json']);
+  const patch=jsonAt(rp,'ui/data_driven_container_screen.json');
+  assert.doesNotMatch(JSON.stringify([patch,jsonAt(rp,defs.ui_defs[0])]),
+    /furnace|item_grid|panel_top_half|\$container_size = 4\b/);
+  assert.ok(!patch.screen && !patch.container_grid_item);
   assert.equal(jsonAt(rp,'ui/server_form.json').eb_furnace,undefined);
   const inv=jsonAt(bp,'blocks/devils_furnace.json')['minecraft:block'].components['minecraft:block_entity'];
   assert.equal(inv.container.slot_count,4);
@@ -1896,8 +1880,8 @@ test('funil acima não suga nem cinza nem entrada da fornalha',async()=>{
   assert.ok(f.slots.every(v=>!v));
 });
 
-test('texturas de jogo em 32 px e animação com quadros de 32',()=>{
-  const frames=new Map([['textures/blocks/devils_furnace_flame',16]]);
+test('dimensões de cada atlas e número de quadros por animação',()=>{
+  const frames=new Map([['textures/blocks/devils_furnace_flame',16],['textures/blocks/wood_cutter_spin',32]]);
   const animations=jsonAt(rp,'textures/flipbook_textures.json');
   for(const name of ['grinder','powerful_grinder']){
     const anim=animations.find(a=>a.atlas_tile===name+'_active');
@@ -1914,6 +1898,12 @@ test('texturas de jogo em 32 px e animação com quadros de 32',()=>{
   const lights=jsonAt(rp,'local_lighting/local_lighting.json')['minecraft:local_light_settings'];
   for(const name of ['traveler_anchor','return_anchor','soul_bridge_cap','soul_bridge_extender']){
     assert.equal(lights['enormousbedrock:'+name].light_color,'#28FF91');
+    const block=jsonAt(bp,'blocks/'+name+'.json')['minecraft:block'];
+    assert.equal(block.components['minecraft:light_emission'],name==='soul_bridge_extender'?5:8);
+    for(const suffix of ['.png','_pulse.png']){
+      const texture=part=>readFileSync(new URL('textures/blocks/'+part+suffix,rp));
+      assert.equal(texture(name).equals(texture(name+'_alt')),name.startsWith('soul_bridge_'));
+    }
     for(const side of [name,name+'_alt']){
       const id='enormousbedrock:'+side;
       const animation=animations.find(a=>a.atlas_tile===id);
@@ -1927,9 +1917,10 @@ test('texturas de jogo em 32 px e animação com quadros de 32',()=>{
     const folder=new URL('textures/'+dir+'/',rp);
     for(const file of readdirSync(folder).filter(f=>f.endsWith('.png'))){
       const pic=readFileSync(new URL(file,folder));
-      assert.equal(pic.readUInt32BE(16),32,file);
+      const size=dir==='blocks' && file.startsWith('wood_cutter_') ? 64 : 32;
+      assert.equal(pic.readUInt32BE(16),size,file);
       const key='textures/'+dir+'/'+file.slice(0,-4);
-      assert.equal(pic.readUInt32BE(20),32*(frames.get(key)??1),file);
+      assert.equal(pic.readUInt32BE(20),size*(frames.get(key)??1),file);
       frames.delete(key);
     }
   }
@@ -3208,6 +3199,51 @@ test('pá apaga, pederneira reacende e só fogueiras acesas queimam',async()=>{
   }
 });
 
+test('materiais de animais entram no saque adicional das onze espécies com doMobLoot',async()=>{
+  const f=await load('systems/world/animal_drops.js');
+  const items=[];
+  f.dim.spawnItem=stack=>items.push(stack.typeId);
+  f.world.getLootTableManager=()=>({
+    getLootTable:path=>jsonAt(bp,'loot_tables/'+path+'.json'),
+    generateLootFromTable:table=>table.pools.map(pool=>new f.ItemStack(pool.entries[0].name))
+  });
+  const kill=name=>f.emit('entityDie',{deadEntity:{typeId:'minecraft:'+name,isValid:true,dimension:f.dim}});
+  f.world.gameRules.doMobLoot=false;
+  kill('panda');
+  f.world.gameRules.doMobLoot=true;
+  kill('iron_golem');
+  kill('cow');
+  assert.deepEqual(items,[]);
+  const pelt='enormousbedrock:pelt',fat='enormousbedrock:fat';
+  for(const [names,expected] of [['polar_bear panda',[pelt,fat]],['camel horse wolf',[pelt]],
+      ['pig llama cod salmon pufferfish tropicalfish',[fat]]]){
+    for(const name of names.split(' ')){
+      kill(name);
+      assert.deepEqual(items.splice(0),expected);
+    }
+  }
+});
+
+test('ícones, pilhas, receitas e combustível dos materiais da Criação',()=>{
+  const icons=jsonAt(rp,'textures/item_texture.json').texture_data;
+  for(const name of ['fat','pelt','golem_core']){
+    const item=jsonAt(bp,'items/'+name+'.json')['minecraft:item'];
+    assert.equal(item.description.identifier,'enormousbedrock:'+name);
+    assert.equal(item.description.menu_category.category,'items');
+    assert.equal(item.components['minecraft:max_stack_size'],64);
+    assert.equal(icons[item.components['minecraft:icon']].textures,'textures/items/'+name);
+    if(name==='fat')assert.equal(item.components['minecraft:fuel'].duration,80);
+  }
+  const recipe=name=>jsonAt(bp,'recipes/'+name+'.json')['minecraft:recipe_shapeless'];
+  assert.deepEqual(recipe('pelt_from_leather').ingredients.map(v=>v.item),Array(3).fill('minecraft:leather'));
+  assert.equal(recipe('pelt_from_leather').result.item,'enormousbedrock:pelt');
+  assert.deepEqual(recipe('fat_candle').ingredients.map(v=>v.item),['enormousbedrock:fat','minecraft:sugar','minecraft:string']);
+  assert.equal(recipe('fat_candle').result.item,'minecraft:candle');
+  const furnace=jsonAt(bp,'recipes/fat_to_oil.json')['minecraft:recipe_furnace'];
+  assert.equal(furnace.input,'enormousbedrock:fat');
+  assert.equal(furnace.output,'enormousbedrock:oil');
+});
+
 test('óleo alimenta fornalhas, faz vela e causa efeitos sem frasco',async()=>{
   const item=jsonAt(bp,'items/oil.json')['minecraft:item'].components;
   assert.equal(item['minecraft:fuel'].duration,80);
@@ -3376,4 +3412,346 @@ test('parede ignora grama, flores e meias faces mesmo com conexão nativa positi
     const [x,y,z]=cube.origin;
     assert.deepEqual(c['minecraft:collision_box'][1].origin,[-x-cube.size[0],y,z],face);
   }
+});
+
+test('uma pele reverte os três couros e a Ponte mantém 16 unidades com acabamento de 4',()=>{
+  const back=jsonAt(bp,'recipes/leather_from_pelt.json')['minecraft:recipe_shapeless'];
+  assert.deepEqual(back.ingredients,[{item:'enormousbedrock:pelt'}]);
+  assert.deepEqual(back.result,{item:'minecraft:leather',count:3});
+  const [body,cap]=jsonAt(rp,'models/blocks/soul_crown.geo.json')['minecraft:geometry'][0].bones[0].cubes;
+  assert.equal(body.size[1],12);
+  assert.equal(cap.origin[1],12);
+  assert.equal(cap.size[1],4);
+  for(const face of ['east','west','north','south']){
+    assert.deepEqual(cap.uv[face].uv_size,[32,8]);
+    assert.deepEqual(body.uv[face].uv,[0,8]);
+    assert.deepEqual(body.uv[face].uv_size,[32,24]);
+  }
+});
+
+test('motor pulsa pelas três grades e conserva o repouso escolhido',async()=>{
+  const f=await load('systems/world/redstone_engine.js');
+  const name='enormousbedrock:redstone_engine', phase='enormousbedrock:phase', standby='enormousbedrock:standby';
+  const def=jsonAt(bp,'blocks/redstone_engine.json')['minecraft:block'];
+  const outputs=[def,...def.permutations].map(v=>v.components['minecraft:redstone_producer']).filter(Boolean);
+  assert.deepEqual(outputs.map(v=>v.power),[0,15,5]);
+  for(const out of outputs){
+    assert.deepEqual(out.connected_faces,['north']);
+    assert.equal(out.transform_relative,true);
+  }
+  let tick,interact;
+  f.emit('system.startup',{blockComponentRegistry:{registerCustomComponent(id,h){
+    assert.equal(id,name);tick=h.onTick;interact=h.onPlayerInteract;
+  }}});
+  for(const [face,x,z] of [['north',0,1],['south',0,-1],['east',-1,0],['west',1,0]]){
+    const block=f.put(name);
+    const states={'minecraft:cardinal_direction':face,[phase]:'idle',[standby]:false};
+    block.permutation={getState:k=>states[k],withState:(k,v)=>({k,v})};
+    block.setPermutation=({k,v})=>states[k]=v;
+    f.put('minecraft:redstone_block',z,64,x);
+    f.put('minecraft:redstone_block',-z,64,-x);
+    const wire=f.put('minecraft:redstone_wire',x,64,z);
+    let signal=0;
+    wire.permutation.getState=()=>signal;
+    f.put('minecraft:redstone_block',-x,64,-z);
+    const step=()=>{tick({block});return states[phase];};
+    assert.equal(step(),'idle');
+    const click=async()=>{f.emit('before.playerInteractWithBlock',{player:f.player,block,isFirstEvent:true});await f.flush();};
+    await click();
+    assert.equal(states[standby],true);
+    signal=15;
+    assert.deepEqual(Array.from({length:6},step),['high','low','low2','low3','low4','high']);
+    assert.equal(def.components['minecraft:tick'].interval_range[0]*4,8);
+    signal=0;
+    assert.equal(step(),'idle');
+    assert.equal(states[standby],true);
+    await click();
+    assert.equal(states[standby],false);
+    interact({block,player:f.player});
+    await f.flush();
+    assert.equal(states[standby],true);
+    for(const y of [63,65]){
+      const lever=f.put('minecraft:lever',0,y,0);
+      lever.permutation.getState=()=>true;
+      assert.deepEqual([step(),step()],['high','low']);
+      lever.permutation.getState=()=>false;
+      assert.equal(step(),'idle');
+    }
+  }
+});
+
+test('cortador oferece a espécie correta e trata nomes especiais do carvalho e do bambu',async()=>{
+  const {api}=await load('systems/crafting/wood_cutter.js');
+  assert.equal(api.cuts('other:oak_log').length,0);
+  assert.equal(api.cuts('minecraft:oak_planks')[0].amount,2);
+  for(const family of ['oak','spruce','dark_oak','jungle','birch','acacia','mangrove','cherry','pale_oak','crimson','warped','bamboo','poplar']){
+    const stem=family==='bamboo'?'block':['warped','crimson'].includes(family)?'stem':'log';
+    for(const prefix of ['','stripped_']){
+      const list=api.cuts('minecraft:'+prefix+family+'_'+stem);
+      assert.equal(list[0].typeId,'minecraft:'+family+'_planks');
+      assert.equal(list[0].amount,family==='bamboo'?2:4);
+      assert.equal(list[1].amount,2*list[0].amount);
+      assert.equal(new Set(list.map(v=>v.typeId)).size,list.length);
+      assert.ok(list.some(v=>v.typeId==='minecraft:'+(family==='oak'?'wooden':family)+'_door'));
+    }
+  }
+});
+
+test('cortador usa material uniforme, uma única lâmina animada',()=>{
+  const rp=new URL('../EB_resource_pack/',import.meta.url);
+  const materials=jsonAt(bp,'blocks/wood_cutter.json')['minecraft:block'].components['minecraft:material_instances'];
+  assert.ok(Object.values(materials).every(m=>m.render_method==='alpha_test'));
+  const blade=jsonAt(rp,'models/blocks/wood_cutter.geo.json')['minecraft:geometry'][0].bones[0].cubes[1];
+  assert.equal(blade.size[0],0);
+  assert.equal(Object.keys(blade.uv).length,1);
+  assert.ok(jsonAt(rp,'textures/flipbook_textures.json').some(f=>f.atlas_tile===materials.saw.texture));
+});
+
+test('cortador registra todas as saídas por espécie e nenhum graveto',async()=>{
+  const {api}=await load('systems/crafting/wood_cutter.js');
+  const atlas=jsonAt(rp,'textures/item_texture.json').texture_data;
+  const all=new Set();
+  for(const wood of 'oak spruce birch jungle acacia dark_oak mangrove cherry pale_oak crimson warped bamboo poplar'.split(' ')){
+    const nether=['warped','crimson'].includes(wood);
+    const types=wood==='bamboo'?['block']:nether?['stem','hyphae']:['log','wood'];
+    for(const input of ['planks',...types,...types.map(t=>'stripped_'+t)]){
+      const id='minecraft:'+(input.startsWith('stripped_')?'stripped_':'')+wood+'_'+input.replace('stripped_','');
+      const list=api.cuts(id);
+      assert.ok(list.length<=18 && list.length>=11);
+      const ids=new Set(list.map(item=>item.typeId));
+      assert.equal(ids.size,list.length);
+      assert.ok(!ids.has(id) && !ids.has('minecraft:stick'));
+      if(!nether){
+        const boat=wood==='bamboo'?'raft':'boat';
+        for(const part of [boat,'chest_'+boat])assert.ok(ids.has('minecraft:'+wood+'_'+part));
+      }else assert.ok(!list.some(item=>/_(boat|raft)$/.test(item.typeId)));
+      for(const item of list){
+        const name=item.typeId.slice(10);
+        if(all.has(name))continue;
+        all.add(name);
+        const def=jsonAt(bp,'items/cuts/'+name+'.json')['minecraft:item'];
+        assert.equal(def.description.identifier,'enormousbedrock:cut_'+name);
+        assert.equal(def.description.menu_category.category,'none');
+        assert.ok(atlas[def.components['minecraft:icon']].textures);
+      }
+    }
+  }
+  assert.equal(all.size,218);
+});
+
+test('o cortador usa o inventário do jogo e os 20 índices de uma única coleção',()=>{
+  const patch=jsonAt(rp,'ui/data_driven_container_screen.json');
+  const ui=jsonAt(rp,'ui/eb_wood_cutter.json');
+  assert.ok(jsonAt(rp,'ui/_ui_defs.json').ui_defs.includes('ui/eb_wood_cutter.json'));
+  const block=jsonAt(bp,'blocks/wood_cutter.json')['minecraft:block'].components;
+  const box=block['minecraft:block_entity'].container;
+  assert.equal(box.slot_count,20);
+  assert.ok(!patch.screen);
+  for(const [panel,hidden] of [['desktop_panel',['root_panel']],['pocket_panel',['header','bg','inventory','container']]]){
+    const route=patch[panel];
+    const condition=route.$eb_is_cutter ?? route.variables[0].requires;
+    if(panel==='pocket_panel'){
+      assert.equal(route['$eb_is_cutter|default'],false);
+      assert.equal(route.variables[0].$eb_is_cutter,true);
+    }
+    assert.ok(condition.includes(box.title));
+    assert.ok(condition.includes('$container_size = '+box.slot_count));
+    const [change]=route.modifications;
+    assert.equal(change.array_name,'controls');
+    assert.equal(change.operation,'insert_front');
+    const [[ref,control]]=Object.entries(change.value[0]);
+    assert.equal(control.ignored,'(not $eb_is_cutter)');
+    assert.ok(ref.includes('@'+ui.namespace+'.') && ui[ref.split('.')[1]]);
+    for(const name of hidden)assert.equal(patch[panel+'/'+name].ignored,'$eb_is_cutter');
+  }
+  const slots=ui.eb_slots.controls.map(row=>Object.values(row)[0]);
+  assert.equal(ui.eb_slots.collection_name,'container_items');
+  assert.deepEqual(slots.map(s=>s.collection_index),Array.from({length:box.slot_count},(_,i)=>i));
+  assert.deepEqual(slots[0].size,[18,18]);
+  assert.deepEqual(slots[1].size,[26,26]);
+  const code=JSON.stringify(ui);
+  for(const name of ['common.inventory_panel_bottom_half_with_label','common.hotbar_grid_template','common.container_item',
+    'stonecutter.arrow_icon','stonecutter.toolbar_panel'])assert.ok(code.includes(name));
+  assert.doesNotMatch(code,/form_buttons|#form_button_texture|#stone_selector_total_items/);
+  assert.doesNotMatch(JSON.stringify(jsonAt(rp,'ui/server_form.json')),/eb_cut|EB:W/);
+  assert.doesNotMatch(readFileSync(new URL('scripts/systems/crafting/wood_cutter.js',bp),'utf8'),/ActionFormData|server-ui/);
+});
+
+async function cutting(){
+  const f=await load('systems/crafting/wood_cutter.js');
+  const block=f.put('enormousbedrock:wood_cutter');
+  const slots=Array(20).fill(undefined);
+  const box={size:20,getItem:i=>slots[i]?.clone(),setItem:(i,item)=>slots[i]=item?.clone(),
+    swapItems(i,j,to){assert.equal(to,this);[slots[i],slots[j]]=[slots[j],slots[i]];},
+    transferItem(i,to){const rest=to.addItem(this.getItem(i));this.setItem(i,rest);return rest;},
+    get emptySlotsCount(){return slots.filter(x=>!x).length;}};
+  block.getComponent=()=>({container:box});
+  const cursor=f.components.cursor_inventory={clear(){this.item=undefined;}};
+  f.components.inventory.container.addItem=item=>{
+    const i=Array.from({length:36},(_,i)=>i).find(i=>!f.items[i]);
+    if(i===undefined)return item;
+    f.items[i]=item;
+  };
+  f.emit('blockContainerOpened',{block,openSource:{entity:f.player}});
+  const step=()=>f.timers[0][0]();
+  const close=()=>f.emit('blockContainerClosed',{block,closeSource:{entity:f.player}});
+  const choose=name=>{
+    const i=slots.findIndex(s=>s?.typeId==='enormousbedrock:cut_'+name);
+    assert.ok(i>=2,name);
+    cursor.item=slots[i];slots[i]=undefined;step();
+    assert.equal(cursor.item,undefined);
+  };
+  return {...f,block,slots,step,close,choose};
+}
+
+test('qualquer um dos 20 espaços recebe madeira sem gastar, perder ou duplicar',async()=>{
+  for(let i=0;i<20;i++){
+    const f=await cutting();
+    f.slots[i]=new f.ItemStack('minecraft:oak_log',17);
+    f.slots[i].nameTag='Pilha '+i;
+    f.step();
+    assert.equal(f.slots[0]?.amount,17);
+    assert.equal(f.slots[1],undefined);
+    assert.ok(f.slots[2]?.typeId.startsWith('enormousbedrock:cut_'));
+    f.close();
+    assert.equal(f.items.length,1);
+    assert.equal(f.items[0].nameTag,'Pilha '+i);
+    assert.equal(f.items[0].amount,17);
+    assert.equal(f.drops.length,0);
+    assert.ok(f.slots.every(x=>!x));
+  }
+});
+
+test('troca por ícone e retorno recusado deixam a madeira recuperável',async()=>{
+  const f=await cutting();
+  f.slots[0]=new f.ItemStack('minecraft:cherry_log',3);
+  f.step();
+  f.components.cursor_inventory.item=f.slots[2];
+  f.slots[2]=new f.ItemStack('minecraft:oak_log',33);
+  const bag=f.components.inventory.container;
+  const accept=bag.addItem;
+  bag.addItem=()=>{throw new Error('recusado');};
+  assert.throws(f.step,/recusado/);
+  assert.equal(f.slots[2].amount,33);
+  bag.addItem=accept;
+  f.step();
+  assert.equal(f.slots[1],undefined);
+  assert.equal(f.items[0].amount,33);
+  assert.equal(f.slots[0].amount,3);
+  f.close();
+  assert.equal(f.items.length,2);
+});
+
+test('retirada parcial de tábuas não recircula o produto na entrada',async()=>{
+  const f=await cutting();
+  f.slots[0]=new f.ItemStack('minecraft:oak_log');
+  f.step();f.choose('oak_planks');
+  f.slots[1].amount=2;
+  f.step();f.step();
+  assert.equal(f.slots[0],undefined);
+  assert.equal(f.slots[1].amount,2);
+  f.close();
+  assert.equal(f.items[0].typeId,'minecraft:oak_planks');
+  assert.equal(f.items[0].amount,2);
+});
+
+test('cortar, trocar seleção e cancelar conserva a pilha e os metadados',async()=>{
+  const f=await cutting();
+  f.slots[0]=new f.ItemStack('minecraft:oak_log',3);
+  f.slots[0].nameTag='Amostra';
+  f.step();
+  f.choose('oak_planks');
+  assert.equal(f.slots[1].amount,4);
+  f.choose('oak_planks');
+  assert.equal(f.slots[1],undefined);
+  assert.equal(f.slots[0].amount,3);
+  f.choose('oak_planks');
+  f.choose('oak_slab');
+  assert.equal(f.slots[1].amount,8);
+  assert.equal(f.slots[0].amount,2);
+  f.slots[1]=undefined;f.step();
+  assert.equal(f.slots[1].amount,8);
+  f.close();
+  assert.equal(f.items[0].nameTag,'Amostra');
+  assert.equal(f.items[0].amount,2);
+  assert.equal(f.items.length,1);
+  assert.ok(f.slots.every(v=>!v));
+  assert.equal(f.forms.length,0);
+});
+
+test('última tora, retirada parcial, troca de espécie e inventário cheio',async()=>{
+  const f=await cutting();
+  f.slots[0]=new f.ItemStack('minecraft:birch_log');
+  f.step();f.choose('birch_door');
+  f.slots[1].amount=1;
+  f.step();
+  f.items.push(...Array(36).fill(new f.ItemStack('minecraft:stone',64)));
+  f.close();
+  assert.deepEqual(f.drops.map(x=>x.typeId),['minecraft:birch_door']);
+  const b=await cutting();
+  b.slots[0]=new b.ItemStack('minecraft:oak_log');
+  b.step();b.choose('oak_chest_boat');
+  b.slots[1].isStackableWith=()=>false;
+  b.step();
+  b.slots[0]=new b.ItemStack('minecraft:bamboo_block');
+  b.step();
+  assert.equal(b.items[0].typeId,'minecraft:oak_log');
+  assert.equal(b.slots[1],undefined);
+  b.choose('bamboo_raft');
+  b.close();
+  assert.equal(b.items[1].typeId,'minecraft:bamboo_block');
+});
+
+test('tábuas exigem quantidade suficiente e Shift seleciona sem guardar o ícone',async()=>{
+  const f=await cutting();
+  f.slots[0]=new f.ItemStack('minecraft:cherry_planks',3);
+  f.step();
+  assert.ok(!f.slots.some(x=>x?.typeId.endsWith('_boat')));
+  f.slots[0].amount=4;f.step();
+  const i=f.slots.findIndex(x=>x?.typeId.endsWith('_cherry_boat'));
+  assert.ok(i>=2);
+  f.items[3]=f.slots[i];f.slots[i]=undefined;
+  f.emit('playerInventoryItemChange',{player:f.player,slot:3,itemStack:f.items[3]});
+  f.step();
+  assert.equal(f.items[3],undefined);
+  assert.equal(f.slots[1].typeId,'minecraft:cherry_boat');
+  assert.equal(f.slots[0],undefined);
+  f.slots[1]=undefined;f.close();
+  assert.ok(!f.items.some(Boolean));
+});
+
+test('um segundo jogador não pode retirar a reserva do primeiro',async()=>{
+  const f=await cutting();
+  const e={block:f.block,player:{...f.player,id:'second'},isFirstEvent:true};
+  f.emit('before.playerInteractWithBlock',e);
+  assert.equal(e.cancel,true);
+  f.slots[0]=new f.ItemStack('minecraft:warped_hyphae');
+  f.step();f.choose('warped_shelf');
+  f.close();
+  assert.equal(f.items[0].typeId,'minecraft:warped_hyphae');
+  const next={...e,cancel:false};
+  f.emit('before.playerInteractWithBlock',next);
+  assert.equal(next.cancel,false);
+});
+
+test('funis de cobre não injetam nem extraem itens do Cortador',async()=>{
+  const f=await load('lib/copper_storage.js');
+  const block=f.put('enormousbedrock:wood_cutter');
+  block.getComponent=()=>assert.fail('acesso indevido ao contêiner da estação');
+  f.api.pull(f.dim,0,65,0,{});
+  f.api.pushUp(f.dim,0,63,0,{});
+});
+
+test('um item estranho no painel de cortes volta intacto e o cursor comum permanece livre',async()=>{
+  const f=await cutting();
+  const item=new f.ItemStack('other:tool');
+  item.nameTag='Ferramenta';
+  f.components.cursor_inventory.item=item;
+  f.slots[5]=item;
+  f.step();
+  assert.equal(f.items[0].nameTag,'Ferramenta');
+  assert.equal(f.slots[5],undefined);
+  assert.equal(f.components.cursor_inventory.item,item);
+  f.close();
+  assert.equal(f.components.cursor_inventory.item,item);
 });

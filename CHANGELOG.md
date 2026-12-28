@@ -1,10 +1,65 @@
 # Enormous Bedrock
 
+## 7.25.1 — Painéis e proteção da madeira no Cortador
+
+**Features novas nesta entrega: 0. Acumulado pós-marco: 4.**
+
+- A tela do Cortador é inserida nos painéis Clássico e Pocket do contêiner. A seleção de perfil fica com o jogo.
+- Madeira fora da entrada vai para a entrada livre. Devoluções usam transferência nativa, com o excedente no chão. Tábuas retiradas em parte permanecem na saída.
+- O registro de conteúdo indica a abertura, as receitas disponíveis e as devoluções. [Análise das seis ferramentas e das telas de referência](tests/CORTADOR_UI.md).
+
+## 7.25.0 — Cortador com inventário real
+
+**Features novas nesta entrega: 1. Acumulado pós-marco: 4.**
+
+- O Cortador de Madeira usa um contêiner de bloco com inventário, barra rápida, entrada e saída do jogo. A seleção à esquerda usa 18 posições internas. A bancada dispensa o formulário e devolve a reserva ao cancelar.
+- Tábuas passam a servir de entrada. As 13 famílias, incluindo álamo, somam 218 saídas distintas, incluindo barcos, jangadas, variantes com baú e madeira descascada. Produtos genéricos ficam de fora.
+- Funis de cobre ignoram o Cortador. A Fornalha do Diabo continua com o painel nativo.
+- Novo desenho do Motor em 32×32 com contato de cobre, grades e lâmpadas laterais. O sinal continua igual.
+
+## 7.24.3 — Texturas das máquinas e abertura das estações
+
+**Features novas nesta entrega: 0. Acumulado pós-marco: 3.**
+
+- Motor e Cortador recompilados das imagens originais sem margens externas. A lateral inteira do Cortador ocupa os oito pixels de altura. Cada quadro da lâmina parte do disco original.
+- O Cortador exibe os ícones por caminhos de imagem e dispensa o renderizador que convertia caminhos em números. Itens sem imagem cadastrada usam o ícone genérico de inventário.
+- A Fornalha do Diabo volta à grade nativa. Os quatro espaços permanecem na mesma ordem. A estabilidade das duas interfaces aguarda reteste.
+
+## 7.24.2 — Pisca-pisca e tela do Cortador
+
+**Features novas nesta entrega: 0. Acumulado pós-marco: 3.**
+
+- Motor com dois ticks de sinal e oito de pausa para a lâmpada apagar. As entradas e os modos de repouso permanecem iguais.
+- Cortador com topo e lateral mais nítidos, medidas do perfil clássico, painel vazio até a escolha da entrada, destaque da receita e nomes ao passar o cursor.
+- O formulário usa imagens próprias para as madeiras e seus cortes. O catálogo numérico foi atualizado com a referência da Mojang.
+
+## 7.24.1 — Ajustes do Motor e do Cortador
+
+**Features novas nesta entrega: 0. Acumulado pós-marco: 3.**
+
+- Motor com três entradas pelas grades, repouso de força 0 ou 5, interação com a mão vazia e texturas de 32 × 32 com contraste reforçado.
+- Cortador com inventário, receitas e confirmação na saída. Serra plana animada e material uniforme no bloco e no item.
+- O empacotador reconhece também o pacote anterior com as pastas EB_behavior_pack e EB_resource_pack.
+
+## 7.24.0 — Motor de Redstone e Cortador de Madeira
+
+**Features novas nesta entrega: 2. Acumulado pós-marco: 3.**
+
+- Motor com saída frontal pulsante e repouso selecionável entre força 0 e 1. Cortador com menu por espécie e receitas de bancada para as duas máquinas.
+- Uma Pele volta a render três couros. O acabamento da Ponte da Criação passa de cinco para quatro pixels, conservando a altura total e a textura.
+- Mapa de compatibilidade das três referências locais em COMPATIBILIDADE.md.
+
+## 7.23.0 — Materiais de animais e texturas da Criação
+
+**Features novas nesta entrega: 1. Acumulado pós-marco: 1.**
+
+- Pele, Gordura, Núcleo de Golem, saque adicional e receitas. Novas laterais pulsantes nos quatro blocos da Criação.
+
 ## 7.22.0 — Nova versão principal
 
-**Features novas nesta entrega: 0. Acumulado pós-marco: 5.**
+**Features novas nesta entrega: 0. Acumulado pós-marco: 0.**
 
-- Subida de versão principal para 7.22.0.
+- Início da série 7.
 
 ## 6.22.3 — Quebra das fogueiras ensebadas
 

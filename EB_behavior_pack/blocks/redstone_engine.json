@@ -1,0 +1,177 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:block": {
+    "description": {
+      "identifier": "enormousbedrock:redstone_engine",
+      "menu_category": {
+        "category": "items"
+      },
+      "traits": {
+        "minecraft:placement_direction": {
+          "enabled_states": [
+            "minecraft:cardinal_direction"
+          ],
+          "y_rotation_offset": 180
+        }
+      },
+      "states": {
+        "enormousbedrock:standby": [
+          false,
+          true
+        ],
+        "enormousbedrock:phase": [
+          "idle",
+          "high",
+          "low",
+          "low2",
+          "low3",
+          "low4"
+        ]
+      }
+    },
+    "components": {
+      "minecraft:display_name": "tile.enormousbedrock:redstone_engine.name",
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 2
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 6
+      },
+      "minecraft:loot": "loot_tables/blocks/redstone_engine.json",
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "enormousbedrock:redstone_engine_back",
+          "render_method": "opaque"
+        },
+        "north": {
+          "texture": "enormousbedrock:redstone_engine_front",
+          "render_method": "opaque"
+        },
+        "east": {
+          "texture": "enormousbedrock:redstone_engine_off",
+          "render_method": "opaque"
+        },
+        "west": {
+          "texture": "enormousbedrock:redstone_engine_off",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:redstone_producer": {
+        "power": 0,
+        "connected_faces": [
+          "north"
+        ],
+        "transform_relative": true
+      },
+      "minecraft:tick": {
+        "interval_range": [
+          2,
+          2
+        ],
+        "looping": true
+      },
+      "enormousbedrock:redstone_engine": {}
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              -90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('enormousbedrock:phase') == 'high'",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "north"
+            ],
+            "transform_relative": true
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "enormousbedrock:redstone_engine_back",
+              "render_method": "opaque"
+            },
+            "north": {
+              "texture": "enormousbedrock:redstone_engine_front",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "enormousbedrock:redstone_engine_on",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "enormousbedrock:redstone_engine_on",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_emission": 6
+        }
+      },
+      {
+        "condition": "q.block_state('enormousbedrock:phase') == 'idle' && q.block_state('enormousbedrock:standby') == true",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 5,
+            "connected_faces": [
+              "north"
+            ],
+            "transform_relative": true
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "enormousbedrock:redstone_engine_back",
+              "render_method": "opaque"
+            },
+            "north": {
+              "texture": "enormousbedrock:redstone_engine_front",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "enormousbedrock:redstone_engine_on",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "enormousbedrock:redstone_engine_on",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_emission": 2
+        }
+      }
+    ]
+  }
+}

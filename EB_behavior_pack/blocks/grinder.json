@@ -69,18 +69,6 @@
     },
     "permutations": [
       {
-        "condition": "q.block_state('minecraft:block_face') == 'north'",
-        "components": {
-          "minecraft:transformation": {
-            "rotation": [
-              0,
-              0,
-              0
-            ]
-          }
-        }
-      },
-      {
         "condition": "q.block_state('minecraft:block_face') == 'east'",
         "components": {
           "minecraft:transformation": {

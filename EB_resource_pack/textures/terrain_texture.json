@@ -2,6 +2,13 @@
   "resource_pack_name": "enormousbedrock",
   "texture_name": "atlas.terrain",
   "texture_data": {
+    "enormousbedrock:redstone_engine_front": { "textures": "textures/blocks/redstone_engine_front" },
+    "enormousbedrock:redstone_engine_off": { "textures": "textures/blocks/redstone_engine_off" },
+    "enormousbedrock:redstone_engine_on": { "textures": "textures/blocks/redstone_engine_on" },
+    "enormousbedrock:redstone_engine_back": { "textures": "textures/blocks/redstone_engine_back" },
+    "enormousbedrock:wood_cutter_top": { "textures": "textures/blocks/wood_cutter_top" },
+    "enormousbedrock:wood_cutter_side": { "textures": "textures/blocks/wood_cutter_side" },
+    "enormousbedrock:wood_cutter_saw": { "textures": "textures/blocks/wood_cutter_saw" },
     "enormousbedrock:chiseled_molten_junk": { "textures": "textures/blocks/chiseled_molten_junk" },
     "enormousbedrock:molten_junk_bricks": { "textures": "textures/blocks/molten_junk_bricks" },
     "enormousbedrock:molten_junk": { "textures": "textures/blocks/molten_junk" },

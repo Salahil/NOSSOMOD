@@ -56,7 +56,7 @@
       "minecraft:light_emission": 15,
       "minecraft:light_dampening": 0,
       "minecraft:destructible_by_mining": {
-        "seconds_to_destroy": 0.5
+        "seconds_to_destroy": 2
       },
       "minecraft:loot": "loot_tables/blocks/smokeless_campfire.json"
     },

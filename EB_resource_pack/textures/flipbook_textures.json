@@ -100,5 +100,11 @@
     "atlas_tile": "powerful_grinder_top",
     "ticks_per_frame": 4,
     "blend_frames": false
+  },
+  {
+    "flipbook_texture": "textures/blocks/wood_cutter_spin",
+    "atlas_tile": "enormousbedrock:wood_cutter_saw",
+    "ticks_per_frame": 2,
+    "blend_frames": false
   }
 ]

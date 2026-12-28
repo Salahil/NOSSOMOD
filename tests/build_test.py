@@ -16,27 +16,32 @@ def run(*args):
     subprocess.run(args, cwd=ROOT, check=True)
 
 
-def check_release(archive, version):
+def check_release(archive, version, output):
     """Permite repetir um build idêntico, mas não reutilizar versão com outros arquivos."""
     label = ".".join(map(str, version))
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     latest = next(line for line in changelog.splitlines() if line.startswith("## "))
     if latest.split()[1] != label:
         raise ValueError(f"O changelog diverge dos manifests v{label}")
-    if not OUTPUT.exists():
+    if not output.exists():
         return
-    with ZipFile(OUTPUT) as previous:
+    with ZipFile(output) as previous:
         for key in PACKS:
             name = f"{key}/manifest.json"
-            old = json.loads(previous.read(name))["header"]
+            # Aceita também o ZIP montado com os nomes das pastas do projeto.
+            prefix = key if name in previous.namelist() else PACKS[key].name
+            old = json.loads(previous.read(f"{prefix}/manifest.json"))["header"]
             if old["uuid"] != json.loads(archive.read(name))["header"]["uuid"]:
                 raise ValueError(f"UUID do {key} alterado desde o último teste")
             if version < old["version"]:
                 raise ValueError(f"Versão do {key} anterior à do pacote de teste")
             if version == old["version"]:
-                old_files = {n for n in previous.namelist() if n.startswith(key + "/")}
+                old_files = {key + n[len(prefix):]: n for n in previous.namelist()
+                             if n.startswith(prefix + "/") and not n.endswith("/")}
                 new_files = {n for n in archive.namelist() if n.startswith(key + "/")}
-                if old_files != new_files or any(previous.read(n) != archive.read(n) for n in new_files):
+                if old_files.keys() != new_files or any(
+                    previous.read(old_files[n]) != archive.read(n) for n in new_files
+                ):
                     raise ValueError(f"Conteúdo do {key} mudou sem incremento de versão")
 
 
@@ -75,9 +80,18 @@ def build():
                     for dep in pack.get("dependencies", [])
                 ):
                     raise ValueError("Versão ou dependência recíproca BP/RP divergente")
-            check_release(archive, version)
-        temp.replace(OUTPUT)
-    print(f"{OUTPUT.name} {'.'.join(map(str, version))} validado, {len(files)} arquivos")
+            output = OUTPUT
+            try:
+                check_release(archive, version, output)
+            except PermissionError as error:
+                if error.filename != str(OUTPUT):
+                    raise
+                output = ROOT / "entregas" / ".".join(map(str, version)) / OUTPUT.name
+                print(f"Sem acesso ao pacote anterior. O arquivo {OUTPUT.name} da raiz está desatualizado.")
+                check_release(archive, version, output)
+                output.parent.mkdir(parents=True, exist_ok=True)
+        temp.replace(output)
+    print(f"{output.relative_to(ROOT)} {'.'.join(map(str, version))} validado, {len(files)} arquivos")
 
 
 if __name__ == "__main__":

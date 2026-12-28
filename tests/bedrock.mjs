@@ -98,7 +98,7 @@ export async function load(entry, {linkOnly=false}={}) {
   const world={gameRules:{doTileDrops:true},
     getDynamicProperty:k=>worldProps.get(k), setDynamicProperty:(k,v)=>worldProps.set(k,v),
     beforeEvents:signals('before.', 'playerInteractWithBlock playerInteractWithEntity playerBreakBlock entityHurt'),
-    afterEvents:signals('', 'entityHealthChanged entityDie entityHitEntity entityHurt playerPlaceBlock playerBreakBlock pistonActivate playerInteractWithBlock blockExplode playerSpawn playerButtonInput playerLeave playerDimensionChange playerInventoryItemChange entityLoad itemStartUse itemCompleteUse entitySpawn projectileHitBlock projectileHitEntity'),
+    afterEvents:signals('', 'blockContainerOpened blockContainerClosed entityHealthChanged entityDie entityHitEntity entityHurt playerPlaceBlock playerBreakBlock pistonActivate playerInteractWithBlock blockExplode playerSpawn playerButtonInput playerLeave playerDimensionChange playerInventoryItemChange entityLoad itemStartUse itemCompleteUse entitySpawn projectileHitBlock projectileHitEntity'),
     getPlayers:()=>[f.player], getDimension:()=>f.dim
   };
   const system={beforeEvents:signals("system.","startup"),currentTick:0,run:fn=>queue.push([fn,1]),runTimeout:(fn,t)=>queue.push([fn,t]),

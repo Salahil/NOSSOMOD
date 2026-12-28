@@ -4,6 +4,8 @@
     1,
     0
   ],
+  "enormousbedrock:redstone_engine": { "sound": "metal" },
+  "enormousbedrock:wood_cutter": { "sound": "wood" },
   "enormousbedrock:traveler_anchor": { "sound": "stone" },
   "enormousbedrock:return_anchor": { "sound": "stone" },
   "enormousbedrock:soul_bridge_extender": { "sound": "stone" },

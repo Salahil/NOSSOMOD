@@ -26,6 +26,7 @@ export function locked(block) {
     return !core;
 }
 
+const CUTTER = "enormousbedrock:wood_cutter";
 export const FURNACE = "enormousbedrock:devils_furnace";
 export const FIREBOX = "enormousbedrock:furnace_storage";
 
@@ -133,7 +134,7 @@ export function transfer(source, destination) {
 
 export function pull(dim, x, y, z, destination) {
     const below = safeGetBlock(dim, x, y - 1, z);
-    if (!below || below.typeId === FURNACE || variants.has(below.typeId)) return;
+    if (!below || below.typeId === CUTTER || below.typeId === FURNACE || variants.has(below.typeId)) return;
     const source = below.getComponent("minecraft:inventory")?.container;
     if (source) return transfer(source, destination);
     return gather(dim, x, y - 1, z, destination);
@@ -153,7 +154,7 @@ export function gather(dim, x, y, z, destination) {
 
 export function pushUp(dim, x, y, z, bag) {
     const above = safeGetBlock(dim, x, y + 1, z);
-    if (!above || above.typeId === FURNACE) return;
+    if (!above || above.typeId === CUTTER || above.typeId === FURNACE) return;
     const output = variants.has(above.typeId) ?
         (locked(above) ? undefined : buffer(above)) :
         above.getComponent("minecraft:inventory")?.container;

@@ -1,0 +1,77 @@
+{
+  "namespace": "eb_wood_cutter",
+  "desktop": {
+    "type": "panel",
+    "controls": [
+      { "workstation@eb_wood_cutter.eb_workspace": {} },
+      { "inventory_selected_icon_button@common.inventory_selected_icon_button": {} },
+      { "inventory_take_progress_icon_button@common.inventory_take_progress_icon_button": {} },
+      { "flying_item_renderer@common.flying_item_renderer": { "layer": 15 } },
+      { "gamepad_cursor@common.gamepad_cursor_button": {} }
+    ]
+  },
+  "eb_workspace": {
+    "type": "panel",
+    "size": [326, 166],
+    "controls": [
+      { "book@common.root_panel": {
+        "size": [146, 166], "offset": [-90, 0],
+        "controls": [
+          { "bg@common.common_panel": { "$show_close_button": false } },
+          { "well@common.container_scroll_background_image": { "size": [134, 154], "layer": 2 } }
+        ]
+      }},
+      { "fold@stonecutter.center_fold": { "offset": [-15, 0] } },
+      { "bench@common.root_panel": {
+        "size": [176, 166], "offset": [75, 0],
+        "controls": [
+          { "bg@common.common_panel": { "$show_close_button": false } },
+          { "title@stonecutter.stonecutter_label": { "text": "tile.enormousbedrock:wood_cutter.name", "offset": [0, 5], "layer": 3 } },
+          { "arrow@stonecutter.arrow_icon": { "offset": [-4, -37], "layer": 3 } },
+          { "inventory_panel_bottom_half_with_label@common.inventory_panel_bottom_half_with_label": { "layer": 3 } },
+          { "hotbar_grid@common.hotbar_grid_template": { "layer": 3 } }
+        ]
+      }},
+      { "toolbar@stonecutter.toolbar_panel": {
+        "anchor_from": "top_right", "anchor_to": "bottom_right", "layer": 4
+      }},
+      { "work_slots@eb_wood_cutter.eb_slots": {} }
+    ]
+  },
+  "eb_slot@common.container_item": {
+    "$item_collection_name": "container_items",
+    "anchor_from": "top_left", "anchor_to": "top_left"
+  },
+  "eb_recipe@eb_wood_cutter.eb_slot": {
+    "bindings": [
+      { "binding_type": "collection", "binding_collection_name": "container_items", "binding_name": "#item_id_aux" },
+      { "binding_type": "view", "source_property_name": "(not (#item_id_aux = 0))", "target_property_name": "#visible" }
+    ]
+  },
+  "eb_slots": {
+    "type": "collection_panel", "size": [326, 166], "layer": 6,
+    "collection_name": "container_items",
+    "controls": [
+      { "input@eb_wood_cutter.eb_slot": { "collection_index": 0, "size": [18, 18], "offset": [193, 37] } },
+      { "output@eb_wood_cutter.eb_slot": { "collection_index": 1, "size": [26, 26], "$cell_image_size": [26, 26], "offset": [257, 33] } },
+      { "option0@eb_wood_cutter.eb_recipe": { "collection_index": 2, "offset": [7, 7] } },
+      { "option1@eb_wood_cutter.eb_recipe": { "collection_index": 3, "offset": [25, 7] } },
+      { "option2@eb_wood_cutter.eb_recipe": { "collection_index": 4, "offset": [43, 7] } },
+      { "option3@eb_wood_cutter.eb_recipe": { "collection_index": 5, "offset": [61, 7] } },
+      { "option4@eb_wood_cutter.eb_recipe": { "collection_index": 6, "offset": [79, 7] } },
+      { "option5@eb_wood_cutter.eb_recipe": { "collection_index": 7, "offset": [97, 7] } },
+      { "option6@eb_wood_cutter.eb_recipe": { "collection_index": 8, "offset": [115, 7] } },
+      { "option7@eb_wood_cutter.eb_recipe": { "collection_index": 9, "offset": [7, 25] } },
+      { "option8@eb_wood_cutter.eb_recipe": { "collection_index": 10, "offset": [25, 25] } },
+      { "option9@eb_wood_cutter.eb_recipe": { "collection_index": 11, "offset": [43, 25] } },
+      { "option10@eb_wood_cutter.eb_recipe": { "collection_index": 12, "offset": [61, 25] } },
+      { "option11@eb_wood_cutter.eb_recipe": { "collection_index": 13, "offset": [79, 25] } },
+      { "option12@eb_wood_cutter.eb_recipe": { "collection_index": 14, "offset": [97, 25] } },
+      { "option13@eb_wood_cutter.eb_recipe": { "collection_index": 15, "offset": [115, 25] } },
+      { "option14@eb_wood_cutter.eb_recipe": { "collection_index": 16, "offset": [7, 43] } },
+      { "option15@eb_wood_cutter.eb_recipe": { "collection_index": 17, "offset": [25, 43] } },
+      { "option16@eb_wood_cutter.eb_recipe": { "collection_index": 18, "offset": [43, 43] } },
+      { "option17@eb_wood_cutter.eb_recipe": { "collection_index": 19, "offset": [61, 43] } }
+    ]
+  }
+}

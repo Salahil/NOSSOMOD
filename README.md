@@ -2,17 +2,39 @@
 
 Enormous Bedrock é o add-on de Minecraft Bedrock Edition desenvolvido no projeto NOSSOMOD. Ele reúne ideias de combate, progressão, exploração e sobrevivência para jogar em conjunto com outros mods.
 
-## Instalação da versão 7.22.0
+## Instalação da versão 7.25.1
 
 **Se ainda estiver na 6.19.0**, esvazie os trituradores antigos. O novo inventário tem apenas um espaço e o jogo pode descartar o conteúdo dos oito espaços removidos. Faça a primeira prova das explosões em uma cópia do mundo.
 
 A 6.21.0 retirou o Dejeto do pacote. Use os antigos antes de atualizar. A Sucata passa a cumprir as duas funções.
 
 1. Abra o [teste.mcaddon](teste.mcaddon) no Minecraft Bedrock 1.26.50 ou superior. O arquivo inclui o pacote de comportamento (BP) e o pacote de recursos (RP).
-2. Nas configurações do mundo, confira se os dois pacotes **Enormous Bedrock 7.22.0** estão ativos. O add-on inclui os próprios recursos visuais e dispensa pacotes de textura e animação de terceiros.
+2. Nas configurações do mundo, confira se os dois pacotes **Enormous Bedrock 7.25.1** estão ativos. O add-on inclui os próprios recursos visuais e dispensa pacotes de textura e animação de terceiros.
 3. Ative **Recursos de Criador Futuros** (*Upcoming Creator Features*) para usar os inventários de bloco. Antes de ativar experimentos em um mundo existente, faça uma cópia.
 
 Para consultar os efeitos, olhe para os pés e agache duas vezes rapidamente ou digite `/enormousbedrock:efeitos`. Veja [Efeitos de status](#efeitos-de-status) e o [histórico de versões](CHANGELOG.md).
+
+## Motor de Redstone
+
+Na bancada, use `.F. / RPR / CCC`. F é barra de ferro, R é pó de redstone, P é repetidor e C é pedregulho. O ponto é um espaço vazio. No Criativo, use `/give @s enormousbedrock:redstone_engine`.
+
+O contato vermelho com aro de cobre marca a saída e fica voltada para você na colocação. Alimente qualquer grade (atrás, em cima ou embaixo) com uma alavanca ligada, pó energizado ou bloco de redstone. A frente e as laterais com luzes não são entradas. A saída frontal alterna entre força 15 por dois ticks e zero por oito ticks, dois pulsos por segundo a 20 TPS. A pausa permite que uma lâmpada de redstone se apague entre pulsos. As laterais acompanham os pulsos.
+
+Interaja com o motor de mão vazia ou com um item para escolher o sinal quando a entrada estiver desligada. O padrão é apagado, com força zero. No modo aceso, a força 5 alimenta até cinco pós em linha à frente. Agache para colocar blocos sem mudar o modo.
+
+## Cortador de Madeira
+
+Na bancada, coloque uma barra de ferro centralizada sobre uma fileira de três tábuas. No Criativo, use `/give @s enormousbedrock:wood_cutter`. Abra o bloco com **Recursos de Criador Futuros** ativos. A tela usa o inventário do jogador e a barra rápida. Arraste a madeira até a entrada, escolha um corte à esquerda e pegue o produto à direita da seta. É possível reorganizar as pilhas enquanto a estação está aberta.
+
+A escolha reserva o material de um lote e coloca o produto no espaço de saída. Clique no mesmo corte para desfazer ou escolha outro para trocar. Retirar parte do lote confirma o corte. Depois de esvaziar a saída, o próximo lote fica pronto se houver material. Fechar a tela devolve a madeira restante e a reserva intacta ao inventário. O excedente cai junto ao bloco. Esses espaços usam itens reais também no Criativo.
+
+Aceita toras, madeira com casca, hastes, hifas, blocos de bambu, suas versões descascadas e tábuas. Uma tora rende quatro tábuas, oito lajes ou quatro escadas. Um bloco de bambu equivale a duas tábuas. Com tábuas na entrada aparecem os cortes que a pilha comporta. Uma tábua rende duas lajes, por exemplo.
+
+As 13 famílias, incluindo álamo (`poplar`), têm cortes próprios. Os cortes incluem cercas, portões, portas, alçapões, placas de pressão, botões, placas, placas suspensas e prateleiras da própria espécie. Há também madeira e hifas descascadas, mosaicos de bambu, barcos, jangadas e versões com baú. A embarcação com ou sem baú custa uma tora ou um bloco de bambu, sem exigir baú à parte. As madeiras do Nether não geram barcos. Graveto e produtos genéricos ficam de fora.
+
+O Cortador usa o contêiner do bloco e tenta carregar o painel de corte nos perfis Clássico e Pocket. Se aparecer a grade genérica de 20 espaços, feche a tela e confira a devolução. Se uma pilha de madeira cair em outro espaço, o script a move para a entrada livre ou a devolve se já houver material ou uma reserva. O log de conteúdo registra as movimentações com `[EB Cortador]`. A lista de receitas é própria. A estação atende um jogador por vez. Recomenda-se Bedrock 26.70 ou posterior para a devolução ao fechar. Sem eventos de fechamento, afaste-se mais de oito blocos para encerrar a sessão. Outros pacotes que substituem a tela de contêineres podem interferir. Evite acoplar funis vanilla durante os testes.
+
+Consulte o [mapa de compatibilidade](COMPATIBILIDADE.md) antes de combinar o pacote com outros add-ons.
 
 ## Triturador e Triturador Potente
 
@@ -112,6 +134,12 @@ Cada flor rende um corante, inclusive as flores altas. A cor depende da espécie
 
 A máquina destruída não cai como item. A explosão pode ferir entidades e quebrar blocos próximos. O raio padrão é 3, sem fogo. Ajuste `CONFIG.grinder.explosionRadius` e `CONFIG.grinder.breaksBlocks` em [config.js](EB_behavior_pack/scripts/config.js). O script afasta temporariamente os itens soltos da área, devolve-os após a onda e só então libera o produto e o restante da pilha.
 
+## Pele, Gordura e Núcleo de Golem
+
+Três couros na bancada rendem uma Pele. Para desfazer a receita, coloque uma Pele sozinha e receba três couros. Urso-polar, panda, camelo, cavalo e lobo deixam Pele.
+
+Urso-polar, panda, porco, lhama, bacalhau, salmão, baiacu e peixe tropical deixam Gordura. Asse uma unidade para obter óleo ou use-a como combustível por 80 segundos. Combine gordura, açúcar e linha para obter uma vela e use um corante na vela pronta. O Núcleo de Golem fica disponível no Criativo, ainda sem saque de golens.
+
 ### Óleo
 
 - **Velas.** Ponha uma linha diretamente acima de uma unidade de óleo na bancada para obter uma vela.
@@ -131,7 +159,7 @@ Use a **Sucata** na terra comum ou no bloco de grama para criar **Terra Desolada
 
 ## Pilares da Criação
 
-Monte na vertical uma **Porta** para partir ou uma **Fundação** para voltar. Termine com a **Ponte da Criação**. Entre a base e a Ponte, encaixe quantos Pilares quiser dentro da altura do mundo. Agache para colocar um bloco sobre a Porta. As quatro peças têm bordas de osso e pontos de luz pulsantes. Com Visuais Vibrantes, iluminam o entorno em verde.
+Monte na vertical uma **Porta** para partir ou uma **Fundação** para voltar. Termine com a **Ponte da Criação**. Entre a base e a Ponte, encaixe quantos Pilares quiser dentro da altura do mundo. Agache para colocar um bloco sobre a Porta. O acabamento superior da Ponte ocupa os quatro pixels superiores do bloco. As quatro peças têm bordas de osso e pontos de luz pulsantes. Com Visuais Vibrantes, iluminam o entorno em verde.
 
 ### Viagem pela Porta
 
@@ -176,11 +204,9 @@ Na bancada, use seis blocos de tijolos vermelhos do Nether, dois blocos de cobre
 
 A Fornalha do Diabo (`enormousbedrock:devils_furnace`) trabalha sem combustível. Cada item leva 100 ticks (5 segundos a 20 TPS) a partir da detecção da entrada, verificada a cada 5 ticks. Saída bloqueada pausa a contagem. Trocar o tipo de material ou recarregar o mundo reinicia a contagem do item em andamento e preserva as pilhas.
 
-No perfil Clássico, a grade superior da fornalha usa a entrada à esquerda, o produto acima à direita e a Cinza de Almas abaixo à direita. A chama central acende durante a fundição e apaga quando falta material ou uma saída fica bloqueada. Enquanto trabalha, a fornalha emite duas brasas azuis a cada cinco ticks (oito por segundo a 20 TPS).
+A fornalha usa a grade nativa nos perfis Clássico e Pocket. Da esquerda para a direita, os espaços são entrada, produto, Cinza de Almas e indicador da chama. O quarto espaço é bloqueado. A chama acende durante a fundição e apaga quando falta material ou uma saída fica bloqueada. Enquanto trabalha, a fornalha emite duas brasas azuis a cada cinco ticks (oito por segundo a 20 TPS).
 
-Os três espaços de uso mantêm os índices anteriores. Uma quarta posição bloqueada mostra o ícone da chama acesa ou apagada. Em Pocket ou com a grade original, use os três primeiros espaços na ordem entrada, produto e cinza. O indicador pode aparecer no quarto. A personalização no Clássico depende do número de posições e pode afetar contêineres de quatro espaços de outros pacotes.
-
- O funil de cobre mantém cinco espaços. O Bedrock permite depositar itens fora da receita. Eles ficam disponíveis para retirada e não são processados nem ejetados. Para minerar, basta mirar e quebrar de pé, mesmo com o inventário cheio. O estoque da 4.8.0 e os recipientes invisíveis da 4.8.1 têm migração ao carregar. Se uma posição já estiver ocupada, a pilha anterior cai no local.
+O funil de cobre mantém cinco espaços. O Bedrock permite depositar itens fora da receita. Eles ficam disponíveis para retirada e não são processados nem ejetados. Para minerar, basta mirar e quebrar de pé, mesmo com o inventário cheio. O estoque da 4.8.0 e os recipientes invisíveis da 4.8.1 têm migração ao carregar. Se uma posição já estiver ocupada, a pilha anterior cai no local.
 
 | Entrada | Produto |
 | --- | --- |
@@ -220,7 +246,7 @@ Se a interface continuar ocupada, o jogo envia os efeitos do mod e os prazos no 
 
 Rancor e Coragem do Imperador compartilham o registro em `scripts/lib/status_effects.js`. Sistemas podem consultar `getStatuses(entity)` e a tag `enormousbedrock:ancient_grudge`. São status geridos pelo BP. A API de efeitos nativos não registra novos tipos para a tecla F ou o comando vanilla `/effect`.
 
-Os ícones, faces e texturas quadradas de entidades usam 32×32 pixels. A frente da fornalha usa 16 quadros de 32×32. Os painéis da interface conservam as dimensões próprias.
+A resolução padrão é 32×32 pixels. O Motor segue esse padrão e o Cortador usa 64×64, inclusive nos 32 quadros da serra. Veja a [prévia em perspectiva simulada](tests/previa-maquinas.png). A frente da fornalha usa 16 quadros de 32×32. Os painéis da interface conservam as dimensões próprias.
 
 ### Elixires e idiomas
 
@@ -252,7 +278,7 @@ Execute `python tests/build_test.py` na raiz do projeto. O comando valida os pac
 
 Para atualizar no mesmo mundo, importe diretamente o novo teste.mcaddon. Os UUIDs são preservados e a versão dos dois manifests aumenta. Confira uma única entrada ativa de cada tipo, com a mesma versão no nome do BP e do RP. Se houver duplicatas, feche o mundo e rode `python tests/check_world.py "<pasta do mundo>"` para comparar as listas e cópias locais com o ZIP. Esse diagnóstico é somente leitura.
 
-## Uso das mecânicas na versão 7.22.0
+## Uso das mecânicas na versão 7.25.1
 
 [Prévia dos menus rúnicos](tests/previa-estacoes.png) com dados de exemplo e fonte simulada.
 

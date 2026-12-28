@@ -23,16 +23,13 @@ Registre versão, mudanças e total de features desde o último marco em [CHANGE
 
 ## Entrega para teste in-game
 
-A atualização normal é copiar diretamente o conteúdo de `EB_behavior_pack/` e `EB_resource_pack/` para as pastas de desenvolvimento do Minecraft:
-
-- Behavior packs: `C:\Users\sergy\AppData\Roaming\Minecraft Bedrock\Users\Shared\games\com.mojang\development_behavior_packs\Enormous Bedrock BP\`
-- Resource packs: `C:\Users\sergy\AppData\Roaming\Minecraft Bedrock\Users\Shared\games\com.mojang\development_resource_packs\Enormous Bedrock RP\`
-
-Não gere nem importe `teste.mcaddon`. Preserve UUIDs nos manifests e aumente a versão real antes de copiar.
+A atualização normal é importar o novo teste.mcaddon no mesmo mundo, com UUIDs preservados e versão maior nos dois manifests. Não peça para remover versões anteriores nem recriar o mundo como pré-requisito.
 
 Atualize também os nomes dos headers para `Enormous Bedrock BP vX.Y.Z` e `Enormous Bedrock RP vX.Y.Z`. Reserve a verificação da importação para relatos de conflito. Se o mundo tiver versões duplicadas, use `python tests/check_world.py "<pasta do mundo>"` para diagnóstico sem gravar. Diferencie o conteúdo do ZIP das versões ativas no jogo.
 
-Na resposta, mesmo ultra-curta, inclua versão, resultado da cópia e checklist visível com caixas `- [ ]`. Para cada caso afetado ou pendente, indique a ação e o resultado esperado. Use a rodada rápida de [tests/AUDITORIA.md](tests/AUDITORIA.md) como base. Um link sozinho é insuficiente. Mantenha em aberto o que depende do jogo.
+Antes de pedir teste ou reteste no Minecraft, execute `python tests/build_test.py` na raiz do projeto após a última edição. Se falhar, corrija e repita. Se houver bloqueio, avise que o arquivo anterior está desatualizado.
+
+Na resposta, mesmo ultra-curta, inclua versão, link para o teste.mcaddon atualizado, resultado da validação e checklist visível com caixas `- [ ]`. Para cada caso afetado ou pendente, indique a ação e o resultado esperado. Use a rodada rápida de [tests/AUDITORIA.md](tests/AUDITORIA.md) como base. Um link sozinho é insuficiente. Mantenha em aberto o que depende do jogo.
 
 ## README na mesma entrega
 

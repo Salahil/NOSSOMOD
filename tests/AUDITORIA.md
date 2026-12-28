@@ -85,6 +85,40 @@ Na 3.7.3, as interações com Shift e os inventários funcionaram. A etiqueta do
 
 Na 3.7.4, o usuário confirmou curvas, subidas e descidas com faixa e funil alinhados. Transporte, trava por redstone, sucção e Shift passaram sem erros no log. Funis antigos ainda apresentaram problemas e o inventário mostrou “Desconhecido”. A 4.7.0 mantém o comportamento dessa rodada.
 
+### Retorno da 7.23.0 e rodada da 7.24.0
+
+Na 7.23.0, o usuário confirmou inventário, saque dos animais, três couros para uma Pele, produção de óleo, combustível, velas e coloração. Aprovou as laterais, as animações e o brilho das peças da Criação, com desalinhamento no acabamento superior da Ponte. Não relatou erros no log.
+
+### Retorno da 7.24.0 e rodada da 7.24.1
+
+O usuário confirmou a conversão entre uma Pele e três couros nos dois sentidos, melhora no encaixe da Ponte, orientação, pulsação e luzes do Motor. Relatou falhas de interação, nitidez e materiais do Cortador.
+
+### Retorno da 7.24.1 e rodada da 7.24.2
+
+O usuário confirmou as três entradas, o clique com mão vazia ou ocupada e a nitidez do Motor. A lâmpada continuou acesa mesmo após cinco pós. O item do Cortador apareceu corretamente na mão e no inventário. Na tela faltaram ícones e a textura do bloco ficou borrada.
+
+### Retorno da 7.24.2 e rodada da 7.24.3
+
+O usuário aprovou o sinal do Motor e confirmou que a serra gira. As máquinas tinham texturas com falhas. O cliente fechou ao interagir com o Cortador e a Fornalha do Diabo. Os logs de conteúdo da 7.24.2 não identificaram a causa. As duas interfaces usam mecanismos distintos.
+
+- [ ] Conferir a engrenagem, a grade e as duas iluminações do Motor. A lâmpada deve continuar piscando.
+- [ ] Conferir tampo, lateral inteira e movimento da lâmina do Cortador pelos dois lados.
+- [ ] Abrir e fechar o Cortador várias vezes com a mão vazia e com uma tora. Conferir os ícones com itens vanilla e do mod. Selecionar, cancelar e retirar um corte sem perda de pilhas.
+- [ ] Abrir e fechar a Fornalha do Diabo. Conferir entrada, produto, cinza e indicador na grade nativa. Fundir um ferro bruto e reabrir para conferir o estoque.
+- [ ] Conferir aberturas de funis e trituradores e o log de conteúdo.
+
+### Rodada da 7.25.0
+
+O usuário confirmou ausência de novos erros na 7.24.3 e pediu inventário real. A tela do Cortador usa os controles de inventário e a coleção de itens do contêiner. Os seletores são itens técnicos que o script retira do cursor ou da mochila. A saída é um item normal coberto por uma reserva de madeira. O controlador de receitas do cortador vanilla permanece exclusivo dele.
+
+- [ ] Abrir o Cortador em perfil clássico. Verificar título, entrada, saída, cursor, barra rápida, itens de outros packs e painel esquerdo vazio. Reorganizar a mochila sem fechar a tela.
+- [ ] Inserir três toras, alternar cortes, escolher o mesmo corte para desfazer, retirar oito lajes e fechar. As duas toras restantes devem voltar. Repetir com o inventário cheio e verificar o excedente no chão.
+- [ ] Conferir barcos e jangadas com e sem baú, mosaicos e ausência de barcos no Nether. Com uma tábua, conferir duas lajes. Não deve sobrar seletor na mochila, no chão ou no cursor.
+- [ ] Testar Shift, divisão de pilha, retirada parcial, troca de espécie, saída pelo X e Esc e segundo jogador. Nenhum item de outra pessoa deve ser transferido.
+- [ ] Abrir Fornalha, funis e cortador de pedra. Confirmar as telas originais e o log. Conferir o contato, as três grades, as luzes e a lâmpada piscando no Motor.
+
+Execute `tests/build_machine_tiles.ps1` no Windows PowerShell para desenhar o Motor e gerar o Cortador a partir de `wood cutter exemples.png`. A tela usa o modelo de `resource_pack/ui/stonecutter_screen.json` de bedrock-samples local 1.26.20.4 e a [tela de contêiner da Mojang](https://github.com/Mojang/bedrock-samples/blob/main/resource_pack/ui/data_driven_container_screen.json) da referência mais recente. Veja [minecraft:block_entity](https://learn.microsoft.com/en-us/minecraft/creator/reference/content/blockreference/examples/blockcomponents/minecraftblock_block_entity?view=minecraft-bedrock-stable) e [minecraft:crafting_table](https://learn.microsoft.com/en-us/minecraft/creator/reference/content/blockreference/examples/blockcomponents/minecraftblock_crafting_table?view=minecraft-bedrock-stable). Para reconstruir os ícones e seletores, execute `tests/build_cut_icons.ps1` e `node --experimental-vm-modules tests/build_cut_selectors.mjs`. A simulação não instancia a interface do cliente.
+
 ### Rodada rápida
 
 Na 6.21.0 o usuário confirmou o funcionamento dos cinco usos do óleo, log limpo, escadas aparentemente corretas e repetidor sem travamento ou atraso. As paredes ainda apresentavam aberturas e conexões indevidas.
@@ -172,3 +206,12 @@ Na 4.8.3 o usuário confirmou a textura, a fundição em 5 s e o log limpo. A in
 - [ ] Mana. Verificar barra, +1 por segundo, +1 também com capacete de feiticeiro, +5 por abate e teto inicial de 20.
 
 - [ ] Confirmar desgaste por fogo e imunidade, flechas recuperadas após abate e restauração pelo totem em mundo de teste.
+
+### Rodada da 7.25.1
+
+Consulte a [análise das ferramentas de UI](CORTADOR_UI.md). A 7.25.0 exibiu a grade Pocket de 20 espaços e houve relato de sumiço de madeira.
+
+- [ ] Abrir o Cortador nos dois perfis. Conferir painel à esquerda, entrada, saída, inventário e barra rápida. Se a grade genérica voltar, fechar e verificar o log de conteúdo.
+- [ ] Colocar três toras, fechar sem escolher e contar três toras devolvidas. Repetir com Shift e com inventário cheio.
+- [ ] Alternar receitas e retirar oito lajes. Confirmar duas toras restantes. Retirar duas de quatro tábuas e conferir as outras duas na saída.
+- [ ] Conferir os demais contêineres e as linhas de diagnóstico `[EB Cortador]`.
