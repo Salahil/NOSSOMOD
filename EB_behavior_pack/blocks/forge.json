@@ -1,0 +1,207 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:block": {
+    "description": {
+      "identifier": "enormousbedrock:forge",
+      "menu_category": {
+        "category": "items"
+      },
+      "traits": {
+        "minecraft:placement_direction": {
+          "enabled_states": [
+            "minecraft:cardinal_direction"
+          ],
+          "y_rotation_offset": 180
+        }
+      },
+      "states": {
+        "enormousbedrock:lit": [
+          false,
+          true
+        ]
+      }
+    },
+    "components": {
+      "minecraft:display_name": "tile.enormousbedrock:forge.name",
+      "minecraft:geometry": "geometry.eb_forge",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "eb_forge_side",
+          "render_method": "opaque"
+        },
+        "front": {
+          "texture": "eb_forge_front",
+          "render_method": "opaque"
+        },
+        "bottom": {
+          "texture": "eb_forge_bottom",
+          "render_method": "opaque"
+        },
+        "rim": {
+          "texture": "eb_forge_rim",
+          "render_method": "opaque"
+        },
+        "pit": {
+          "texture": "eb_forge_pit",
+          "render_method": "opaque"
+        },
+        "lining": {
+          "texture": "eb_forge_side",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:light_emission": 0,
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 4
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 12
+      },
+      "minecraft:loot": "loot_tables/blocks/forge.json",
+      "minecraft:selection_box": true,
+      "enormousbedrock:forge": {},
+      "minecraft:collision_box": [
+        {
+          "origin": [
+            -8,
+            0,
+            -8
+          ],
+          "size": [
+            16,
+            11,
+            16
+          ]
+        },
+        {
+          "origin": [
+            -8,
+            11,
+            -8
+          ],
+          "size": [
+            16,
+            5,
+            2
+          ]
+        },
+        {
+          "origin": [
+            -8,
+            11,
+            6
+          ],
+          "size": [
+            16,
+            5,
+            2
+          ]
+        },
+        {
+          "origin": [
+            -8,
+            11,
+            -6
+          ],
+          "size": [
+            2,
+            5,
+            12
+          ]
+        },
+        {
+          "origin": [
+            6,
+            11,
+            -6
+          ],
+          "size": [
+            2,
+            5,
+            12
+          ]
+        }
+      ],
+      "minecraft:tick": {
+        "interval_range": [
+          10,
+          10
+        ],
+        "looping": true
+      }
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              -90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('enormousbedrock:lit') == true",
+        "components": {
+          "minecraft:light_emission": 15,
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "eb_forge_side_lit",
+              "render_method": "opaque"
+            },
+            "front": {
+              "texture": "eb_forge_front_lit",
+              "render_method": "opaque"
+            },
+            "bottom": {
+              "texture": "eb_forge_bottom",
+              "render_method": "opaque"
+            },
+            "rim": {
+              "texture": "eb_forge_rim",
+              "render_method": "opaque"
+            },
+            "pit": {
+              "texture": "eb_forge_pit_lit",
+              "render_method": "opaque"
+            },
+            "lining": {
+              "texture": "eb_forge_side",
+              "render_method": "opaque"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

@@ -85,7 +85,7 @@ function track(entity, retry = true) {
         entity.remove();
         return;
     }
-    if (!shot.reuse && !hasRune(shot.ammo?.item, R.immortal) &&
+    if (!weapon.getDynamicProperty?.("enormousbedrock:temper") && !shot.reuse && !hasRune(shot.ammo?.item, R.immortal) &&
         ![R.tinker,R.noble,R.sorcerer,R.devil,R.emperor].some(rune => hasRune(weapon, rune))) return;
     arrows.set(entity.id, { ...shot, player, hit:false });
     if (hasRune(weapon, R.emperor)) {

@@ -1,0 +1,53 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enormousbedrock:tempered_4_golden_shovel"
+    },
+    "components": {
+      "minecraft:display_name": {
+        "value": "item.enormousbedrock:golden_shovel.name"
+      },
+      "minecraft:icon": "eb_tempered_golden_shovel",
+      "minecraft:max_stack_size": 1,
+      "minecraft:hand_equipped": true,
+      "minecraft:damage": 1,
+      "minecraft:tags": {
+        "tags": [
+          "minecraft:is_tool",
+          "minecraft:is_shovel",
+          "minecraft:gold_tier",
+          "minecraft:digger"
+        ]
+      },
+      "minecraft:durability": {
+        "max_durability": 48
+      },
+      "minecraft:enchantable": {
+        "slot": "shovel",
+        "value": 22
+      },
+      "minecraft:digger": {
+        "use_efficiency": true,
+        "destroy_speeds": [
+          {
+            "block": {
+              "tags": "q.any_tag('minecraft:is_shovel_item_destructible')"
+            },
+            "speed": 24
+          }
+        ]
+      },
+      "minecraft:repairable": {
+        "repair_items": [
+          {
+            "items": [
+              "minecraft:gold_ingot"
+            ],
+            "repair_amount": 12
+          }
+        ]
+      }
+    }
+  }
+}

@@ -55,6 +55,18 @@
     "enormousbedrock:empty_spawner": {
       "textures": "textures/blocks/mob_spawner"
     },
+    "eb_forge_side": { "textures": "textures/blocks/forge_side" },
+    "eb_forge_front": { "textures": "textures/blocks/forge_front" },
+    "eb_forge_pit": { "textures": "textures/blocks/forge_pit" },
+    "eb_forge_bottom": { "textures": "textures/blocks/forge_bottom" },
+    "eb_forge_rim": { "textures": "textures/blocks/forge_rim" },
+    "eb_forge_side_lit": { "textures": "textures/blocks/forge_side_lit" },
+    "eb_forge_front_lit": { "textures": "textures/blocks/forge_front_lit" },
+    "eb_forge_pit_lit": { "textures": "textures/blocks/forge_pit_lit" },
+    "eb_gold_mouth": { "textures": "textures/blocks/gold_mouth" },
+    "eb_gold_hopper": {
+      "textures": "textures/blocks/gold_hopper"
+    },
     "eb_copper_hopper": {
       "textures": "textures/blocks/copper_hopper"
     },

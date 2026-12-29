@@ -1,5 +1,46 @@
 # Enormous Bedrock
 
+## 8.28.0 — Marco das máquinas e da Forja
+
+**Features novas nesta entrega: 0. Acumulado pós-marco: 0.**
+
+- Encerrado o ciclo anterior com sete features. Integra na main o Cortador com inventário nativo, a separação das interfaces, o Motor revisado, o Funil de Ouro e a Forja com têmpera no item original.
+- Inventário técnico de Urgrath e bedrock-mobs em MAPA_MOBS.md. Os modelos ficam para a próxima etapa.
+
+## 7.28.1 — Têmpera no equipamento original
+
+**Features novas nesta entrega: 0. Acumulado pós-marco: 7.**
+
+- Forja mantém o tipo de item, atualiza as descrições e converte réplicas na mochila ao abrir. Bônus de dano de +1/+3/+5 e compensação de desgaste após Inquebrável. Aceleração de mineração suspensa durante a revisão.
+
+## 7.28.0 — Progressão da têmpera
+
+**Features novas nesta entrega: 1. Acumulado pós-marco: 7.**
+
+- Receitas por material e nível, cobrança distribuída entre pilhas e validação da poção de Força. Adicionados dano, defesa, repulsão, durabilidade e mineração sem Pressa.
+- Forja aceita a bigorna intacta e a intermediária. Corrigidos o revestimento das paredes, o ícone do equipamento, os botões e a navegação sem material ou outra peça.
+
+## 7.27.0 — Forja e acabamento do Funil de Ouro
+
+**Features novas nesta entrega: 1. Acumulado pós-marco: 6.**
+
+- Forja com braseiro rebaixado, três animações, dano no interior e controle por baldes. A bancada exige água e bigorna adjacentes para registrar até cinco níveis de têmpera, ainda sem bônus.
+- O Funil de Ouro usa um painel de dois espaços separados e uma textura independente para o interior da boca. A transferência aprovada permanece igual.
+
+## 7.26.0 — Funil de Ouro
+
+**Features novas nesta entrega: 1. Acumulado pós-marco: 5.**
+
+- Funil com seis orientações, textura dourada e inventário nativo com filtro e passagem. Transporta até uma pilha por ciclo entre blocos e mantém a sobra quando falta espaço.
+- Proteção dos espaços do Funil de Ouro no transporte de cobre. A fundição mantém entradas e saídas separadas e os seletores do Cortador ficam isolados.
+
+## 7.25.3 — Fornalha do Diabo e Motor de Redstone
+
+**Features novas nesta entrega: 0. Acumulado pós-marco: 4.**
+
+- Restaurado o painel de fundição em namespace próprio. A tela de quatro espaços compartilha apenas o roteamento com o Cortador de 20 espaços.
+- O Motor usa as quatro faces da arte nova e mapas MERS. Só a grade traseira recebe energia. As outras quatro faces ao redor do eixo mostram a alimentação, preservando os pulsos frontais e o repouso 0 ou 5.
+
 ## 7.25.2 — Correção da interface do Cortador
 
 **Features novas nesta entrega: 0. Acumulado pós-marco: 4.**

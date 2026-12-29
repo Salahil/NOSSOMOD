@@ -1,0 +1,57 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enormousbedrock:tempered_2_copper_pickaxe"
+    },
+    "components": {
+      "minecraft:display_name": {
+        "value": "item.enormousbedrock:copper_pickaxe.name"
+      },
+      "minecraft:icon": "eb_tempered_copper_pickaxe",
+      "minecraft:max_stack_size": 1,
+      "minecraft:hand_equipped": true,
+      "minecraft:damage": 3,
+      "minecraft:tags": {
+        "tags": [
+          "minecraft:is_tool",
+          "minecraft:is_pickaxe",
+          "minecraft:copper_tier",
+          "minecraft:digger"
+        ]
+      },
+      "minecraft:durability": {
+        "max_durability": 285
+      },
+      "minecraft:enchantable": {
+        "slot": "pickaxe",
+        "value": 13
+      },
+      "minecraft:digger": {
+        "use_efficiency": true,
+        "destroy_speeds": [
+          {
+            "block": "minecraft:stone",
+            "speed": 5
+          },
+          {
+            "block": {
+              "tags": "q.any_tag('minecraft:is_pickaxe_item_destructible')"
+            },
+            "speed": 5
+          }
+        ]
+      },
+      "minecraft:repairable": {
+        "repair_items": [
+          {
+            "items": [
+              "minecraft:copper_ingot"
+            ],
+            "repair_amount": 71
+          }
+        ]
+      }
+    }
+  }
+}

@@ -22,6 +22,10 @@
   "enormousbedrock:empty_spawner": {
     "sound": "metal"
   },
+  "enormousbedrock:forge": { "sound": "metal" },
+  "enormousbedrock:gold_hopper": {
+    "sound": "metal"
+  },
   "enormousbedrock:copper_hopper": {
     "sound": "metal"
   },

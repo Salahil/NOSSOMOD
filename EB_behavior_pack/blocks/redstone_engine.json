@@ -41,19 +41,15 @@
       "minecraft:geometry": "minecraft:geometry.full_block",
       "minecraft:material_instances": {
         "*": {
-          "texture": "enormousbedrock:redstone_engine_back",
+          "texture": "enormousbedrock:redstone_engine_off",
           "render_method": "opaque"
         },
         "north": {
           "texture": "enormousbedrock:redstone_engine_front",
           "render_method": "opaque"
         },
-        "east": {
-          "texture": "enormousbedrock:redstone_engine_off",
-          "render_method": "opaque"
-        },
-        "west": {
-          "texture": "enormousbedrock:redstone_engine_off",
+        "south": {
+          "texture": "enormousbedrock:redstone_engine_back",
           "render_method": "opaque"
         }
       },
@@ -111,6 +107,26 @@
         }
       },
       {
+        "condition": "q.block_state('enormousbedrock:phase') != 'idle'",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "enormousbedrock:redstone_engine_on",
+              "render_method": "opaque"
+            },
+            "north": {
+              "texture": "enormousbedrock:redstone_engine_front",
+              "render_method": "opaque"
+            },
+            "south": {
+              "texture": "enormousbedrock:redstone_engine_back",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_emission": 6
+        }
+      },
+      {
         "condition": "q.block_state('enormousbedrock:phase') == 'high'",
         "components": {
           "minecraft:redstone_producer": {
@@ -119,26 +135,7 @@
               "north"
             ],
             "transform_relative": true
-          },
-          "minecraft:material_instances": {
-            "*": {
-              "texture": "enormousbedrock:redstone_engine_back",
-              "render_method": "opaque"
-            },
-            "north": {
-              "texture": "enormousbedrock:redstone_engine_front",
-              "render_method": "opaque"
-            },
-            "east": {
-              "texture": "enormousbedrock:redstone_engine_on",
-              "render_method": "opaque"
-            },
-            "west": {
-              "texture": "enormousbedrock:redstone_engine_on",
-              "render_method": "opaque"
-            }
-          },
-          "minecraft:light_emission": 6
+          }
         }
       },
       {
@@ -150,24 +147,6 @@
               "north"
             ],
             "transform_relative": true
-          },
-          "minecraft:material_instances": {
-            "*": {
-              "texture": "enormousbedrock:redstone_engine_back",
-              "render_method": "opaque"
-            },
-            "north": {
-              "texture": "enormousbedrock:redstone_engine_front",
-              "render_method": "opaque"
-            },
-            "east": {
-              "texture": "enormousbedrock:redstone_engine_on",
-              "render_method": "opaque"
-            },
-            "west": {
-              "texture": "enormousbedrock:redstone_engine_on",
-              "render_method": "opaque"
-            }
           },
           "minecraft:light_emission": 2
         }

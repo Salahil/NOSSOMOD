@@ -1,0 +1,53 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enormousbedrock:tempered_5_diamond_axe"
+    },
+    "components": {
+      "minecraft:display_name": {
+        "value": "item.enormousbedrock:diamond_axe.name"
+      },
+      "minecraft:icon": "eb_tempered_diamond_axe",
+      "minecraft:max_stack_size": 1,
+      "minecraft:hand_equipped": true,
+      "minecraft:damage": 6,
+      "minecraft:tags": {
+        "tags": [
+          "minecraft:is_tool",
+          "minecraft:is_axe",
+          "minecraft:diamond_tier",
+          "minecraft:digger"
+        ]
+      },
+      "minecraft:durability": {
+        "max_durability": 2342
+      },
+      "minecraft:enchantable": {
+        "slot": "axe",
+        "value": 10
+      },
+      "minecraft:digger": {
+        "use_efficiency": true,
+        "destroy_speeds": [
+          {
+            "block": {
+              "tags": "q.any_tag('minecraft:is_axe_item_destructible')"
+            },
+            "speed": 100
+          }
+        ]
+      },
+      "minecraft:repairable": {
+        "repair_items": [
+          {
+            "items": [
+              "minecraft:diamond"
+            ],
+            "repair_amount": 585
+          }
+        ]
+      }
+    }
+  }
+}

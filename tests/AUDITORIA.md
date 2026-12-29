@@ -117,7 +117,7 @@ O usuário confirmou ausência de novos erros na 7.24.3 e pediu inventário real
 - [ ] Testar Shift, divisão de pilha, retirada parcial, troca de espécie, saída pelo X e Esc e segundo jogador. Nenhum item de outra pessoa deve ser transferido.
 - [ ] Abrir Fornalha, funis e cortador de pedra. Confirmar as telas originais e o log. Conferir o contato, as três grades, as luzes e a lâmpada piscando no Motor.
 
-Execute `tests/build_machine_tiles.ps1` no Windows PowerShell para desenhar o Motor e gerar o Cortador a partir de `wood cutter exemples.png`. A tela usa o modelo de `resource_pack/ui/stonecutter_screen.json` de bedrock-samples local 1.26.20.4 e a [tela de contêiner da Mojang](https://github.com/Mojang/bedrock-samples/blob/main/resource_pack/ui/data_driven_container_screen.json) da referência mais recente. Veja [minecraft:block_entity](https://learn.microsoft.com/en-us/minecraft/creator/reference/content/blockreference/examples/blockcomponents/minecraftblock_block_entity?view=minecraft-bedrock-stable) e [minecraft:crafting_table](https://learn.microsoft.com/en-us/minecraft/creator/reference/content/blockreference/examples/blockcomponents/minecraftblock_crafting_table?view=minecraft-bedrock-stable). Para reconstruir os ícones e seletores, execute `tests/build_cut_icons.ps1` e `node --experimental-vm-modules tests/build_cut_selectors.mjs`. A simulação não instancia a interface do cliente.
+Execute `tests/build_machine_tiles.ps1` no Windows PowerShell para compilar o Motor e seus mapas MERS de `redstone engine new exemples.png` e o Cortador de `wood cutter exemples.png`. A tela usa o modelo de `resource_pack/ui/stonecutter_screen.json` de bedrock-samples local 1.26.20.4 e a [tela de contêiner da Mojang](https://github.com/Mojang/bedrock-samples/blob/main/resource_pack/ui/data_driven_container_screen.json) da referência mais recente. Veja [minecraft:block_entity](https://learn.microsoft.com/en-us/minecraft/creator/reference/content/blockreference/examples/blockcomponents/minecraftblock_block_entity?view=minecraft-bedrock-stable) e [minecraft:crafting_table](https://learn.microsoft.com/en-us/minecraft/creator/reference/content/blockreference/examples/blockcomponents/minecraftblock_crafting_table?view=minecraft-bedrock-stable). Para reconstruir os ícones e seletores, execute `tests/build_cut_icons.ps1` e `node --experimental-vm-modules tests/build_cut_selectors.mjs`. A simulação não instancia a interface do cliente.
 
 ### Rodada rápida
 
@@ -219,3 +219,37 @@ Consulte a [análise das ferramentas de UI](CORTADOR_UI.md). A 7.25.0 exibiu a g
 ### Rodada da 7.25.2
 
 [Testes executados no cliente Windows 26.71](CORTADOR_UI.md). Repetir a rodada da 7.25.1 com o pacote de entrega. Conferir a devolução de ferro na entrada e de madeira na saída. Conferir a seleção de lajes, retirada de oito unidades e retorno de duas toras sem outra interação. O perfil Pocket e a coexistência com outros contêineres personalizados de 20 espaços precisam de avaliação separada.
+
+### Rodada da 7.25.3
+
+- [ ] Alternar entre Fornalha, Cortador, Funil e Triturador nos perfis Clássico e Pocket. Conferir rótulos da Fornalha, chama central durante a fundição, produto e cinza à direita, estoque ao reabrir e ausência de telas sobrepostas ou erros de log.
+- [ ] Usar Shift+clique com três toras, retirar oito lajes e fechar. Duas toras devem voltar de imediato.
+- [ ] Alimentar uma face por vez em repouso zero. Só a grade traseira inicia os pulsos e acende as quatro faces. Conferir emissão vermelha da grade e da frente com Visuais Vibrantes, mesmo em repouso 0 e 5.
+
+### Rodada da 7.26.0
+
+O jogador confirmou a alternância e o funcionamento das duas estações e aprovou a iluminação e a textura do motor na 7.25.3. A textura do Funil de Ouro pode ser regenerada com tests/build_gold_hopper.ps1.
+
+- [ ] Fabricar com cinco barras de ouro e um baú. Posicionar nas seis faces e verificar se o bico encosta no destino e a boca aponta para a origem.
+- [ ] Colocar ferro e terra na origem e ferro no chão. Sem filtro nada passa. Com uma amostra de ferro à esquerda, uma pilha de 64 deve passar e o item solto deve ficar no chão.
+- [ ] Deixar espaço para três unidades no destino. Conferir 61 à direita, remover o filtro, liberar o destino e recolocar o filtro. A sobra só deve sair após a reposição.
+- [ ] Conferir a amostra após reabrir e após conectar funis de cobre e de ouro. Validar a interação com funis vanilla e a quebra com estoque. Conferir log e as telas da Fornalha e do Cortador.
+
+### Rodada da 7.27.0
+
+O usuário aprovou a orientação, a filtragem e a transferência da 7.26.0. A fabricação ficou para revisão futura. Gere os recursos da Forja com tests/build_forge.ps1 usando forge exemples.png.
+
+- [ ] Abrir Funil de Ouro, Fornalha e Cortador em sequência. Verificar filtro separado da passagem, miolo dourado sem faixas laterais e painéis correspondentes.
+- [ ] Dar a Forja, colocar apagada e testar baldes, colisão e dano. Conferir a animação nos três pontos, a borda segura e a ausência de calor após apagar.
+- [ ] Conferir diagonais, água incompleta e Bigorna Rachada. Validar água cheia com Bigorna comum e Danificada. Usar uma unidade por nível e preservar a peça no limite V.
+- [ ] Reabrir o mundo e conferir descrição da peça, runas, encantamentos e combustível. Verificar log e menus de viagem e runas.
+
+### Rodada da 7.28.0
+
+O jogador aprovou Funil de Ouro, Cortador e Fornalha. As ferramentas são geradas por tests/build_tempered_tools.py. As texturas e os controles da Forja são gerados por tests/build_forge.ps1.
+
+- [ ] Conferir revestimento interno e externo da Forja apagada e acesa. Testar as três bigornas. A mais desgastada deve ser recusada.
+- [ ] Sem equipamentos, com um equipamento e com materiais insuficientes, clicar nas setas e na ação. Conferir ícone, preços e fechamento por X e Esc.
+- [ ] Conferir custos I a V, poção de Força, pilhas divididas, preservação de encantamentos, nome e runas.
+- [ ] Comparar dano e repulsão, tridente arremessado, armaduras de jogador e cavalo, desgaste e barra de durabilidade. Conferir velocidade original na picareta V, queda de itens e usos secundários. Comparar Afiação, Inquebrável e Proteção com e sem têmpera. Abrir a Forja com réplicas antigas na mochila e conferir a conversão.
+- [ ] Verificar log de conteúdo, telas de viagem, rúnicas, Cortador, Fornalha e Funil de Ouro.

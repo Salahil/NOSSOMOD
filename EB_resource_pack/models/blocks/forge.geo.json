@@ -1,0 +1,343 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.eb_forge",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 2,
+        "visible_bounds_height": 2,
+        "visible_bounds_offset": [
+          0,
+          0.5,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "forge",
+          "pivot": [
+            0,
+            8,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8,
+                0,
+                -8
+              ],
+              "size": [
+                16,
+                11,
+                16
+              ],
+              "uv": {
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    64,
+                    64
+                  ],
+                  "material_instance": "bottom"
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    64,
+                    64
+                  ],
+                  "material_instance": "pit"
+                },
+                "north": {
+                  "uv": [
+                    0,
+                    20
+                  ],
+                  "uv_size": [
+                    64,
+                    44
+                  ],
+                  "material_instance": "front"
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    20
+                  ],
+                  "uv_size": [
+                    64,
+                    44
+                  ],
+                  "material_instance": "*"
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    20
+                  ],
+                  "uv_size": [
+                    64,
+                    44
+                  ],
+                  "material_instance": "*"
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    20
+                  ],
+                  "uv_size": [
+                    64,
+                    44
+                  ],
+                  "material_instance": "*"
+                }
+              }
+            },
+            {
+              "origin": [
+                -8,
+                11,
+                -8
+              ],
+              "size": [
+                16,
+                5,
+                2
+              ],
+              "uv": {
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    64,
+                    8
+                  ],
+                  "material_instance": "rim"
+                },
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    64,
+                    20
+                  ],
+                  "material_instance": "front"
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    8,
+                    20
+                  ],
+                  "material_instance": "*"
+                },
+                "east": {
+                  "uv": [
+                    56,
+                    0
+                  ],
+                  "uv_size": [
+                    8,
+                    20
+                  ],
+                  "material_instance": "*"
+                },
+                "south": {
+                  "uv": [
+                    8,
+                    33
+                  ],
+                  "uv_size": [
+                    48,
+                    20
+                  ],
+                  "material_instance": "lining"
+                }
+              }
+            },
+            {
+              "origin": [
+                -8,
+                11,
+                6
+              ],
+              "size": [
+                16,
+                5,
+                2
+              ],
+              "uv": {
+                "up": {
+                  "uv": [
+                    0,
+                    56
+                  ],
+                  "uv_size": [
+                    64,
+                    8
+                  ],
+                  "material_instance": "rim"
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    64,
+                    20
+                  ],
+                  "material_instance": "*"
+                },
+                "west": {
+                  "uv": [
+                    56,
+                    0
+                  ],
+                  "uv_size": [
+                    8,
+                    20
+                  ],
+                  "material_instance": "*"
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    8,
+                    20
+                  ],
+                  "material_instance": "*"
+                },
+                "north": {
+                  "uv": [
+                    8,
+                    33
+                  ],
+                  "uv_size": [
+                    48,
+                    20
+                  ],
+                  "material_instance": "lining"
+                }
+              }
+            },
+            {
+              "origin": [
+                -8,
+                11,
+                -6
+              ],
+              "size": [
+                2,
+                5,
+                12
+              ],
+              "uv": {
+                "up": {
+                  "uv": [
+                    0,
+                    8
+                  ],
+                  "uv_size": [
+                    8,
+                    48
+                  ],
+                  "material_instance": "rim"
+                },
+                "west": {
+                  "uv": [
+                    8,
+                    33
+                  ],
+                  "uv_size": [
+                    48,
+                    20
+                  ],
+                  "material_instance": "lining"
+                },
+                "east": {
+                  "uv": [
+                    8,
+                    0
+                  ],
+                  "uv_size": [
+                    48,
+                    20
+                  ],
+                  "material_instance": "*"
+                }
+              }
+            },
+            {
+              "origin": [
+                6,
+                11,
+                -6
+              ],
+              "size": [
+                2,
+                5,
+                12
+              ],
+              "uv": {
+                "up": {
+                  "uv": [
+                    56,
+                    8
+                  ],
+                  "uv_size": [
+                    8,
+                    48
+                  ],
+                  "material_instance": "rim"
+                },
+                "east": {
+                  "uv": [
+                    8,
+                    33
+                  ],
+                  "uv_size": [
+                    48,
+                    20
+                  ],
+                  "material_instance": "lining"
+                },
+                "west": {
+                  "uv": [
+                    8,
+                    0
+                  ],
+                  "uv_size": [
+                    48,
+                    20
+                  ],
+                  "material_instance": "*"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -758,7 +758,7 @@ test('estações usam telas próprias sem substituir a rolagem compartilhada',()
   assert.equal(ui.long_form_scrolling_content,undefined);
   const hide=ui.long_form.modifications[0].value[1].source_property_name;
   assert.ok(hide.startsWith('(not '));
-  const titles=['§0EB:R','§0EB:A','§0EB:E','§0EB:G','§0EB:T'];
+  const titles=['§0EB:R','§0EB:A','§0EB:E','§0EB:G','§0EB:T','§0EB:F'];
   assert.equal(ui.eb_root.controls.length,titles.length);
   for(const [i,entry] of ui.eb_root.controls.entries()){
     const frame=Object.values(entry)[0],expr=frame.bindings[1].source_property_name;
@@ -894,7 +894,7 @@ test('todas as referências locais da UI têm definição e as duas estações r
   const references=[...JSON.stringify(ui).matchAll(/server_form[.]([a-z_]+)/g)].map(m=>m[1]);
   assert.ok(references.length>=10);
   for(const id of references)assert.ok(ids.has(id),id);
-  const sources=['runes','rune_altar'].map(name=>readFileSync(new URL('scripts/systems/crafting/'+name+'.js',bp),'utf8')).join(' ');
+  const sources=['runes','rune_altar','forge'].map(name=>readFileSync(new URL('scripts/systems/crafting/'+name+'.js',bp),'utf8')).join(' ');
   const status=readFileSync(new URL('scripts/lib/status_effects.js',bp),'utf8');
   for(const entry of ui.eb_root.controls){
     const title=Object.values(entry)[0].bindings[1].source_property_name.split("'")[1];
@@ -1632,18 +1632,30 @@ test('migração 4.8.0 ocorre uma vez e entrada inválida permanece intacta sem 
   assert.equal(slots[0],invalid);assert.equal(drops.length,0);
 });
 
-test('fornalha usa os quatro espaços nativos, sem sobrepor a grade de contêineres',()=>{
-  const files=readdirSync(new URL('ui/',rp),{recursive:true});
-  assert.ok(!files.includes('eb_container_routes.json'));
-  const defs=jsonAt(rp,'ui/_ui_defs.json');
-  assert.deepEqual(defs.ui_defs,['ui/eb_wood_cutter.json']);
+test('fornalha isola o painel de quatro espaços sem substituir a grade comum',()=>{
   const patch=jsonAt(rp,'ui/data_driven_container_screen.json');
-  assert.doesNotMatch(JSON.stringify([patch,jsonAt(rp,defs.ui_defs[0])]),
-    /furnace|item_grid|panel_top_half|\$container_size = 4\b/);
-  assert.ok(!patch.screen && !patch.container_grid_item);
-  assert.equal(jsonAt(rp,'ui/server_form.json').eb_furnace,undefined);
-  const inv=jsonAt(bp,'blocks/devils_furnace.json')['minecraft:block'].components['minecraft:block_entity'];
-  assert.equal(inv.container.slot_count,4);
+  const ui=jsonAt(rp,'ui/eb_devils_furnace.json');
+  assert.ok(jsonAt(rp,'ui/_ui_defs.json').ui_defs.includes('ui/eb_devils_furnace.json'));
+  assert.ok(!patch.screen && !patch.container_grid_item && !patch.item_grid && !patch.panel_top_half);
+  assert.doesNotMatch(JSON.stringify(ui),/eb_wood_cutter/);
+  assert.doesNotMatch(JSON.stringify(jsonAt(rp,'ui/eb_wood_cutter.json')),/eb_devils_furnace/);
+  assert.equal(patch.desktop_panel.$eb_is_kiln,'($container_size = 4)');
+  assert.equal(patch.pocket_panel['$eb_is_kiln|default'],false);
+  assert.deepEqual(patch.pocket_panel.variables[1],{requires:'($container_size = 4)',$eb_is_kiln:true});
+  for(const panel of ['desktop_panel','pocket_panel']){
+    const controls=patch[panel].modifications[0].value;
+    assert.equal(controls.length,3);
+    const ref='eb_kiln@eb_devils_furnace.'+(panel==='desktop_panel'?'desktop':'workspace');
+    assert.equal(controls[1][ref].ignored,'(not $eb_is_kiln)');
+  }
+  const items=ui.smelting.controls.map(row=>Object.values(row)[0]).filter(c=>c.collection_name==='container_items');
+  assert.deepEqual(items.map(c=>Object.values(c.controls[0])[0].collection_index),[0,1,2,3]);
+  assert.ok(items[3].controls[0]['icon@common.item_renderer']);
+  for(const file of readdirSync(new URL('blocks/',bp)).filter(f=>f.endsWith('.json'))){
+    const slots=jsonAt(bp,'blocks/'+file)['minecraft:block'].components['minecraft:block_entity']?.container?.slot_count;
+    assert.equal(slots===4,file==='devils_furnace.json',file);
+    assert.equal(slots===20,file==='wood_cutter.json',file);
+  }
 });
 
 test('funil usa colisão do modelo e inventário de bloco em todas as variantes',()=>{
@@ -1815,6 +1827,9 @@ test('três idiomas sem duplicatas, valores vazios ou referências ausentes',()=
   const source=files.map(path=>readFileSync(new URL('scripts/'+path.replaceAll('\\','/'),bp),'utf8')).join('\n')
     +JSON.stringify(jsonAt(rp,'ui/server_form.json'));
   for(const [,key] of source.matchAll(/"(eb\.[a-z_.]+)"/g)) if(!key.endsWith('.')) assert.ok(keys.includes(key),key);
+  for(let rank=1;rank<=5;rank++) assert.ok(keys.includes('eb.forge.rank'+rank));
+  for(const id of ['damage1','damage3','damage5','wear50','wear100','resist5','resist20','physical','ranged','push1','push2'])
+    assert.ok(keys.includes('eb.forge.bonus.'+id));
   for(const rune of Object.values(CONFIG.runes)) for(const prefix of ['eb.rune.','eb.lore.'])
     assert.ok(keys.includes(prefix+rune.id.split(':')[1]));
 });
@@ -1882,6 +1897,7 @@ test('funil acima não suga nem cinza nem entrada da fornalha',async()=>{
 
 test('dimensões de cada atlas e número de quadros por animação',()=>{
   const frames=new Map([['textures/blocks/devils_furnace_flame',16],['textures/blocks/wood_cutter_spin',32]]);
+  for(const face of ['front','side','pit'])frames.set('textures/blocks/forge_'+face+'_fire',16);
   const animations=jsonAt(rp,'textures/flipbook_textures.json');
   for(const name of ['grinder','powerful_grinder']){
     const anim=animations.find(a=>a.atlas_tile===name+'_active');
@@ -1917,7 +1933,8 @@ test('dimensões de cada atlas e número de quadros por animação',()=>{
     const folder=new URL('textures/'+dir+'/',rp);
     for(const file of readdirSync(folder).filter(f=>f.endsWith('.png'))){
       const pic=readFileSync(new URL(file,folder));
-      const size=dir==='blocks' && file.startsWith('wood_cutter_') ? 64 : 32;
+      const size=dir!=='blocks' ? 32 : file.startsWith('redstone_engine_') ? 128 :
+        /^(wood_cutter_|forge_)/.test(file) ? 64 : 32;
       assert.equal(pic.readUInt32BE(16),size,file);
       const key='textures/'+dir+'/'+file.slice(0,-4);
       assert.equal(pic.readUInt32BE(20),size*(frames.get(key)??1),file);
@@ -3429,7 +3446,36 @@ test('uma pele reverte os três couros e a Ponte mantém 16 unidades com acabame
   }
 });
 
-test('motor pulsa pelas três grades e conserva o repouso escolhido',async()=>{
+test('motor mantém o brilho da frente e da grade e troca as quatro luzes em conjunto',()=>{
+  const def=jsonAt(bp,'blocks/redstone_engine.json')['minecraft:block'];
+  const variants=[def,...def.permutations].filter(v=>v.components['minecraft:material_instances']);
+  assert.equal(variants.length,2);
+  assert.match(variants[1].condition,/phase'\) != 'idle'/);
+  for(const [index,v] of variants.entries()){
+    const mat=v.components['minecraft:material_instances'];
+    assert.deepEqual(Object.keys(mat).sort(),['*','north','south']);
+    assert.equal(mat.north.texture,'enormousbedrock:redstone_engine_front');
+    assert.equal(mat.south.texture,'enormousbedrock:redstone_engine_back');
+    assert.equal(mat['*'].texture,'enormousbedrock:redstone_engine_'+(index?'on':'off'));
+  }
+  for(const face of ['front','back','on','off']){
+    const stem='redstone_engine_'+face, path='textures/blocks/'+stem;
+    const set=jsonAt(rp,path+'.texture_set.json')['minecraft:texture_set'];
+    assert.equal(set.color,stem);
+    assert.equal(set.metalness_emissive_roughness_subsurface,stem+'_mers');
+    const png=readFileSync(new URL(path+'.png',rp));
+    const map=readFileSync(new URL(path+'_mers.tga',rp));
+    assert.equal(map[16],32);
+    assert.equal(map.readUInt16LE(12),png.readUInt32BE(16));
+    assert.equal(map.readUInt16LE(14),png.readUInt32BE(20));
+    assert.equal(map.length,18+4*128*128);
+    const lit=map.subarray(18).filter((b,i)=>i%4===1 && b>0).length;
+    assert.equal(lit>0,face!=='off');
+    assert.ok(lit<128*128/2);
+  }
+});
+
+test('motor pulsa só pela grade traseira e conserva o repouso escolhido',async()=>{
   const f=await load('systems/world/redstone_engine.js');
   const name='enormousbedrock:redstone_engine', phase='enormousbedrock:phase', standby='enormousbedrock:standby';
   const def=jsonAt(bp,'blocks/redstone_engine.json')['minecraft:block'];
@@ -3473,7 +3519,7 @@ test('motor pulsa pelas três grades e conserva o repouso escolhido',async()=>{
     for(const y of [63,65]){
       const lever=f.put('minecraft:lever',0,y,0);
       lever.permutation.getState=()=>true;
-      assert.deepEqual([step(),step()],['high','low']);
+      assert.deepEqual([step(),step()],['idle','idle']);
       lever.permutation.getState=()=>false;
       assert.equal(step(),'idle');
     }
@@ -3562,7 +3608,7 @@ test('o cortador usa o inventário do jogo e os 20 índices de uma única coleç
     const [[ref,control]]=Object.entries(change.value[0]);
     assert.equal(control.ignored,'(not $eb_is_cutter)');
     assert.ok(ref.includes('@'+ui.namespace+'.') && ui[ref.split('.')[1]]);
-    for(const name of hidden)assert.equal(patch[panel+'/'+name].ignored,'$eb_is_cutter');
+    for(const name of hidden)assert.equal(patch[panel+'/'+name].ignored,'($eb_is_cutter or $eb_is_kiln or $eb_is_gold)');
   }
   const slots=ui.eb_slots.controls.map(row=>Object.values(row)[0]);
   assert.equal(ui.eb_slots.collection_name,'container_items');
@@ -3775,4 +3821,366 @@ test('um item estranho no painel de cortes volta intacto e o cursor comum perman
   assert.equal(f.components.cursor_inventory.item,item);
   f.close();
   assert.equal(f.components.cursor_inventory.item,item);
+});
+
+const goldId='enormousbedrock:gold_hopper';
+async function goldLine(face='up',dx=0,dy=1,dz=0){
+  const f=await load('systems/world/gold_hopper.js');
+  let tick;
+  f.emit('system.startup',{blockComponentRegistry:{registerCustomComponent(id,h){
+    assert.equal(id,'enormousbedrock:gold_flow');tick=h.onTick;
+  }}});
+  function chest(id,n,x,y,z){
+    const block=f.put(id,x,64+y,z);
+    const slots=Array(n);
+    const container={size:n,getItem:i=>slots[i],setItem:(i,v)=>slots[i]=v,
+      moveItem(i,j,to){assert.ok(!to.getItem(j));to.setItem(j,slots[i]);slots[i]=undefined;},
+      transferItem(i,to){
+        const item=slots[i];
+        for(let j=0;j<to.size;j++){
+          const old=to.getItem(j);
+          if(!old)return this.moveItem(i,j,to);
+          if(!old.isStackableWith(item))continue;
+          const count=Math.min(old.maxAmount-old.amount,item.amount);
+          old.amount+=count;
+          if(item.amount===count){slots[i]=undefined;return;}
+          item.amount-=count;
+        }
+        return item;
+      }};
+    block.getComponent=k=>k==='minecraft:inventory'?{container}:undefined;
+    block.permutation.getState=()=>face;
+    return {block,slots};
+  }
+  const hopper=chest(goldId,2,0,0,0),src=chest('minecraft:chest',4,dx,dy,dz),dst=chest('minecraft:barrel',2,-dx,-dy,-dz);
+  f.dim.getEntities=()=>assert.fail('não buscar itens no chão');
+  return {f,hopper,src,dst,tick:()=>tick({block:hopper.block}),iron:(n=1)=>new f.ItemStack('minecraft:iron_ingot',n)};
+}
+
+test('ouro gira o corpo inteiro e conduz 64 itens da boca ao bico nas seis faces',async()=>{
+  const def=jsonAt(bp,'blocks/gold_hopper.json')['minecraft:block'];
+  const c=def.components;
+  assert.equal(c['minecraft:block_entity'].container.slot_count,2);
+  assert.equal(c['minecraft:geometry'],'geometry.eb_gold_hopper');
+  assert.deepEqual(c['minecraft:collision_box'],jsonAt(bp,'blocks/copper_hopper.json')['minecraft:block'].components['minecraft:collision_box']);
+  for(const [face,x,y,z] of [['up',0,1,0],['down',0,-1,0],['east',1,0,0],['west',-1,0,0],['north',0,0,-1],['south',0,0,1]]){
+    const perm=def.permutations.find(p=>p.condition.endsWith("'"+face+"'"));
+    const [rx,ry,rz]=(perm?.components['minecraft:transformation'].rotation??[0,0,0]).map(a=>a*Math.PI/180);
+    assert.equal(ry,0);
+    assert.deepEqual([-Math.sin(rz),Math.cos(rx)*Math.cos(rz),Math.sin(rx)].map(v=>Math.round(v)||0),[-x||0,-y||0,-z||0]);
+    const {f,hopper,src,dst,tick,iron}=await goldLine(face,x,y,z);
+    src.slots[0]=new f.ItemStack('minecraft:dirt',32);
+    const stack=src.slots[2]=iron(64);stack.nameTag='A';
+    tick();assert.equal(src.slots[2],stack);
+    const sample=hopper.slots[0]=iron();
+    tick();assert.equal(dst.slots[0],stack);assert.equal(stack.amount,64);
+    assert.equal(src.slots[2],undefined);assert.equal(src.slots[0].amount,32);
+    assert.equal(hopper.slots[0],sample);assert.equal(hopper.slots[1],undefined);
+  }
+});
+
+test('ouro conserva a sobra, pausa sem amostra ou com outro filtro e ignora itens soltos',async()=>{
+  const {f,hopper,src,dst,tick,iron}=await goldLine();
+  src.block.getComponent=()=>undefined;
+  hopper.slots[0]=iron();tick();
+  hopper.slots[1]=iron(64);dst.slots[0]=iron(61);dst.slots[1]=iron(64);
+  tick();assert.equal(hopper.slots[1].amount,61);
+  tick();assert.equal(hopper.slots[1].amount,61);
+  dst.slots[1]=undefined;
+  hopper.slots[0]=undefined;tick();
+  hopper.slots[0]=new f.ItemStack('minecraft:dirt');tick();
+  assert.equal(dst.slots[1],undefined);
+  hopper.slots[0]=iron();tick();assert.equal(dst.slots[1].amount,61);
+});
+
+test('ouro em série respeita sentido e os dois filtros, sem roubar amostras',async()=>{
+  const {hopper,src,dst,tick,iron}=await goldLine();
+  src.block.typeId=dst.block.typeId=goldId;
+  src.slots[0]=iron();hopper.slots[0]=iron();tick();
+  assert.equal(src.slots[0].amount,1);assert.equal(hopper.slots[1],undefined);
+  hopper.slots[1]=iron(64);tick();assert.equal(dst.slots[0],undefined);
+  dst.slots[0]=iron();dst.block.permutation.getState=()=>'west';tick();
+  assert.equal(dst.slots[1],undefined);
+  dst.block.permutation.getState=()=>'up';tick();
+  assert.equal(dst.slots[0].amount,1);assert.equal(dst.slots[1].amount,64);
+});
+
+test('ouro preserva a chama, a entrada da fornalha e os seletores do cortador',async()=>{
+  const {hopper,src,dst,tick,iron}=await goldLine();
+  hopper.slots[0]=iron();src.block.typeId='enormousbedrock:devils_furnace';
+  src.slots[0]=iron();src.slots[3]=iron();tick();
+  assert.equal(dst.slots[0],undefined);
+  dst.block.typeId='enormousbedrock:wood_cutter';
+  src.slots[1]=iron(32);tick();assert.equal(hopper.slots[1].amount,32);
+  assert.equal(dst.slots[0],undefined);
+  dst.block.typeId='enormousbedrock:devils_furnace';tick();
+  assert.equal(dst.slots[0].amount,32);assert.equal(dst.slots[1],undefined);
+});
+
+test('funil de cobre não preenche nem extrai o filtro de ouro',async()=>{
+  const f=await farm('enormousbedrock:waxed_copper_hopper');
+  f.source.typeId=f.target.typeId=goldId;
+  f.input[0]=new f.ItemStack('minecraft:iron_ingot');
+  f.tick();assert.equal(f.input[0].amount,1);
+  f.slots[0]=new f.ItemStack('minecraft:stone',8);
+  f.tick();assert.equal(f.slots[0].amount,8);assert.equal(f.output[0],undefined);
+});
+
+test('ouro separa os dois controles e reserva outra textura para o interior',()=>{
+  const route=jsonAt(rp,'ui/data_driven_container_screen.json');
+  assert.equal(route.desktop_panel.$eb_is_gold,'($container_size = 2)');
+  assert.equal(route.pocket_panel.variables[2].requires,route.desktop_panel.$eb_is_gold);
+  const ui=jsonAt(rp,'ui/eb_gold_hopper.json');
+  const [a,b]=ui.transport.controls.map(c=>Object.values(c)[0]);
+  assert.ok(b.offset[0]-a.offset[0]>=54);
+  assert.deepEqual([a,b].map(s=>s.controls[0]['item@common.container_item'].collection_index),[0,1]);
+  const cubes=jsonAt(rp,'models/blocks/gold_hopper.geo.json')['minecraft:geometry'][0].bones[0].cubes;
+  for(const [i,side] of ['south','north','east','west','down'].entries())
+    assert.equal(cubes[i].uv[side].material_instance,'mouth');
+});
+
+async function smithy(){
+  const f=await load('systems/crafting/forge.js');
+  const block=f.put('enormousbedrock:forge');
+  const water=f.put('minecraft:cauldron',0,64,-1);
+  const anvil=f.put('minecraft:anvil',1);
+  water.states={fill_level:6,cauldron_liquid:'water'};
+  water.permutation.getState=k=>water.states[k];
+  block.lit=true;
+  block.permutation.getState=()=>block.lit;
+  block.permutation.withState=(k,v)=>({k,v});
+  block.setPermutation=({v})=>block.lit=v;
+  f.dim.playSound=()=>{};
+  f.items[0]=new f.ItemStack('minecraft:iron_sword');
+  f.items[1]=new f.ItemStack('minecraft:iron_ingot',6);
+  f.items[4]=new f.ItemStack('enormousbedrock:oil',8);
+  f.player.selectedSlotIndex=0;
+  let tick;
+  f.emit('system.startup',{blockComponentRegistry:{registerCustomComponent(id,h){tick=()=>h.onTick({block});}}});
+  async function use(...answers){
+    f.player.answers=answers.map(selection=>({selection}));
+    const event={block,player:f.player,itemStack:f.items[f.player.selectedSlotIndex],isFirstEvent:true};
+    f.emit('before.playerInteractWithBlock',event);assert.ok(event.cancel);await f.flush();
+  }
+  return {...f,block,water,anvil,tick,use};
+}
+
+test('forja grava cinco níveis com receitas distintas preservando nome, runas, água e fogo',async()=>{
+  const f=await smithy();
+  f.items[0].nameTag='Aço';f.items[0].setLore(['Runa']);
+  for(const id of ['minecraft:iron_block','minecraft:resin_clump','minecraft:raw_iron_block',
+      'enormousbedrock:ancient_grudge_potion','minecraft:crying_obsidian','minecraft:amethyst_block'])
+    f.items.push(new f.ItemStack(id,id.endsWith('iron_block')||id.endsWith('potion') ? 2 : 1));
+  await f.use(2,2,2,2,2,2,7);
+  assert.equal(f.items[0].getDynamicProperty('enormousbedrock:temper'),5);
+  assert.equal(f.items[1].amount,2);
+  assert.equal(f.items[4],undefined);
+  assert.equal(f.items[0].nameTag,'Aço');
+  assert.equal(f.items[0].lore.length,5);
+  assert.equal(f.items[0].typeId,'minecraft:iron_sword');
+  assert.equal(f.items[0].lore[0],'Runa');
+  assert.equal(f.items[0].lore[1].translate,'eb.forge.rank5');
+  assert.equal(f.block.lit,true);assert.equal(f.water.states.fill_level,6);
+  assert.equal(f.screens[0].heading,'§0EB:F');
+  assert.equal(f.screens[0].buttons.length,8);
+});
+
+test('forja exige as faces adjacentes, água cheia, lava e bigorna válida ao confirmar',async()=>{
+  const f=await smithy();
+  f.anvil.typeId='minecraft:damaged_anvil';await f.use(2);
+  f.anvil.typeId='minecraft:air';f.put('minecraft:anvil',1,64,1);await f.use(2);
+  f.anvil.typeId='minecraft:chipped_anvil';
+  f.water.states.fill_level=5;await f.use(2);
+  f.water.states.fill_level=6;f.water.states.cauldron_liquid='lava';await f.use(2);
+  f.water.states.cauldron_liquid='water';f.block.lit=false;await f.use(2);
+  assert.equal(f.items[1].amount,6);
+  f.block.lit=true;await f.use(2,7);
+  assert.equal(f.items[1].amount,5);
+  f.player.answers=[];
+  const original=f.ActionFormData.prototype.show;
+  f.ActionFormData.prototype.show=function(){f.water.states.fill_level=1;return original.call(this);};
+  await f.use(2,7);assert.equal(f.items[1].amount,5);
+});
+
+test('forja troca baldes e só queima pés no interior aceso',async()=>{
+  const f=await smithy();
+  const hits=[];
+  const mob={isValid:true,typeId:'minecraft:pig',location:{x:.5,y:64.69,z:.5},
+    getComponent:()=>true,applyDamage:(n,c)=>hits.push([n,c.cause]),setOnFire:n=>hits.push(n)};
+  f.dim.getEntities=()=>[mob];
+  f.items[0]=new f.ItemStack('minecraft:water_bucket');await f.use();
+  assert.equal(f.items[0].typeId,'minecraft:bucket');f.tick();assert.equal(hits.length,0);
+  f.items[0]=new f.ItemStack('minecraft:lava_bucket');await f.use();
+  assert.equal(f.items[0].typeId,'minecraft:bucket');
+  mob.location.y=65;f.tick();mob.location.y=64.69;mob.location.x=.05;f.tick();
+  assert.equal(hits.length,0);mob.location.x=.5;f.tick();assert.deepEqual(hits,[[4,'lava'],8]);
+});
+
+test('forja navega pela mochila e cobra só o material da peça selecionada',async()=>{
+  const f=await smithy();
+  f.items[2]=new f.ItemStack('minecraft:diamond_chestplate');
+  await f.use(1,2);assert.equal(f.items[1].amount,6);
+  f.items[3]=new f.ItemStack('minecraft:diamond');await f.use(1,2,7);
+  assert.equal(f.items[3],undefined);assert.equal(f.items[2].getDynamicProperty('enormousbedrock:temper'),1);
+  assert.equal(f.items[0].getDynamicProperty('enormousbedrock:temper'),undefined);
+});
+
+test('forja não fecha por falta de material ou de alternativa e não cobra parcialmente',async()=>{
+  const f=await smithy();
+  f.items[4].amount=1;
+  await f.use(0,1,2,7);
+  assert.equal(f.screens.length,4);
+  assert.equal(f.screens[0].icons[3],'textures/items/iron_sword');
+  assert.equal(f.items[1].amount,6);
+  f.items[5]=new f.ItemStack('enormousbedrock:oil');
+  await f.use(2,7);
+  assert.equal(f.items[4],undefined);assert.equal(f.items[5],undefined);
+  f.items[0]=undefined;
+  await f.use(0,1,2,7);
+  assert.equal(f.screens.length,10);
+});
+
+test('receitas de têmpera separam materiais, poções e equipamentos proibidos',async()=>{
+  const f=await load('lib/temper.js');
+  const {material,recipe,plan}=f.api;
+  for(const id of ['wooden_sword','stone_pickaxe','leather_helmet','bow','crossbow','fishing_rod',
+      'shears','flint_and_steel','wolf_armor','elytra','leather_horse_armor','brush','turtle_helmet'])
+    assert.equal(material(new f.ItemStack('minecraft:'+id)),undefined);
+  const cost=(m,r)=>recipe(m,r-1).map(e=>e.amount+' '+e.id).join(',');
+  for(const m of ['gold','iron','copper']){
+    assert.equal(cost(m,3),'1 '+m+'_block,3 oil,1 resin_clump');
+    assert.equal(cost(m,4),'1 '+m+'_block,1 raw_'+m+'_block,1 ancient_grudge_potion');
+    assert.equal(cost(m,5),'1 amethyst_block,1 crying_obsidian,1 ancient_grudge_potion');
+  }
+  assert.equal(cost('diamond',4),'1 diamond_block,3 amethyst_block');
+  assert.equal(cost('diamond',5),'1 blue_ice,1 ancient_grudge_lingering');
+  assert.equal(cost('netherite',4),'1 netherite_block,1 dragon_breath');
+  assert.equal(cost('netherite',5),'1 nether_star,1 golem_core,1 soul_ashes');
+  for(const m of ['shield','trident','mace']){
+    assert.equal(cost(m,1),'2 raw_iron,3 oil');
+    assert.equal(cost(m,2),'3 gold_ingot,3 oil');
+    assert.equal(cost(m,3),'1 potion,1 obsidian');
+    assert.equal(cost(m,4),'1 ancient_grudge_potion');
+  }
+  assert.equal(cost('trident',5),'1 nether_star');
+  assert.equal(cost('mace',5),'1 heavy_core,1 soul_sand');
+  const potion=new f.ItemStack('minecraft:potion');
+  const entries=[{slot:1,item:potion},{slot:2,item:new f.ItemStack('minecraft:obsidian')}];
+  for(const id of ['minecraft:water','minecraft:strength','minecraft:strong_strength','minecraft:long_strength']){
+    potion.parts={'minecraft:potion':{potionEffectType:{id}}};
+    assert.equal(plan(entries,recipe('shield',2)).complete,id!=='minecraft:water');
+  }
+});
+
+test('definições antigas continuam disponíveis para migração',()=>{
+  const atlas=jsonAt(rp,'textures/item_texture.json').texture_data;
+  for(const mat of ['iron','diamond','golden','copper','netherite']){
+    for(const kind of ['pickaxe','shovel','axe','hoe','sword']){
+      let speed=0;
+      for(const n of [2,4,5]){
+        const c=jsonAt(bp,'items/tempered/tempered_'+n+'_'+mat+'_'+kind+'.json')['minecraft:item'].components;
+        assert.ok(atlas[c['minecraft:icon']]);
+        const rules=c['minecraft:digger'].destroy_speeds;
+        const rule=rules.find(r=>r.block.tags);
+        assert.ok(rule.block.tags.includes('is_'+kind+'_item_destructible'));
+        assert.ok(rule.speed>speed);speed=rule.speed;
+        if(kind==='pickaxe' && n===5)assert.ok(rules.find(r=>r.block==='minecraft:stone').speed>=45);
+        assert.equal(c['minecraft:durability'].max_durability,Math.round({iron:250,diamond:1561,copper:190,golden:32,netherite:2031}[mat]*1.5));
+      }
+    }
+  }
+});
+
+test('têmpera aplica dano, repulsão e defesa física inclusive em cavalos',async()=>{
+  const f=await load('systems/tempering.js');
+  const equip=(id,n)=>{const item=new f.ItemStack('minecraft:'+id);item.setDynamicProperty('enormousbedrock:temper',n);return item;};
+  const impulses=[],pushes=[];
+  const target={typeId:'minecraft:horse',isValid:true,location:{x:1,y:64,z:0},getVelocity:()=>({x:0,y:0,z:0}),
+    getComponent:()=>undefined,applyImpulse:v=>impulses.push(v),applyKnockback:v=>pushes.push(v)};
+  function hit(cause){
+    const event={damage:10,hurtEntity:target,damageSource:{damagingEntity:f.player,cause}};
+    f.emit('before.entityHurt',event);return event.damage;
+  }
+  for(const [rank,n] of [[1,1],[2,1],[3,3],[4,3],[5,5]]){
+    f.gear.Mainhand=equip('iron_sword',rank);
+    assert.equal(hit('entityAttack'),10+n);await f.flush();
+  }
+  assert.equal(pushes.length,3);assert.ok(pushes[2].x>pushes[1].x);
+  target.getComponent=()=>({container:{size:2,getItem:i=>i===1?equip('diamond_horse_armor',5):undefined}});
+  assert.equal(hit('projectile'),hit('entityExplosion'));
+  assert.ok(hit('projectile')<8.4);
+  assert.equal(hit('lava'),10);
+});
+
+test('desgaste extra de equipamento nativo não repara danos anteriores',async()=>{
+  const f=await load('systems/tempering.js');
+  const item=f.gear.Chest=new f.ItemStack('minecraft:iron_chestplate');
+  item.setDynamicProperty('enormousbedrock:temper',5);
+  item.setDynamicProperty('enormousbedrock:temper_id','id');
+  const wear={damage:10};item.parts={'minecraft:durability':wear};
+  const tick=f.timers.find(([,n])=>n===1)[0];tick();tick();assert.equal(wear.damage,10);
+  wear.damage+=4;tick();assert.equal(wear.damage,12);
+});
+
+
+test('têmpera II mantém o item e descreve somente os bônus atuais',async()=>{
+  const f=await smithy();
+  f.items[0].parts={'minecraft:enchantable':{level:3}};
+  await f.use(2,2,7);
+  const sword=f.items[0];
+  assert.equal(sword.typeId,'minecraft:iron_sword');
+  assert.equal(sword.parts['minecraft:enchantable'].level,3);
+  assert.deepEqual(Array.from(sword.lore,l=>l.translate),['eb.forge.rank2','eb.forge.bonus.damage1','eb.forge.bonus.wear50']);
+});
+
+test('Forja restaura uma réplica V mesmo sem nova têmpera',async()=>{
+  const f=await smithy();
+  const old=f.items[0]=new f.ItemStack('enormousbedrock:tempered_5_iron_sword');
+  old.setDynamicProperty('enormousbedrock:temper',5);
+  old.nameTag='Aço';old.setLore(['Runa',{translate:'eb.forge.rank5'}]);
+  const proto=f.ItemStack.prototype,component=proto.getComponent;
+  const wear={damage:0,maxDurability:250},enchants=[];
+  proto.getComponent=function(id){
+    if(id==='minecraft:durability') return this===old ? {damage:150,maxDurability:375} : wear;
+    if(id==='minecraft:enchantable') return this===old ? {getEnchantments:()=>['sharpness']} : {addEnchantments:list=>enchants.push(...list)};
+    return component.call(this,id);
+  };
+  try {await f.use(7);} finally {proto.getComponent=component;}
+  assert.equal(f.items[0].typeId,'minecraft:iron_sword');
+  assert.equal(f.items[0].nameTag,'Aço');
+  assert.equal(f.items[0].lore[0],'Runa');
+  assert.equal(f.items[0].getDynamicProperty('enormousbedrock:temper'),5);
+  assert.equal(wear.damage,100);assert.deepEqual(enchants,['sharpness']);
+});
+
+test('têmpera II soma ao golpe já encantado e só conta desgaste efetivo',async()=>{
+  const f=await load('systems/tempering.js');
+  const item=f.gear.Mainhand=new f.ItemStack('minecraft:iron_sword');
+  item.setDynamicProperty('enormousbedrock:temper',2);
+  item.setDynamicProperty('enormousbedrock:temper_id','sword');
+  for(const damage of [6,7,12]){
+    const event={damage,hurtEntity:{getComponent(){}},damageSource:{damagingEntity:f.player,cause:'entityAttack'}};
+    f.emit('before.entityHurt',event);assert.equal(event.damage,damage+1);
+  }
+  const wear={damage:0};item.parts={'minecraft:durability':wear};
+  const tick=f.timers.find(([,n])=>n===1)[0];tick();
+  for(let i=1;i<=375;i++){
+    tick();tick();wear.damage++;
+    if(i<375) assert.ok(wear.damage<250);
+    tick();
+  }
+  assert.equal(wear.damage,250);
+});
+
+test('reduções da têmpera multiplicam o dano recebido sem substituir outras reduções',async()=>{
+  const f=await load('systems/tempering.js');
+  const chest=new f.ItemStack('minecraft:iron_chestplate');
+  chest.setDynamicProperty('enormousbedrock:temper',4);
+  const target={location:{x:0,z:0},getVelocity:()=>({x:0,z:0}),
+    getComponent:()=>({getEquipment:slot=>slot==='Chest'?chest:undefined})};
+  for(const damage of [10,6]) for(const cause of ['projectile','entityExplosion','entityAttack']){
+    const event={damage,hurtEntity:target,damageSource:{cause}};
+    f.emit('before.entityHurt',event);
+    assert.equal(event.damage,damage*.84*(cause==='entityAttack'?1:.92));
+  }
 });

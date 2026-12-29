@@ -1,5 +1,7 @@
 {
   "ui_defs": [
-    "ui/eb_wood_cutter.json"
+    "ui/eb_wood_cutter.json",
+    "ui/eb_devils_furnace.json",
+    "ui/eb_gold_hopper.json"
   ]
 }

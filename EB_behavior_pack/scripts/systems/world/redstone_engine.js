@@ -6,7 +6,7 @@ const phase = "enormousbedrock:phase";
 const standby = "enormousbedrock:standby";
 const rear = { north:[0,1], south:[0,-1], east:[-1,0], west:[1,0] };
 
-// Só as grades recebem energia. Repetidores e comparadores têm saída horizontal.
+// Só a grade traseira recebe energia. Repetidores e comparadores têm saída horizontal.
 function poweredInput(input, facing) {
     if (!input || input.isAir) return false;
     switch (input.typeId) {
@@ -19,7 +19,7 @@ function poweredInput(input, facing) {
             return input.permutation.getState("redstone_signal") > 0;
         case "minecraft:powered_repeater":
         case "minecraft:powered_comparator":
-            return !!facing && input.permutation.getState("minecraft:cardinal_direction") === facing;
+            return input.permutation.getState("minecraft:cardinal_direction") === facing;
         case "minecraft:unpowered_repeater":
         case "minecraft:unpowered_comparator":
         case "minecraft:unlit_redstone_torch":
@@ -38,9 +38,7 @@ function tick({block}) {
     const [dx,dz] = rear[facing];
     const {x,y,z} = block.location;
     const input = safeGetBlock(block.dimension,x+dx,y,z+dz);
-    const powered = poweredInput(input,facing)
-        || poweredInput(safeGetBlock(block.dimension,x,y+1,z),null)
-        || poweredInput(safeGetBlock(block.dimension,x,y-1,z),null);
+    const powered = poweredInput(input,facing);
     const state = perm.getState(phase);
     const next = powered ? sequence[state] : "idle";
     if (state !== next) block.setPermutation(perm.withState(phase,next));

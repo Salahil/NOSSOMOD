@@ -13,6 +13,7 @@ import "./systems/crafting/rune_altar.js";
 
 // Mundo (hell core e derivados)
 import "./systems/world/copper_hopper.js";
+import "./systems/world/gold_hopper.js";
 import "./systems/world/copper_cart.js";
 import "./systems/world/morganite.js";
 import "./systems/world/totem_greed.js";
@@ -21,10 +22,12 @@ import "./systems/world/golden_egg.js";
 
 // Sobrevivência
 import "./systems/survival/durability.js";
+import "./systems/tempering.js";
 import "./systems/combat.js";
 import "./systems/rune_armor.js";
 import "./systems/survival/arrow_recovery.js";
 import "./systems/crafting/devils_furnace.js";
+import "./systems/crafting/forge.js";
 import "./systems/crafting/grinder.js";
 import "./systems/crafting/wood_cutter.js";
 import "./systems/world/redstone_engine.js";

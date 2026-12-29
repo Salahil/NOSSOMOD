@@ -1,0 +1,56 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enormousbedrock:tempered_2_golden_sword"
+    },
+    "components": {
+      "minecraft:display_name": {
+        "value": "item.enormousbedrock:golden_sword.name"
+      },
+      "minecraft:icon": "eb_tempered_golden_sword",
+      "minecraft:max_stack_size": 1,
+      "minecraft:hand_equipped": true,
+      "minecraft:damage": 4,
+      "minecraft:tags": {
+        "tags": [
+          "minecraft:is_tool",
+          "minecraft:is_sword",
+          "minecraft:gold_tier"
+        ]
+      },
+      "minecraft:durability": {
+        "max_durability": 48
+      },
+      "minecraft:enchantable": {
+        "slot": "sword",
+        "value": 22
+      },
+      "minecraft:digger": {
+        "use_efficiency": true,
+        "destroy_speeds": [
+          {
+            "block": {
+              "tags": "q.any_tag('minecraft:is_sword_item_destructible')"
+            },
+            "speed": 12
+          },
+          {
+            "block": "minecraft:web",
+            "speed": 15
+          }
+        ]
+      },
+      "minecraft:repairable": {
+        "repair_items": [
+          {
+            "items": [
+              "minecraft:gold_ingot"
+            ],
+            "repair_amount": 12
+          }
+        ]
+      }
+    }
+  }
+}

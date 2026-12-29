@@ -53,6 +53,10 @@ export function fixture() {
   };
   class ItemStack {
     constructor(typeId,amount=1){this.typeId=typeId; this.amount=amount;}
+    getCanDestroy(){return [];} setCanDestroy(){}
+    getCanPlaceOn(){return [];} setCanPlaceOn(){}
+    getDynamicPropertyIds(){return Object.keys(this).filter(k=>k.startsWith('enormousbedrock:'));}
+    getComponent(id){return this.parts?.[id];}
     getDynamicProperty(key){return this[key];}
     setDynamicProperty(key,value){this[key]=value;}
     get maxAmount(){return 64;}
@@ -110,7 +114,7 @@ export async function load(entry, {linkOnly=false}={}) {
       for(const [k,v] of Object.entries(values)) this.setExport(k,v);
     },{context,identifier:name}));
   }
-  inject('@minecraft/server',{system,world,LiquidType:{Water:'Water'},CommandPermissionLevel:{Any:0},CustomCommandStatus:{Success:0,Failure:1},BlockVolume:class {},BlockPermutation:{resolve:(id,states={})=>({type:{id},getAllStates:()=>({...states})})},MolangVariableMap:class {setColorRGB(k,v){this.color=v;}setVector3(k,v){this[k]=v;}setFloat(k,v){this[k]=v;}},EntityDamageCause:{fire:"fire",override:"override",entityAttack:"entityAttack",entityExplosion:"entityExplosion"},ItemStack:f.ItemStack,ItemLockMode:{slot:"slot"},InputButton:{Jump:"Jump",Sneak:"Sneak"},ButtonState:{Pressed:"Pressed"},GameMode:{Spectator:"Spectator",Adventure:"Adventure",Survival:"Survival",Creative:"Creative"},EquipmentSlot:Object.fromEntries(['Mainhand','Offhand','Feet','Head','Chest','Legs'].map(k=>[k,k]))});
+  inject('@minecraft/server',{system,world,LiquidType:{Water:'Water'},CommandPermissionLevel:{Any:0},CustomCommandStatus:{Success:0,Failure:1},BlockVolume:class {},BlockPermutation:{resolve:(id,states={})=>({type:{id},getAllStates:()=>({...states})})},MolangVariableMap:class {setColorRGB(k,v){this.color=v;}setVector3(k,v){this[k]=v;}setFloat(k,v){this[k]=v;}},EntityDamageCause:{lava:"lava",fire:"fire",override:"override",entityAttack:"entityAttack",entityExplosion:"entityExplosion"},ItemStack:f.ItemStack,ItemLockMode:{slot:"slot"},InputButton:{Jump:"Jump",Sneak:"Sneak"},ButtonState:{Pressed:"Pressed"},GameMode:{Spectator:"Spectator",Adventure:"Adventure",Survival:"Survival",Creative:"Creative"},EquipmentSlot:Object.fromEntries(['Mainhand','Offhand','Feet','Head','Chest','Legs'].map(k=>[k,k]))});
   inject('@minecraft/server-ui',{ActionFormData:f.ActionFormData,ModalFormData:f.ModalFormData,FormCancelationReason:{UserClosed:"UserClosed",UserBusy:"UserBusy"}});
   function source(id){
     if(!modules.has(id)) modules.set(id,new vm.SourceTextModule(readFileSync(id,'utf8'),{context,identifier:id}));

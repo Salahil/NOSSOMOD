@@ -2,23 +2,78 @@
 
 Enormous Bedrock é o add-on de Minecraft Bedrock Edition desenvolvido no projeto NOSSOMOD. Ele reúne ideias de combate, progressão, exploração e sobrevivência para jogar em conjunto com outros mods.
 
-## Instalação da versão 7.25.2
+## Instalação da versão 8.28.0
 
 **Se ainda estiver na 6.19.0**, esvazie os trituradores antigos. O novo inventário tem apenas um espaço e o jogo pode descartar o conteúdo dos oito espaços removidos. Faça a primeira prova das explosões em uma cópia do mundo.
 
 A 6.21.0 retirou o Dejeto do pacote. Use os antigos antes de atualizar. A Sucata passa a cumprir as duas funções.
 
 1. Abra o [teste.mcaddon](teste.mcaddon) no Minecraft Bedrock 1.26.50 ou superior. O arquivo inclui o pacote de comportamento (BP) e o pacote de recursos (RP).
-2. Nas configurações do mundo, confira se os dois pacotes **Enormous Bedrock 7.25.2** estão ativos. O add-on inclui os próprios recursos visuais e dispensa pacotes de textura e animação de terceiros.
+2. Nas configurações do mundo, confira se os dois pacotes **Enormous Bedrock 8.28.0** estão ativos. O add-on inclui os próprios recursos visuais e dispensa pacotes de textura e animação de terceiros.
 3. Ative **Recursos de Criador Futuros** (*Upcoming Creator Features*) para usar os inventários de bloco. Antes de ativar experimentos em um mundo existente, faça uma cópia.
 
 Para consultar os efeitos, olhe para os pés e agache duas vezes rapidamente ou digite `/enormousbedrock:efeitos`. Veja [Efeitos de status](#efeitos-de-status) e o [histórico de versões](CHANGELOG.md).
+
+## Forja
+
+Obtenha a Forja no Criativo ou com `/give @s enormousbedrock:forge`. A receita fica para a revisão de fabricação. Ela começa apagada. Use um balde de lava para acender ou um balde de água para apagar. No Sobrevivência o balde volta vazio. A lava permanece até o resfriamento. Enquanto acesa, a Forja anima a grade, as frestas e o braseiro e causa quatro pontos de dano de lava a cada meio segundo a quem pisar dentro, além de atear fogo por oito segundos.
+
+Encoste um caldeirão cheio de água e uma bigorna intacta ou com desgaste intermediário na Forja. A bigorna mais desgastada e blocos em diagonal não contam. O caldeirão permanece cheio após o uso.
+
+Interaja sem balde e sem agachar. Deixe a peça na mochila ou na barra rápida. Use as setas para escolhê-la e confira os três indicadores. Os materiais aparecem em verde quando há quantidade suficiente e em vermelho quando faltam. Use X ou Esc para fechar.
+
+### Receitas de têmpera
+
+Escolha armas, ferramentas e armaduras de cobre, ferro, ouro, diamante ou netherita. Armaduras de cavalo desses materiais também entram. Cota de malha usa ferro. Couro, madeira, pedra, arcos, bestas, vara de pesca, tesoura, pederneira, armadura de lobo, élitros e utilitários ficam fora. Para os três primeiros níveis use o material correspondente à peça.
+
+| Nível | Custo por peça |
+| --- | --- |
+| I | 1 barra ou 1 diamante e 2 óleos |
+| II | 3 barras ou 3 diamantes e 3 óleos |
+| III | 1 bloco do material, 3 óleos e 1 agregado de resina |
+
+| Material | IV | V |
+| --- | --- | --- |
+| Cobre, ferro ou ouro | 1 bloco do metal, 1 bloco bruto correspondente e 1 elixir de Rancor Antigo | 1 bloco de ametista, 1 obsidiana chorona e 1 elixir de Rancor Antigo |
+| Diamante | 1 bloco de diamante e 3 blocos de ametista | 1 gelo azul e 1 elixir persistente de Rancor Antigo |
+| Netherita | 1 bloco de netherita e 1 bafo de dragão | 1 estrela do Nether, 1 Núcleo de Golem e 1 Cinza de Almas |
+
+Tridente, escudo e maça usam uma sequência própria. I custa 2 ferros brutos e 3 óleos. II exige 3 barras de ouro e 3 óleos. III exige uma poção bebível de Força e uma obsidiana. IV usa um elixir de Rancor Antigo. No V, tridente e escudo usam uma estrela do Nether. A maça usa um núcleo pesado e uma areia de almas.
+
+### Efeitos por nível
+
+| Nível | Armas e ferramentas | Armaduras e escudo empunhado |
+| --- | --- | --- |
+| I | +1 de dano | 5% de resistência à repulsão por peça |
+| II | +50% de durabilidade efetiva | +50% de durabilidade efetiva se houver desgaste |
+| III | +3 de dano total e repulsão adicional | Reduz em 8% o dano de explosões e projéteis por peça |
+| IV | Mantém III enquanto a mineração está em revisão | Reduz o dano físico em 16% por peça |
+| V | +5 de dano total e forte repulsão | Resistência à repulsão de 20% por peça e +100% de durabilidade efetiva |
+
+A Forja mantém o tipo original e lista os bônus abaixo da têmpera. Abra a Forja com peças antigas na mochila para atualizar as descrições e converter réplicas da 7.28.0 ao tipo original com desgaste proporcional. As definições antigas continuam disponíveis para carregar itens guardados.
+
+A têmpera soma dano ao golpe e preserva a Afiação. A espada de ferro II passa de 6 para 7 em um golpe comum antes da defesa. As reduções física e à distância multiplicam o dano restante e preservam os encantamentos. A resistência à repulsão é limitada a 90%. Os atributos e indicadores nativos permanecem iguais.
+
+O script poupa um ponto a cada três de desgaste observado com a peça equipada após Inquebrável, ou um a cada dois na armadura V. Assim, 250 pontos rendem cerca de 375 com desgaste unitário. Quebra por dano em lote ou troca imediata da peça pode ocorrer antes da compensação. A mineração usa a velocidade original. O nível IV de ferramentas ainda cobra a receita para avançar ao V.
+
+
+## Funil de Ouro
+
+Na bancada, use `O O / OBO /  O ` com cinco barras de ouro e um baú no centro. No Criativo, use `/give @s enormousbedrock:gold_hopper`. Ative os recursos experimentais de criador indicados na instalação para usar o inventário do bloco.
+
+Agache e coloque o funil contra o recipiente de destino. O bico aponta para a face clicada e a boca fica no lado oposto. O corpo inteiro gira nas seis direções. Para transportar para cima, coloque o funil sob o destino e o baú de origem embaixo do funil.
+
+A interface separa os dois espaços com uma seta. Outros add-ons com contêineres personalizados de dois espaços podem receber o mesmo painel.
+
+- **Filtro à esquerda.** Coloque uma amostra. Ela permanece no funil. O filtro compara o tipo do item, independentemente de nome, dano e encantamentos. Sem amostra o transporte para nos dois sentidos.
+- **Passagem à direita.** A cada oito ticks, a boca pode retirar uma pilha correspondente do inventário vizinho e enviá-la pelo bico no mesmo ciclo. Itens soltos no chão são ignorados. Se faltar espaço, a sobra aguarda aqui. Se mudar o filtro, retire a pilha incompatível ou recoloque a amostra anterior.
+- Em série, alinhe os bicos e configure o mesmo filtro em cada funil de ouro. A Fornalha do Diabo recebe na entrada e permite extrair produto ou cinza. O Cortador de Madeira fica fora do circuito. O Funil de Cobre deixa os dois espaços do Funil de Ouro sob controle deste último.
 
 ## Motor de Redstone
 
 Na bancada, use `.F. / RPR / CCC`. F é barra de ferro, R é pó de redstone, P é repetidor e C é pedregulho. O ponto é um espaço vazio. No Criativo, use `/give @s enormousbedrock:redstone_engine`.
 
-O contato vermelho com aro de cobre marca a saída e fica voltada para você na colocação. Alimente qualquer grade (atrás, em cima ou embaixo) com uma alavanca ligada, pó energizado ou bloco de redstone. A frente e as laterais com luzes não são entradas. A saída frontal alterna entre força 15 por dois ticks e zero por oito ticks, dois pulsos por segundo a 20 TPS. A pausa permite que uma lâmpada de redstone se apague entre pulsos. As laterais acompanham os pulsos.
+O cubo vermelho marca a saída e fica voltado para você na colocação. Alimente apenas a grade traseira com uma alavanca ligada, pó energizado ou bloco de redstone. As duas laterais, o topo e a base acendem enquanto houver energia na traseira. A saída frontal alterna entre força 15 por dois ticks e zero por oito ticks, dois pulsos por segundo a 20 TPS. A pausa permite que uma lâmpada de redstone se apague entre pulsos. Com Visuais Vibrantes, as partes vermelhas da frente e da grade brilham mesmo em repouso. O brilho das outras quatro faces acompanha a alimentação traseira.
 
 Interaja com o motor de mão vazia ou com um item para escolher o sinal quando a entrada estiver desligada. O padrão é apagado, com força zero. No modo aceso, a força 5 alimenta até cinco pós em linha à frente. Agache para colocar blocos sem mudar o modo.
 
@@ -206,7 +261,7 @@ Na bancada, use seis blocos de tijolos vermelhos do Nether, dois blocos de cobre
 
 A Fornalha do Diabo (`enormousbedrock:devils_furnace`) trabalha sem combustível. Cada item leva 100 ticks (5 segundos a 20 TPS) a partir da detecção da entrada, verificada a cada 5 ticks. Saída bloqueada pausa a contagem. Trocar o tipo de material ou recarregar o mundo reinicia a contagem do item em andamento e preserva as pilhas.
 
-A fornalha usa a grade nativa nos perfis Clássico e Pocket. Da esquerda para a direita, os espaços são entrada, produto, Cinza de Almas e indicador da chama. O quarto espaço é bloqueado. A chama acende durante a fundição e apaga quando falta material ou uma saída fica bloqueada. Enquanto trabalha, a fornalha emite duas brasas azuis a cada cinco ticks (oito por segundo a 20 TPS).
+Coloque o material na entrada à esquerda. Retire o produto à direita e a Cinza de Almas logo abaixo. A chama no centro é apenas um indicador. A tela usa os quatro espaços do contêiner para identificar a fornalha. Blocos personalizados de outros pacotes com quatro espaços também podem exibir esse painel. A chama acende durante a fundição e apaga quando falta material ou uma saída fica bloqueada. Enquanto trabalha, a fornalha emite duas brasas azuis a cada cinco ticks (oito por segundo a 20 TPS).
 
 O funil de cobre mantém cinco espaços. O Bedrock permite depositar itens fora da receita. Eles ficam disponíveis para retirada e não são processados nem ejetados. Para minerar, basta mirar e quebrar de pé, mesmo com o inventário cheio. O estoque da 4.8.0 e os recipientes invisíveis da 4.8.1 têm migração ao carregar. Se uma posição já estiver ocupada, a pilha anterior cai no local.
 
@@ -248,7 +303,7 @@ Se a interface continuar ocupada, o jogo envia os efeitos do mod e os prazos no 
 
 Rancor e Coragem do Imperador compartilham o registro em `scripts/lib/status_effects.js`. Sistemas podem consultar `getStatuses(entity)` e a tag `enormousbedrock:ancient_grudge`. São status geridos pelo BP. A API de efeitos nativos não registra novos tipos para a tecla F ou o comando vanilla `/effect`.
 
-A resolução padrão é 32×32 pixels. O Motor segue esse padrão e o Cortador usa 64×64, inclusive nos 32 quadros da serra. Veja a [prévia em perspectiva simulada](tests/previa-maquinas.png). A frente da fornalha usa 16 quadros de 32×32. Os painéis da interface conservam as dimensões próprias.
+A resolução padrão é 32×32 pixels. O Motor usa 128×128 com mapas MERS e o Cortador usa 64×64, inclusive nos 32 quadros da serra. Veja a [frente](EB_resource_pack/textures/blocks/redstone_engine_front.png) e a [grade traseira](EB_resource_pack/textures/blocks/redstone_engine_back.png). A Forja usa 64×64 com 16 quadros nas faces animadas. A frente da fornalha usa 16 quadros de 32×32. Os painéis da interface conservam as dimensões próprias.
 
 ### Elixires e idiomas
 
@@ -280,7 +335,7 @@ Execute `python tests/build_test.py` na raiz do projeto. O comando valida os pac
 
 Para atualizar no mesmo mundo, importe diretamente o novo teste.mcaddon. Os UUIDs são preservados e a versão dos dois manifests aumenta. Confira uma única entrada ativa de cada tipo, com a mesma versão no nome do BP e do RP. Se houver duplicatas, feche o mundo e rode `python tests/check_world.py "<pasta do mundo>"` para comparar as listas e cópias locais com o ZIP. Esse diagnóstico é somente leitura.
 
-## Uso das mecânicas na versão 7.25.2
+## Uso das mecânicas na versão 8.28.0
 
 [Prévia dos menus rúnicos](tests/previa-estacoes.png) com dados de exemplo e fonte simulada.
 
@@ -384,3 +439,7 @@ O [changelog](CHANGELOG.md) registra as features acumuladas desde o último marc
 ## Desenvolvimento
 
 A branch `main` contém o Enormous Bedrock. A branch `teste-de-implementação-claude` guarda o backup dos patches para outros mods. Esses patches são mantidos separadamente do add-on.
+
+## Referências de desenvolvimento
+
+O [mapa de modelos e animações](MAPA_MOBS.md) registra a Britadeira, as duas fontes de Urgrath e os demais modelos previstos para integração futura.

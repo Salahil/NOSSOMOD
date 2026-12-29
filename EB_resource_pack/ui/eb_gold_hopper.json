@@ -1,0 +1,179 @@
+{
+  "namespace": "eb_gold_hopper",
+  "desktop": {
+    "type": "panel",
+    "controls": [
+      {
+        "gold@eb_gold_hopper.workspace": {}
+      },
+      {
+        "inventory_selected_icon_button@common.inventory_selected_icon_button": {}
+      },
+      {
+        "inventory_take_progress_icon_button@common.inventory_take_progress_icon_button": {}
+      },
+      {
+        "flying_item_renderer@common.flying_item_renderer": {
+          "layer": 15
+        }
+      },
+      {
+        "gamepad_cursor@common.gamepad_cursor_button": {}
+      }
+    ]
+  },
+  "workspace@common.root_panel": {
+    "size": [
+      176,
+      166
+    ],
+    "controls": [
+      {
+        "bg@common.common_panel": {
+          "$show_close_button": true
+        }
+      },
+      {
+        "title@stonecutter.stonecutter_label": {
+          "text": "tile.enormousbedrock:gold_hopper.name",
+          "offset": [
+            0,
+            5
+          ],
+          "layer": 3
+        }
+      },
+      {
+        "inventory_panel_bottom_half_with_label@common.inventory_panel_bottom_half_with_label": {
+          "layer": 3
+        }
+      },
+      {
+        "hotbar_grid@common.hotbar_grid_template": {
+          "layer": 3
+        }
+      },
+      {
+        "transport@eb_gold_hopper.transport": {}
+      }
+    ]
+  },
+  "transport": {
+    "type": "panel",
+    "size": [
+      "100%",
+      42
+    ],
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "controls": [
+      {
+        "slot0": {
+          "type": "stack_panel",
+          "size": [
+            18,
+            18
+          ],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            36,
+            15
+          ],
+          "layer": 3,
+          "orientation": "horizontal",
+          "collection_name": "container_items",
+          "controls": [
+            {
+              "item@common.container_item": {
+                "$item_collection_name": "container_items",
+                "collection_index": 0
+              }
+            }
+          ]
+        }
+      },
+      {
+        "slot1": {
+          "type": "stack_panel",
+          "size": [
+            18,
+            18
+          ],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            108,
+            15
+          ],
+          "layer": 3,
+          "orientation": "horizontal",
+          "collection_name": "container_items",
+          "controls": [
+            {
+              "item@common.container_item": {
+                "$item_collection_name": "container_items",
+                "collection_index": 1
+              }
+            }
+          ]
+        }
+      },
+      {
+        "input": {
+          "type": "label",
+          "size": [
+            66,
+            10
+          ],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            12,
+            1
+          ],
+          "layer": 3,
+          "text": "eb.gold.filter",
+          "text_alignment": "center",
+          "color": "$title_text_color",
+          "localize": true,
+          "font_scale_factor": 0.9
+        }
+      },
+      {
+        "result": {
+          "type": "label",
+          "size": [
+            66,
+            10
+          ],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            84,
+            1
+          ],
+          "layer": 3,
+          "text": "eb.gold.transit",
+          "text_alignment": "center",
+          "color": "$title_text_color",
+          "localize": true,
+          "font_scale_factor": 0.9
+        }
+      },
+      {
+        "arrow@stonecutter.arrow_icon": {
+          "offset": [
+            0,
+            3
+          ],
+          "layer": 3
+        }
+      }
+    ],
+    "offset": [
+      7,
+      25
+    ]
+  }
+}

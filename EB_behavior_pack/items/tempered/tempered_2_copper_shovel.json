@@ -1,0 +1,53 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enormousbedrock:tempered_2_copper_shovel"
+    },
+    "components": {
+      "minecraft:display_name": {
+        "value": "item.enormousbedrock:copper_shovel.name"
+      },
+      "minecraft:icon": "eb_tempered_copper_shovel",
+      "minecraft:max_stack_size": 1,
+      "minecraft:hand_equipped": true,
+      "minecraft:damage": 2,
+      "minecraft:tags": {
+        "tags": [
+          "minecraft:is_tool",
+          "minecraft:is_shovel",
+          "minecraft:copper_tier",
+          "minecraft:digger"
+        ]
+      },
+      "minecraft:durability": {
+        "max_durability": 285
+      },
+      "minecraft:enchantable": {
+        "slot": "shovel",
+        "value": 13
+      },
+      "minecraft:digger": {
+        "use_efficiency": true,
+        "destroy_speeds": [
+          {
+            "block": {
+              "tags": "q.any_tag('minecraft:is_shovel_item_destructible')"
+            },
+            "speed": 5
+          }
+        ]
+      },
+      "minecraft:repairable": {
+        "repair_items": [
+          {
+            "items": [
+              "minecraft:copper_ingot"
+            ],
+            "repair_amount": 71
+          }
+        ]
+      }
+    }
+  }
+}
