@@ -1,0 +1,30 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.eb_jackhammer": {
+      "initial_state": "idle",
+      "states": {
+        "idle": {
+          "animations": [
+            "idle"
+          ],
+          "transitions": [
+            {
+              "drill": "c.owning_entity->q.cooldown_time_remaining('eb_jackhammer') > 0.0"
+            }
+          ]
+        },
+        "drill": {
+          "animations": [
+            "drill"
+          ],
+          "transitions": [
+            {
+              "idle": "c.owning_entity->q.cooldown_time_remaining('eb_jackhammer') <= 0.0"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

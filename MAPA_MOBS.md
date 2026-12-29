@@ -1,17 +1,27 @@
 # Modelos para a próxima etapa
 
-Referências locais em `material - imagens base/`, na raiz do workspace. Os caminhos abaixo partem dessa pasta. O marco 8.28.0 inclui o inventário técnico. Os modelos continuam fora dos packs do Enormous Bedrock.
+Referências locais em `material - imagens base/`, na raiz do workspace. Os caminhos abaixo partem dessa pasta. O marco 8.28.0 inclui o inventário técnico. A partir da 8.29.0, a Britadeira usa cópias adaptadas no RP. A 8.30.0 integra Urgrath como Soldado de Cobre Ancião.
 
 ## Britadeira
 
-A ferramenta é `bedrock-mobs/mobs/britadeira.py`. O autor descreve quebra em 3×3 e montou uma vitrine vertical fixa com caixa de colisão de 0,6 × 1,9 bloco. Essa medida é da entidade de teste. A escala na mão ainda precisa ser definida.
+A ferramenta é `bedrock-mobs/mobs/britadeira.py`. O autor descreve quebra em 3×3 e montou uma vitrine vertical fixa com caixa de colisão de 0,6 × 1,9 bloco. Essa medida é da entidade de teste. A 8.31.1 aplica escala 0,6048 diretamente aos cubos, pivôs e deslocamentos, com o centro do guidão em [0, 24, 0].
 
 - Partir de `bedrock-mobs/modelos/britadeira/`. Manter o conjunto de geometria, pintura e sete clipes. O guidão é a referência para a empunhadura.
-- Preparar uma cópia como item com modelo equipado no RP. Ajustar pivô e escala no conjunto acima de `root`, preservando as relações entre `tool`, `piston`, `motor` e `core`. Testar em primeira e terceira pessoa. O pistão compensa o deslocamento vertical do corpo para manter a ponta no chão.
+- A cópia equipada está em `EB_resource_pack/attachables/jackhammer.json` e usa os clipes derivados de `parado` e `britar`. Ajustar pivô e escala no conjunto acima de `root`, preservando as relações entre `tool`, `piston`, `motor` e `core`. Testar em primeira e terceira pessoa. O pistão compensa o deslocamento vertical do corpo para manter a ponta no chão.
 - A vitrine usa `parado` e `andar` com a mesma pose. Para uso na mão, avaliar a sequência `dar_partida` → `ligada` → `britar` → `desligar` e o clipe `superaquecer`. As interações de demonstração e a quebra 3×3 descrita pelo autor não definem a mecânica final.
 - `bloco_motor` tem modelo separado. Antes de usar, comparar com o Motor de Redstone já implementado.
 
+## Golem de Sucata
+
+A 8.32.0 integra `bedrock-mobs/modelos/golem_de_sucata` como `enormousbedrock:scrap_golem`. O RP usa a textura de 128×256, as duas geometrias com troca a 32 blocos e os cinco clipes. O script `systems/world/scrap_golem.js` usa consertar para cura e raspagem. O saque fica em `loot_tables/entities/eb_scrap_dig.json`.
+
+## Guardiões do inventário
+
+Na 8.31.0, `golem_de_lapide` e `golem_de_mausoleu` passam a `gravestone_golem` e `mausoleum_golem`. O RP preserva os dois modelos por distância, as duas texturas e os seis clipes de cada fonte. O Mausoléu recebeu também uma corrida derivada da caminhada. Os scripts de morte e evolução estão em `systems/world/totem_greed.js` e `systems/world/guardians.js`.
+
 ## Urgrath em duas fontes
+
+A entidade `enormousbedrock:ancient_copper_soldier` combina o BP e material do pacote independente com geometrias próxima e distante, textura e três clipes da coleção. O RP troca de modelo a 40 blocos. O quarto clipe, `slam`, acompanha o ataque retardado. As duas fontes não contêm áudio gravado. O rugido usa o efeito original `sounds/ancient_roar.ogg`. Passos, golpe, dano e morte usam sons do jogo.
 
 | Recurso | Pacote independente | Coleção |
 |---|---|---|

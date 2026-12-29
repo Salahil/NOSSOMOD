@@ -1,3 +1,4 @@
+import { graveCards } from "./graves.js";
 import { ActionFormData, FormCancelationReason } from "@minecraft/server-ui";
 import { system, world, InputButton, ButtonState, CommandPermissionLevel, CustomCommandStatus } from "@minecraft/server";
 
@@ -174,18 +175,19 @@ function effectList(player, requestedPage) {
     const target = player.getEntitiesFromViewDirection({maxDistance:16})[0]?.entity;
     const own = effectsOf(player);
     const other = target?.isValid ? effectsOf(target) : [];
-    const total = own.length + other.length;
+    const graves = graveCards(player);
+    const total = graves.length + own.length + other.length;
     const pages = Math.max(1,Math.ceil(total/pageSize));
     const page = Math.min(requestedPage,pages-1);
     const start = page*pageSize;
-    const cards = own.concat(other).slice(start,start+pageSize)
-        .map((entry,i)=>effectCard(entry,start+i >= own.length));
+    const cards = [...graves, ...own.map(entry=>effectCard(entry,false)),
+        ...other.map(entry=>effectCard(entry,true))].slice(start,start+pageSize);
     for (const card of cards) form.button(card.button,card.icon);
     for (let i=cards.length;i<pageSize;i++) form.button(" ");
     form.button("◀").button({translate:"eb.effects.refresh"})
         .button("▶").button({translate:"eb.effects.close"});
 
-    const info = total ? [{translate:"eb.effects.self"},{text:" "+own.length}] :
+    const info = total ? [{translate:"eb.effects.self"},{text:" "+(own.length+graves.length)}] :
         [{translate:"eb.effects.empty"}];
     if (other.length) {
         info.push({text:"   ·   ⊕ "},{translate:"eb.effects.target"},

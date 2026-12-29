@@ -1,4 +1,5 @@
 [
+  {"flipbook_texture": "textures/blocks/distillery_boil", "atlas_tile": "distillery_bubbles", "ticks_per_frame": 2, "blend_frames": false},
   {"flipbook_texture": "textures/blocks/forge_pit_fire", "atlas_tile": "eb_forge_pit_lit", "ticks_per_frame": 2, "blend_frames": false},
   {"flipbook_texture": "textures/blocks/forge_front_fire", "atlas_tile": "eb_forge_front_lit", "ticks_per_frame": 2, "blend_frames": false},
   {"flipbook_texture": "textures/blocks/forge_side_fire", "atlas_tile": "eb_forge_side_lit", "ticks_per_frame": 2, "blend_frames": false},

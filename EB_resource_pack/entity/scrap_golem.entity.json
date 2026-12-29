@@ -1,0 +1,49 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "enormousbedrock:scrap_golem",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/scrap_golem"
+      },
+      "geometry": {
+        "default": "geometry.eb_scrap_golem",
+        "far": "geometry.eb_scrap_golem.longe"
+      },
+      "animations": {
+        "parado": "animation.eb_scrap_golem.parado",
+        "andar": "animation.eb_scrap_golem.andar",
+        "plantar": "animation.eb_scrap_golem.plantar",
+        "cavucar": "animation.eb_scrap_golem.cavucar",
+        "consertar": "animation.eb_scrap_golem.consertar",
+        "exhaust": "animation.eb_scrap_golem.exhaust"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "parado": "q.modified_move_speed < 0.05"
+          },
+          {
+            "andar": "q.modified_move_speed >= 0.05"
+          },
+          {
+            "exhaust": "q.is_alive && !q.is_in_ui && q.distance_from_camera < 24.0"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.eb_scrap_golem"
+      ],
+      "spawn_egg": {
+        "base_color": "#705346",
+        "overlay_color": "#A7B99B"
+      },
+      "particle_effects": {
+        "exhaust": "minecraft:basic_smoke_particle"
+      }
+    }
+  }
+}

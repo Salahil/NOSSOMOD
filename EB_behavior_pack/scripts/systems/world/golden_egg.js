@@ -24,6 +24,8 @@ const VANILLA_SPAWN_EGG_MAP = {
     "minecraft:wither_skeleton": "minecraft:wither_skeleton_spawn_egg",
     "minecraft:stray": "minecraft:stray_spawn_egg",
     "minecraft:husk": "minecraft:husk_spawn_egg",
+    "minecraft:zombie_villager_v2": "minecraft:zombie_villager_spawn_egg",
+    "minecraft:villager_v2": "minecraft:villager_spawn_egg",
     "minecraft:zombie_villager": "minecraft:zombie_villager_spawn_egg",
     "minecraft:evoker": "minecraft:evocation_illager_spawn_egg",
     "minecraft:vindicator": "minecraft:vindicator_spawn_egg",
@@ -216,6 +218,12 @@ function celebrate(dimension, location) {
 
 function capture(player, target) {
     if (!target?.isValid || target.typeId === "enormousbedrock:copper_storage" || target.typeId === "enormousbedrock:copper_hopper_minecart" || target.typeId === "minecraft:player" || target.typeId === "minecraft:item") return;
+    if (target.typeId === "enormousbedrock:ancient_copper_soldier" ||
+        target.getDynamicProperty?.("eb:grave_owner") ||
+        (target.typeId==="enormousbedrock:gravestone_golem" && target.getDynamicProperty?.("eb:grave_ended")!==undefined)) {
+        player.onScreenDisplay.setActionBar({translate:"eb.capture_blocked"});
+        return;
+    }
     const loc = target.location ?? player.location;
     const center = { x: loc.x, y: loc.y + 0.5, z: loc.z };
     if (exchangeEgg(player, resolveSpawnEggId(target.typeId), () => target.remove())) {

@@ -1,0 +1,128 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "enormousbedrock:mausoleum_golem",
+      "is_spawnable": true,
+      "is_summonable": true,
+      "properties": {
+        "enormousbedrock:loaded": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "enormousbedrock:panic": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "mausoleum_golem",
+          "eb_guardian",
+          "mob"
+        ]
+      },
+      "minecraft:health": {
+        "value": 60,
+        "max": 60
+      },
+      "minecraft:collision_box": {
+        "width": 1.8,
+        "height": 2.6
+      },
+      "minecraft:physics": {
+        "has_gravity": true,
+        "has_collision": true
+      },
+      "minecraft:persistent": {},
+      "minecraft:nameable": {},
+      "minecraft:pushable": {
+        "is_pushable": true,
+        "is_pushable_by_piston": false
+      },
+      "minecraft:inventory": {
+        "inventory_size": 41,
+        "container_type": "inventory",
+        "can_be_siphoned_from": false,
+        "private": false,
+        "restrict_to_owner": true
+      },
+      "minecraft:experience_reward": {
+        "on_death": "query.last_hit_by_player ? 1 : 0"
+      },
+      "minecraft:movement": {
+        "value": 0.19
+      },
+      "minecraft:movement.basic": {},
+      "minecraft:jump.static": {},
+      "minecraft:navigation.walk": {
+        "avoid_water": true,
+        "avoid_damage_blocks": true
+      },
+      "minecraft:behavior.float": {
+        "priority": 0
+      },
+      "minecraft:behavior.panic": {
+        "priority": 2,
+        "speed_multiplier": 2.5
+      },
+      "minecraft:behavior.random_look_around": {
+        "priority": 4
+      },
+      "minecraft:fire_immune": {}
+    },
+    "component_groups": {
+      "eb_escape": {
+        "minecraft:behavior.avoid_mob_type": {
+          "priority": 1,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "player"
+              },
+              "max_dist": 16,
+              "walk_speed_multiplier": 2.3,
+              "sprint_speed_multiplier": 2.8
+            }
+          ]
+        },
+        "minecraft:timer": {
+          "time": 7,
+          "looping": false,
+          "time_down_event": {
+            "event": "enormousbedrock:calm",
+            "target": "self"
+          }
+        }
+      }
+    },
+    "events": {
+      "enormousbedrock:flee": {
+        "add": {
+          "component_groups": [
+            "eb_escape"
+          ]
+        },
+        "set_property": {
+          "enormousbedrock:panic": true
+        }
+      },
+      "enormousbedrock:calm": {
+        "remove": {
+          "component_groups": [
+            "eb_escape"
+          ]
+        },
+        "set_property": {
+          "enormousbedrock:panic": false
+        }
+      }
+    }
+  }
+}

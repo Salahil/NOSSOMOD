@@ -1,0 +1,39 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enormousbedrock:jackhammer_sticky"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "XXX",
+      "ABC",
+      "XXX"
+    ],
+    "key": {
+      "X": {
+        "item": "minecraft:copper_ingot"
+      },
+      "A": {
+        "item": "enormousbedrock:redstone_engine"
+      },
+      "B": {
+        "item": "minecraft:sticky_piston"
+      },
+      "C": {
+        "item": "minecraft:iron_block"
+      }
+    },
+    "result": {
+      "item": "enormousbedrock:jackhammer",
+      "count": 1
+    },
+    "unlock": [
+      {
+        "item": "enormousbedrock:redstone_engine"
+      }
+    ]
+  }
+}

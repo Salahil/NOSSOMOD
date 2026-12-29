@@ -43,6 +43,7 @@ define(R.devil, ["helmet"], "eb.effect.vision");
 export function gearType(item) {
     if (!item || item.amount !== 1) return;
     const id = item.typeId.split(":")[1];
+    if (item.typeId === "enormousbedrock:jackhammer") return "jackhammer";
     if (id === "mace") return "sword";
     if (["elytra", "shield", "arrow", "bow", "crossbow", "trident", "shears"].includes(id)) return id;
     const kind = id.match(/(?:^|_)(helmet|chestplate|leggings|boots|sword|axe|pickaxe|shovel|hoe|spear|mace|shield|bow|crossbow)$/)?.[1];

@@ -2,17 +2,63 @@
 
 Enormous Bedrock é o add-on de Minecraft Bedrock Edition desenvolvido no projeto NOSSOMOD. Ele reúne ideias de combate, progressão, exploração e sobrevivência para jogar em conjunto com outros mods.
 
-## Instalação da versão 8.28.0
+## Instalação da versão 9.32.0
 
 **Se ainda estiver na 6.19.0**, esvazie os trituradores antigos. O novo inventário tem apenas um espaço e o jogo pode descartar o conteúdo dos oito espaços removidos. Faça a primeira prova das explosões em uma cópia do mundo.
 
 A 6.21.0 retirou o Dejeto do pacote. Use os antigos antes de atualizar. A Sucata passa a cumprir as duas funções.
 
 1. Abra o [teste.mcaddon](teste.mcaddon) no Minecraft Bedrock 1.26.50 ou superior. O arquivo inclui o pacote de comportamento (BP) e o pacote de recursos (RP).
-2. Nas configurações do mundo, confira se os dois pacotes **Enormous Bedrock 8.28.0** estão ativos. O add-on inclui os próprios recursos visuais e dispensa pacotes de textura e animação de terceiros.
+2. Nas configurações do mundo, confira se os dois pacotes **Enormous Bedrock 9.32.0** estão ativos. O add-on inclui os próprios recursos visuais e dispensa pacotes de textura e animação de terceiros.
 3. Ative **Recursos de Criador Futuros** (*Upcoming Creator Features*) para usar os inventários de bloco. Antes de ativar experimentos em um mundo existente, faça uma cópia.
 
 Para consultar os efeitos, olhe para os pés e agache duas vezes rapidamente ou digite `/enormousbedrock:efeitos`. Veja [Efeitos de status](#efeitos-de-status) e o [histórico de versões](CHANGELOG.md).
+
+## Golens de Lápide e Mausoléu
+
+Com a regra de manter inventário desativada, leve um Núcleo de Golem na mochila para proteger os pertences na morte. O **Totem da Ganância tem prioridade**. Se presente, um Totem é consumido e os itens voltam ao renascer, incluindo os núcleos. Com a regra de manter inventário ativa, o próprio jogo cuida dos itens.
+
+1. O Golem de Lápide emerge na posição da morte e permanece de guarda. Se você morrer na água ou na lava, ele procura uma margem seca com piso seguro e dois blocos livres em até 16 blocos na horizontal, nas alturas da morte e da superfície. Sem margem, tenta pairar sobre o líquido. O rastreamento mostra a posição escolhida. É imóvel e imune a dano. Interaja para reaver os itens e o Núcleo. Outros jogadores recebem apenas a animação de proteção. Após entregar a última pilha, a Lápide termina a animação de devolução, se recolhe na terra e desaparece ao fim da despedida.
+2. Depois de **20 minutos de mundo** (24.000 ticks), mesmo longe, a Lápide evolui para Golem de Mausoléu e consome um único Núcleo. Em regiões descarregadas a troca ocorre ao carregar. O Mausoléu entrega os itens ao dono. Qualquer jogador pode matá-lo para obter a carga. Ao receber um golpe, tenta se afastar dos jogadores durante sete segundos. Mesmo vazio, mantém os olhos abertos.
+3. Se faltar espaço, abra espaço e interaja de novo. Os itens que sobraram permanecem guardados. Os guardiões com carga não somem por distância. Um Mausoléu vazio sem nome pode desaparecer após um minuto se não houver jogadores a 32 blocos. Use uma etiqueta para mantê-lo.
+
+Agache duas vezes olhando para os pés para ver os guardiões vinculados a você na tela de efeitos. Cada morte tem registro próprio com dimensão, coordenadas e prazo de evolução. A posição é a última observada pelo servidor. A coleta usa as pilhas derrubadas perto da morte. Na lava, se faltarem itens após duas verificações adicionais, o sistema usa uma cópia feita antes do golpe para repor possíveis perdas. Itens mantidos pelo jogo, com maldição de desaparecimento ou em pilhas de mesmo tipo ainda no chão não entram nessa reposição. Itens destruídos no vazio podem não ser recuperáveis.
+
+Os dois golens têm ovos e podem povoar geradores. Só os exemplares sem carga podem ser capturados pelo Ovo Dourado. Uma Lápide decorativa permanece imóvel e imortal. Um Mausoléu gerado sem dono não tem tesouro.
+
+### Comandos de manutenção
+
+Todos dispensam cheats e modo Criativo. Os três comandos de limpeza são para operadores e abrangem todas as dimensões. **A limpeza solta a carga no local, ao alcance de qualquer jogador.** Nas regiões descarregadas a limpeza é aplicada ao carregar.
+
+| Comando | Ação |
+| --- | --- |
+| `/enormousbedrock:rastrear` | Mostrar meus guardiões com itens |
+| `/enormousbedrock:lapides` | Remover todas as Lápides |
+| `/enormousbedrock:lapides_sem_nome` | Remover apenas Lápides sem nome |
+| `/enormousbedrock:mausoleus` | Remover todos os Mausoléus |
+
+## Soldado de Cobre Ancião
+
+O chefe surge raramente na superfície de planícies e florestas de pinheiros gigantes, com luz de 0 a 7 e dificuldade Fácil ou superior. Aparece sozinho, com peso de surgimento 1 e limite local de um na superfície. Não tem ovo. O Ovo Dourado avisa que o Soldado não pode ser capturado e permanece na mão. As versões atuais de aldeão e aldeão zumbi podem ser capturadas normalmente. Para testar, use `/summon enormousbedrock:ancient_copper_soldier` em uma área aberta. A colisão mede 2,6 blocos de largura e 4,4 de altura.
+
+O Soldado tem 1.300 pontos de vida e barra de chefe visível até 55 blocos. Ele persegue jogadores a até 32 blocos (velocidade base 0,17, multiplicada por 1,15 na perseguição) e resiste à repulsão. O golpe de dois punhos causa de 32 a 48 de dano base. Afaste-se durante a preparação de 1,1 segundo. A animação completa dura dois segundos. A cada 16 segundos o Soldado verifica se tem alvo. Durante o grito de 3,2 segundos ele repele jogadores a até cinco blocos e causa seis pontos de dano. Em seguida recebe Força I e Velocidade II por oito segundos. Pode desaparecer quando os jogadores se afastam.
+
+Com os drops de criaturas ativos, ele deixa um Núcleo de Golem, 3 a 6 blocos de cobre, 2 a 5 blocos de musgo e 4 a 8 blocos de tijolos de ardósia. A derrota pelo jogador rende 100 pontos de experiência.
+
+## Britadeira
+
+Use a bancada ou obtenha a ferramenta com `/give @s enormousbedrock:jackhammer`. Preencha a primeira e a última fileira com três barras de cobre (`minecraft:copper_ingot`) cada. No meio, da esquerda para a direita, coloque um Motor de Redstone, um pistão comum ou grudento e um bloco de ferro.
+
+```text
+XXX
+ABC
+XXX
+```
+
+- Minere normalmente para quebrar um bloco com velocidade 6, equivalente à de ferro. A dureza de cada material continua influindo no tempo. Use a interação para abrir um cubo de 3×3×3 centrado no alvo, com um bloco de alcance em cada sentido.
+- **Atenção aos baús vizinhos.** Em pé, clicar diretamente em um bloco interativo reconhecido mantém a interação dele. Agache para quebrá-lo diretamente. Se o alvo for outro bloco, o corte inclui os recipientes e máquinas vizinhos mesmo em pé. O script preserva água, lava e a água contida em blocos encharcados. Blocos de interação de outros packs podem precisar de integração.
+- A ferramenta fornece +9 de dano na mão, tem 4.096 de durabilidade e gasta um uso por corte bem-sucedido, mesmo quebrando 27 blocos. Golpes usam o desgaste nativo de ferramenta. Na bigorna, cada pistão comum ou grudento repara até 1.024 pontos.
+- A classe interna é própria. A compatibilidade de picareta permite Inquebrável, Reparação, Eficiência, Fortuna e Toque de Seda. Eficiência vale para a mineração individual. No 3×3×3 o script consulta o saque com a ferramenta equipada antes de remover cada bloco. Recipientes e algumas estruturas compostas usam a destruição do jogo. O corte por script não reproduz todos os eventos da mineração manual, como a geração de experiência por minério.
 
 ## Forja
 
@@ -94,6 +140,8 @@ A interface identifica o Cortador pelos 20 espaços do contêiner personalizado.
 Consulte o [mapa de compatibilidade](COMPATIBILIDADE.md) antes de combinar o pacote com outros add-ons.
 
 ## Triturador e Triturador Potente
+
+Se a região da saída estiver descarregada, o triturador aguarda a disponibilidade da boca sem consumir o ingrediente. Com sinal mantido, a próxima verificação retoma o pulso.
 
 Com **Recursos de Criador Futuros** ativos, procure os dois blocos no Criativo ou use `/give @s enormousbedrock:grinder` e `/give @s enormousbedrock:powerful_grinder`. Ao colocar qualquer um dos dois, a boca fica voltada para você conforme a direção da mira. Mire para cima para obter uma saída para baixo, ou para baixo para obter uma saída para cima. Nesta versão, os blocos ainda não têm receita de fabricação.
 
@@ -291,7 +339,7 @@ Quando o Rancor seria fatal, zumbis, aldeões zumbis, esqueletos, aldeões, merc
 
 ### Consulta do Rancor
 
-Almas marcam os afetados e o dano em criaturas usa o evento de dano do jogo. O Rancor não ocupa a barra de ação. Consulte as fontes e os tempos com o comando abaixo. A cinza mostra ∞ enquanto estiver na mão. Elixir tem seu próprio contador. Com ambos ativos, o dano continua em 1 HP/s antes das runas. O símbolo ⊕ identifica os efeitos da entidade na mira.
+Almas marcam os afetados e o dano em criaturas usa o evento de dano do jogo. Rancor e Coragem aparecem na tela de efeitos e deixam livre a barra de ação. Consulte as fontes e os tempos com o comando abaixo. A cinza mostra ∞ enquanto estiver na mão. Elixir tem seu próprio contador. Com ambos ativos, o dano continua em 1 HP/s antes das runas. O símbolo ⊕ identifica os efeitos da entidade na mira.
 
 ### Efeitos de status
 
@@ -303,7 +351,7 @@ Se a interface continuar ocupada, o jogo envia os efeitos do mod e os prazos no 
 
 Rancor e Coragem do Imperador compartilham o registro em `scripts/lib/status_effects.js`. Sistemas podem consultar `getStatuses(entity)` e a tag `enormousbedrock:ancient_grudge`. São status geridos pelo BP. A API de efeitos nativos não registra novos tipos para a tecla F ou o comando vanilla `/effect`.
 
-A resolução padrão é 32×32 pixels. O Motor usa 128×128 com mapas MERS e o Cortador usa 64×64, inclusive nos 32 quadros da serra. Veja a [frente](EB_resource_pack/textures/blocks/redstone_engine_front.png) e a [grade traseira](EB_resource_pack/textures/blocks/redstone_engine_back.png). A Forja usa 64×64 com 16 quadros nas faces animadas. A frente da fornalha usa 16 quadros de 32×32. Os painéis da interface conservam as dimensões próprias.
+A resolução padrão é 32×32 pixels. Os golens de Lápide e Mausoléu usam os atlas originais de 128×256 e 256×256, respectivamente. O Soldado usa o atlas de 256×256 do modelo original. A Britadeira usa ícone de 32×32 e textura de mão de 128×128. O Motor usa 128×128 com mapas MERS e o Cortador usa 64×64, inclusive nos 32 quadros da serra. Veja a [frente](EB_resource_pack/textures/blocks/redstone_engine_front.png) e a [grade traseira](EB_resource_pack/textures/blocks/redstone_engine_back.png). A Forja usa 64×64 com 16 quadros nas faces animadas. A frente da fornalha usa 16 quadros de 32×32. Os painéis da interface conservam as dimensões próprias.
 
 ### Elixires e idiomas
 
@@ -335,7 +383,29 @@ Execute `python tests/build_test.py` na raiz do projeto. O comando valida os pac
 
 Para atualizar no mesmo mundo, importe diretamente o novo teste.mcaddon. Os UUIDs são preservados e a versão dos dois manifests aumenta. Confira uma única entrada ativa de cada tipo, com a mesma versão no nome do BP e do RP. Se houver duplicatas, feche o mundo e rode `python tests/check_world.py "<pasta do mundo>"` para comparar as listas e cópias locais com o ZIP. Esse diagnóstico é somente leitura.
 
-## Uso das mecânicas na versão 8.28.0
+## Golem de Sucata
+
+Monte um T vertical de quatro **Blocos de Sucata**, com três blocos na horizontal e um embaixo do centro. Deixe ar sob os braços. Coloque uma abóbora esculpida por último, sobre o centro. Os dois eixos funcionam. O golem tem 60 pontos de vida e velocidade 0,32. Ele tende a ficar a até 12 blocos do ponto de montagem. Golens já existentes adotam a primeira posição carregada após a atualização.
+
+Ele busca aliados em até 12 blocos. Cada conserto restaura até 15 pontos de vida ou raspa um estágio de oxidação de um Golem de Cobre sem cera. O Golem de Ferro ferido tem prioridade até durante conflitos. Fora disso, a Sucata foge de monstros e agressões, depois trata outras Sucatas e limpa o cobre. Atacá-la provoca os Golens de Ferro em até 16 blocos por até 15 segundos.
+
+Quando está livre, tenta plantar flores ou cavar a cada 20 a 50 segundos. Deixe chão de terra ou grama e espaço livre em volta. Plantar depende de `mobGriefing` e cavar respeita `doMobLoot`. Cada escavação bem-sucedida traz um item, sem remover o chão.
+
+| Grupo | Chance total | Itens com chances iguais no grupo |
+|---|---:|---|
+| Comum | 84% | Graveto, barra de cobre, ferro bruto, sílex, pena, sementes de trigo, batata, beterraba, bola de argila, agregado de resina |
+| Raro | 14,4% | Quartzo, fragmento de ametista, pepita de ouro, pérola do End |
+| Muito raro | 1,6% | Livro com encantamento aleatório, vagem de planta ancestral |
+
+## Destilaria, Sal, Álcool e Molotov
+
+Na bancada, cerque um vidro comum com oito blocos de cobre. Na Destilaria, coloque um frasco de água comum e uma cana-de-açúcar nas entradas à esquerda. Cada preparo leva 10 segundos com a região carregada. A chama acende na interface e o líquido âmbar borbulha sob a tampa de cobre. Retirar um ingrediente ou bloquear uma saída interrompe o preparo e reinicia a contagem, sem gasto. Retire um Álcool e um Sal à direita. A produção aguarda espaço nas duas saídas. O conteúdo fica no bloco ao fechar. Ingredientes incompatíveis e excedentes caem sobre a máquina.
+
+- Use Sal em um Golem de Cobre sem cera para avançar um estágio de oxidação. Em Sobrevivência custa uma unidade. O último estágio pode virar estátua pelas regras do jogo.
+- Beba o Álcool para receber Náusea e Lentidão por 8 segundos e Coragem por 60 segundos. O frasco volta vazio.
+- Combine Álcool, Óleo e Linha sem ordem na bancada. O Molotov quebra no primeiro impacto e acende fogo na face da parede e no chão em um raio de dois blocos. O alvo direto queima por 6 segundos e criaturas a até 2,5 blocos por 4 segundos. Em paredes sem material inflamável o fogo pode apagar rapidamente. O fogo pode se espalhar conforme as regras do mundo.
+
+## Uso das mecânicas na versão 9.32.0
 
 [Prévia dos menus rúnicos](tests/previa-estacoes.png) com dados de exemplo e fonte simulada.
 

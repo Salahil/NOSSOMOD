@@ -4,6 +4,7 @@
     1,
     0
   ],
+  "enormousbedrock:distillery": { "sound": "metal" },
   "enormousbedrock:redstone_engine": { "sound": "metal" },
   "enormousbedrock:wood_cutter": { "sound": "wood" },
   "enormousbedrock:traveler_anchor": { "sound": "stone" },

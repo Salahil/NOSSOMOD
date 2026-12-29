@@ -1644,7 +1644,7 @@ test('fornalha isola o painel de quatro espaços sem substituir a grade comum',(
   assert.deepEqual(patch.pocket_panel.variables[1],{requires:'($container_size = 4)',$eb_is_kiln:true});
   for(const panel of ['desktop_panel','pocket_panel']){
     const controls=patch[panel].modifications[0].value;
-    assert.equal(controls.length,3);
+    assert.equal(controls.length,4);
     const ref='eb_kiln@eb_devils_furnace.'+(panel==='desktop_panel'?'desktop':'workspace');
     assert.equal(controls[1][ref].ignored,'(not $eb_is_kiln)');
   }
@@ -1896,7 +1896,7 @@ test('funil acima não suga nem cinza nem entrada da fornalha',async()=>{
 });
 
 test('dimensões de cada atlas e número de quadros por animação',()=>{
-  const frames=new Map([['textures/blocks/devils_furnace_flame',16],['textures/blocks/wood_cutter_spin',32]]);
+  const frames=new Map([['textures/blocks/distillery_boil',16],['textures/blocks/devils_furnace_flame',16],['textures/blocks/wood_cutter_spin',32]]);
   for(const face of ['front','side','pit'])frames.set('textures/blocks/forge_'+face+'_fire',16);
   const animations=jsonAt(rp,'textures/flipbook_textures.json');
   for(const name of ['grinder','powerful_grinder']){
@@ -1933,8 +1933,15 @@ test('dimensões de cada atlas e número de quadros por animação',()=>{
     const folder=new URL('textures/'+dir+'/',rp);
     for(const file of readdirSync(folder).filter(f=>f.endsWith('.png'))){
       const pic=readFileSync(new URL(file,folder));
-      const size=dir!=='blocks' ? 32 : file.startsWith('redstone_engine_') ? 128 :
-        /^(wood_cutter_|forge_)/.test(file) ? 64 : 32;
+      if(dir==='entity' && /^(gravestone|mausoleum|scrap)_golem(_vazio)?[.]png$/.test(file)){
+        const model=jsonAt(rp,'models/entity/'+file.replace(/(_vazio)?[.]png$/,'.geo.json'))['minecraft:geometry'][0];
+        assert.deepEqual([pic.readUInt32BE(16),pic.readUInt32BE(20)],[model.description.texture_width,model.description.texture_height]);
+        continue;
+      }
+      const size=dir==='entity' && file==='ancient_copper_soldier.png' ? 256 :
+        dir==='entity' && file==='jackhammer.png' ? 128 :
+        dir!=='blocks' ? 32 : file.startsWith('redstone_engine_') ? 128 :
+        /^(wood_cutter_|forge_|distillery_)/.test(file) ? 64 : 32;
       assert.equal(pic.readUInt32BE(16),size,file);
       const key='textures/'+dir+'/'+file.slice(0,-4);
       assert.equal(pic.readUInt32BE(20),size*(frames.get(key)??1),file);
@@ -3608,7 +3615,7 @@ test('o cortador usa o inventário do jogo e os 20 índices de uma única coleç
     const [[ref,control]]=Object.entries(change.value[0]);
     assert.equal(control.ignored,'(not $eb_is_cutter)');
     assert.ok(ref.includes('@'+ui.namespace+'.') && ui[ref.split('.')[1]]);
-    for(const name of hidden)assert.equal(patch[panel+'/'+name].ignored,'($eb_is_cutter or $eb_is_kiln or $eb_is_gold)');
+    for(const name of hidden)assert.equal(patch[panel+'/'+name].ignored,'($eb_is_cutter or $eb_is_kiln or $eb_is_gold or $eb_is_still)');
   }
   const slots=ui.eb_slots.controls.map(row=>Object.values(row)[0]);
   assert.equal(ui.eb_slots.collection_name,'container_items');
@@ -4182,5 +4189,777 @@ test('reduções da têmpera multiplicam o dano recebido sem substituir outras r
     const event={damage,hurtEntity:target,damageSource:{cause}};
     f.emit('before.entityHurt',event);
     assert.equal(event.damage,damage*.84*(cause==='entityAttack'?1:.92));
+  }
+});
+
+
+// Britadeira
+test('britadeira usa dois pistões alternativos, classe própria e empunhadura animada',async()=>{
+  const id='enormousbedrock:jackhammer';
+  const c=jsonAt(bp,'items/jackhammer.json')['minecraft:item'].components;
+  assert.equal(c['minecraft:damage'],9);
+  assert.equal(c['minecraft:durability'].max_durability,4096);
+  assert.deepEqual(c['minecraft:digger'].destroy_speeds,[{block:{tags:'1.0'},speed:6}]);
+  assert.equal(c['minecraft:enchantable'].slot,'pickaxe');
+  assert.equal(c['minecraft:digger'].use_efficiency,true);
+  const repair=c['minecraft:repairable'].repair_items[0];
+  assert.equal(repair.repair_amount,1024);
+  for(const [suffix,piston] of [['','piston'],['_sticky','sticky_piston']]){
+    const rec=jsonAt(bp,'recipes/jackhammer'+suffix+'.json')['minecraft:recipe_shaped'];
+    assert.deepEqual(rec.pattern,['XXX','ABC','XXX']);
+    assert.equal(rec.key.A.item,'enormousbedrock:redstone_engine');
+    assert.equal(rec.key.B.item,'minecraft:'+piston);
+    assert.equal(rec.key.C.item,'minecraft:iron_block');
+    assert.equal(rec.key.X.item,'minecraft:copper_ingot');
+    assert.ok(repair.items.includes(rec.key.B.item));
+    assert.equal(rec.result.item,id);
+  }
+  const f=await load('lib/rune_rules.js');
+  assert.equal(f.api.gearType(new f.ItemStack(id)),'jackhammer');
+  const desc=jsonAt(rp,'attachables/jackhammer.json')['minecraft:attachable'].description;
+  assert.equal(desc.identifier,id);
+  const model=jsonAt(rp,'models/entity/jackhammer.geo.json')['minecraft:geometry'][0];
+  assert.equal(model.description.identifier,desc.geometry.default);
+  assert.equal(model.description.texture_width,128);
+  assert.equal(model.description.texture_height,128);
+  const names=new Set(model.bones.map(b=>b.name));
+  const clips=jsonAt(rp,'animations/jackhammer.animation.json').animations;
+  for(const clip of Object.values(clips)) for(const bone of Object.keys(clip.bones)) assert.ok(names.has(bone));
+  assert.ok(clips[desc.animations.drill].bones.piston);
+  const handle=model.bones.find(b=>b.name==='tool').cubes[0];
+  const grip=model.bones.find(b=>b.name==='grip');
+  assert.deepEqual(handle.origin.map((v,i)=>v+handle.size[i]/2),grip.pivot);
+  assert.ok(Math.abs(handle.size[0]-19.2*.6048)<.00001);
+  for(const angle of [desc.animations.first,desc.animations.third]) assert.ok(clips[angle].bones.grip.rotation[0]<0);
+});
+
+async function jackhammerFixture(){
+  const f=await load('systems/jackhammer.js');
+  const tool=f.gear.Mainhand=new f.ItemStack('enormousbedrock:jackhammer');
+  const wear={damage:0,maxDurability:4096};
+  tool.parts={'minecraft:durability':wear};
+  const mined=[];
+  f.world.getLootTableManager=()=>({generateLootFromBlock(block,held){
+    assert.equal(held,tool);mined.push(block.location);
+    return [new f.ItemStack(block.typeId)];
+  }});
+  f.player.startItemCooldown=(key,n)=>f.cooldown=[key,n];
+  function click(block,blockFace='Up',options={}){
+    const e={player:f.player,block,itemStack:tool,isFirstEvent:true,blockFace,...options};
+    f.emit('before.playerInteractWithBlock',e);return e;
+  }
+  return Object.assign(f,{tool,wear,mined,click});
+}
+
+test('britadeira abre o cubo centrado nas seis direções e cobra uma vez',async()=>{
+  for(const face of ['Up','Down','North','South','East','West']){
+    const f=await jackhammerFixture();
+    for(let x=-1;x<=1;x++) for(let y=63;y<=65;y++) for(let z=-1;z<=1;z++) f.put('minecraft:stone',x,y,z);
+    const outside=f.put('minecraft:stone',0,64,2);
+    const sounds=[];
+    f.dim.playSound=id=>sounds.push(id);
+    const block=f.dim.getBlock({x:0,y:64,z:0});
+    assert.equal(f.click(block,face).cancel,true);
+    f.click(block,face,{isFirstEvent:false});
+    await f.flush();
+    await f.flush();
+    assert.equal(f.drops.length,27);
+    assert.equal(f.wear.damage,1);
+    assert.deepEqual(f.cooldown,['eb_jackhammer',14]);
+    assert.equal(new Set(f.mined.map(p=>JSON.stringify(p))).size,27);
+    assert.equal(outside.typeId,'minecraft:stone');
+    assert.deepEqual(sounds,['tile.piston.out','mob.irongolem.hit','tile.piston.in']);
+  }
+});
+
+test('britadeira mantém fluidos, água de laje, rocha-mãe e blocos sem coleta válida',async()=>{
+  const f=await jackhammerFixture();
+  const blocks=['stone','water','flowing_lava','bedrock','stone_slab','end_portal_frame','lava','flowing_water','barrier']
+    .map((id,i)=>f.put('minecraft:'+id,i%3-1,64,Math.floor(i/3)-1));
+  blocks[4].isWaterlogged=true;
+  const original=blocks.map(b=>b.typeId);
+  f.world.getLootTableManager=()=>({generateLootFromBlock:(b,t)=>b===blocks[0]?undefined:[new f.ItemStack(b.typeId)]});
+  f.click(blocks[4]);await f.flush();
+  original[4]='minecraft:water';
+  assert.deepEqual(blocks.map(b=>b.typeId),original);
+  assert.equal(f.drops.length,1);
+  assert.equal(f.drops[0].typeId,'minecraft:stone_slab');
+});
+
+test('britadeira deixa usar o baú e agachada delega a quebra do recipiente ao jogo',async()=>{
+  const f=await jackhammerFixture(),chest=f.put('minecraft:chest');
+  chest.getComponent=()=>({container:{size:27}});
+  const commands=[];
+  f.dim.runCommand=c=>{commands.push(c);return {successCount:1};};
+  assert.ok(!f.click(chest).cancel);
+  f.click(f.put('minecraft:stone',1));await f.flush();
+  assert.deepEqual(commands.splice(0),['setblock 0 64 0 minecraft:air destroy']);
+  f.player.isSneaking=true;f.click(chest);await f.flush();
+  assert.deepEqual(commands,['setblock 0 64 0 minecraft:air destroy']);
+  assert.equal(f.drops.length,1);
+});
+
+test('britadeira respeita a troca de slot, aventura, criativo e doTileDrops',async()=>{
+  const f=await jackhammerFixture(),stone=f.put('minecraft:stone');
+  f.click(stone);f.player.selectedSlotIndex++;await f.flush();
+  f.player.getGameMode=()=>'Adventure';assert.ok(!f.click(stone).cancel);
+  assert.equal(stone.typeId,'minecraft:stone');
+  f.player.getGameMode=()=>'Creative';f.click(stone);await f.flush();
+  assert.equal(stone.typeId,'minecraft:air');assert.equal(f.wear.damage,0);
+  f.player.getGameMode=()=>'Survival';f.world.gameRules.doTileDrops=false;
+  f.click(f.put('minecraft:stone'));await f.flush();
+  assert.equal(f.drops.length,0);assert.equal(f.wear.damage,1);
+});
+
+test('britadeira repassa a ferramenta encantada ao saque e respeita Inquebrável e o último uso',async()=>{
+  const f=await jackhammerFixture();
+  f.tool.parts['minecraft:enchantable']={getEnchantment:id=>id==='unbreaking'?{level:3}:undefined};
+  f.roll=.9;
+  f.click(f.put('minecraft:diamond_ore'));await f.flush();
+  assert.equal(f.mined.length,1);assert.equal(f.wear.damage,0);
+  f.roll=.1;
+  f.emit('playerBreakBlock',{player:f.player,itemStackBeforeBreak:f.tool,itemStackAfterBreak:f.tool});
+  assert.equal(f.wear.damage,1);
+  f.wear.damage=4095;f.click(f.put('minecraft:stone'));await f.flush();
+  assert.equal(f.gear.Mainhand,undefined);
+});
+
+
+const soldier='ancient_copper_soldier';
+test('Soldado de Cobre Ancião sem ovo, com nome, investida, cliente e spawn raro',()=>{
+  const id='enormousbedrock:'+soldier;
+  const mob=jsonAt(bp,'entities/'+soldier+'.json')['minecraft:entity'];
+  const desc=jsonAt(rp,'entity/'+soldier+'.entity.json')['minecraft:client_entity'].description;
+  const spawn=jsonAt(bp,'spawn_rules/'+soldier+'.json')['minecraft:spawn_rules'];
+  for(const d of [mob.description,desc,spawn.description]) assert.equal(d.identifier,id);
+  assert.ok(!desc.spawn_egg && !mob.description.is_spawnable && mob.description.is_summonable);
+  assert.equal(mob.components['minecraft:boss'].name,'entity.'+id+'.name');
+  assert.deepEqual(mob.component_groups.eb_hunt['minecraft:spell_effects'].add_effects.map(x=>x.effect),['strength','speed']);
+  assert.equal(readFileSync(new URL('sounds/ancient_roar.ogg',rp)).subarray(0,4).toString(),'OggS');
+  const c=mob.components;
+  assert.ok(c['minecraft:boss'].hud_range>=28);
+  assert.equal(c['minecraft:health'].max,1300);
+  assert.ok(c['minecraft:movement'].value<.25);
+  const loot=jsonAt(bp,c['minecraft:loot'].table);
+  assert.deepEqual(loot.pools.map(p=>p.entries[0].name),['enormousbedrock:golem_core','minecraft:copper_block','minecraft:moss_block','minecraft:deepslate_bricks']);
+  for(const p of loot.pools) assert.equal(p.rolls,1);
+  const rule=spawn.conditions[0];
+  assert.equal(rule['minecraft:density_limit'].surface,1);
+  assert.equal(rule['minecraft:weight'].default,1);
+  function accepts(tags,f=rule['minecraft:biome_filter']){
+    if(f.all_of)return f.all_of.every(t=>accepts(tags,t));
+    if(f.any_of)return f.any_of.some(t=>accepts(tags,t));
+    return tags.includes(f.value)!==(f.operator==='!=');
+  }
+  assert.ok(accepts(['overworld','plains']));
+  assert.ok(accepts(['overworld','taiga','mega']));
+  for(const tags of [['overworld','taiga'],['overworld','plains','mutated'],['overworld','mega','taiga','mutated'],['overworld','forest']])assert.ok(!accepts(tags));
+});
+
+test('Soldado tem dois modelos compatíveis, clipes e impacto sincronizado',()=>{
+  const d=jsonAt(rp,'entity/'+soldier+'.entity.json')['minecraft:client_entity'].description;
+  const clips=jsonAt(rp,'animations/'+soldier+'.animation.json').animations;
+  const controllers=jsonAt(rp,'animation_controllers/'+soldier+'.json').animation_controllers;
+  const render=jsonAt(rp,'render_controllers/'+soldier+'.json').render_controllers;
+  assert.ok(controllers[d.animations.movement] && render[d.render_controllers[0]]);
+  for(const [suffix,geo] of [['',d.geometry.default],['.longe',d.geometry.far]]){
+    const m=jsonAt(rp,'models/entity/'+soldier+suffix+'.geo.json')['minecraft:geometry'][0];
+    assert.equal(m.description.identifier,geo);
+    const names=new Set(m.bones.map(b=>b.name));
+    for(const key of ['parado','andar','rugido','slam']){
+      const clip=clips[d.animations[key]];
+      for(const bone of Object.keys(clip.bones))assert.ok(names.has(bone),bone);
+      for(const cue of Object.values(clip.sound_effects??{}))assert.ok(d.sound_effects[cue.effect]);
+    }
+  }
+  const attack=jsonAt(bp,'entities/'+soldier+'.json')['minecraft:entity'].components['minecraft:behavior.delayed_attack'];
+  const slam=clips[d.animations.slam];
+  assert.equal(slam.animation_length,attack.attack_duration);
+  assert.equal(slam.sound_effects[attack.attack_duration*attack.hit_delay_pct].effect,'impact');
+});
+
+async function cemetery(){
+  const f=await load('../../tests/guardians.mjs');
+  let t=100;
+  f.time=value=>{t=value;};
+  f.world.getAbsoluteTime=()=>t;
+  f.world.getDimension=name=>name==='overworld'?f.dim:{getEntities:()=>[]};
+  f.dim.getEntities=({type})=>f.entities.filter(e=>e.isValid && (type?e.typeId===type:f.api.guardian(e)));
+  function spawn(typeId,location){
+    const props=new Map(),items=Array(41).fill(undefined);
+    const container={size:41,getItem:i=>items[i]?.clone(),setItem:(i,item)=>items[i]=item,
+      get emptySlotsCount(){return items.filter(i=>!i).length;}};
+    const e={id:'e'+f.entities.length,typeId,location,isValid:true,dimension:f.dim,items,
+      getDynamicProperty:k=>props.get(k),setDynamicProperty:(k,v)=>props.set(k,v),
+      setProperty:(k,v)=>props.set(k,v),getProperty:k=>props.get(k),getComponent:()=>({container}),remove(){this.isValid=false;},
+      playAnimation(clip){this.clip=clip;},
+      triggerEvent(key){this.triggered=key;},
+      kill(){this.killed=true;this.isValid=false;return true;}};
+    f.entities.push(e);f.emit('entitySpawn',{entity:e});return e;
+  }
+  f.dim.spawnEntity=spawn;
+  f.ground=item=>{
+    const e=spawn('minecraft:item',pos);
+    e.getComponent=()=>({itemStack:item.clone()});return e;
+  };
+  f.die=async()=>{
+    f.emit('before.entityHurt',{hurtEntity:f.player});
+    for(const stack of [...f.items,f.gear.Head].filter(Boolean))f.ground(stack);
+    f.items.length=0;delete f.gear.Head;
+    f.emit('entityDie',{deadEntity:f.player});await f.flush();
+    return f.entities.find(e=>e.isValid && f.api.guardian(e));
+  };
+  f.touch=async(target,player=f.player)=>{
+    f.emit('before.playerInteractWithEntity',{player,target});await f.flush();
+  };
+  f.commands={};
+  f.emit('system.startup',{customCommandRegistry:{registerCommand(def,fn){f.commands[def.name.split(':')[1]]={def,fn};}}});
+  f.player.sendMessage=m=>f.messages.push(m);
+  f.command=async name=>{f.commands[name].fn({sourceEntity:f.player});await f.flush();};
+  return f;
+}
+
+test('lápide guarda apenas a morte, protege contra terceiros e devolve armadura, dados e núcleo',async()=>{
+  const f=await cemetery();
+  const loose=f.ground(new f.ItemStack('minecraft:diamond'));
+  f.items[0]=new f.ItemStack(f.api.CORE);
+  const gem=f.items[5]=new f.ItemStack('minecraft:diamond');
+  gem.setDynamicProperty('enormousbedrock:test',73);
+  f.gear.Head=new f.ItemStack('minecraft:iron_helmet');
+  const e=await f.die();
+  assert.equal(e.typeId,f.api.STONE);assert.ok(loose.isValid);
+  assert.equal(e.items.filter(Boolean).length,3);
+  const hit={hurtEntity:e};f.emit('before.entityHurt',hit);assert.equal(hit.cancel,true);
+  await f.touch(e,{...f.player,id:'another'});
+  assert.match(e.clip,/proteger/);assert.equal(f.items.length,0);
+  assert.equal(f.api.graveCards(f.player).length,1);
+  await f.command('rastrear');assert.ok(f.messages.length);
+  await f.touch(e);
+  assert.equal(f.items[0].typeId,f.api.CORE);
+  assert.equal(f.items[5].getDynamicProperty('enormousbedrock:test'),73);
+  assert.equal(f.gear.Head.typeId,'minecraft:iron_helmet');
+  assert.equal(f.api.graveCards(f.player).length,0);
+  assert.equal(e.getProperty(f.api.PHASE),2);
+  await f.flush();assert.ok(e.isValid);assert.equal(e.getProperty(f.api.PHASE),3);
+  await f.flush();assert.ok(!e.isValid && !e.killed);
+});
+
+test('Totem da Ganância tem prioridade, consome uma unidade e preserva a pilha e o equipamento',async()=>{
+  const f=await cemetery();
+  f.items[2]=new f.ItemStack(f.api.CORE,3);
+  f.items[3]=new f.ItemStack('enormousbedrock:totem_of_greed');
+  f.items[7]=new f.ItemStack('minecraft:iron_sword');
+  f.items[7].nameTag='Aço';
+  f.items[7].setDynamicProperty('enormousbedrock:temper',4);
+  assert.equal(await f.die(),undefined);
+  f.emit('playerSpawn',{player:f.player});await f.flush();
+  assert.equal(f.items[2].amount,3);assert.equal(f.items[3],undefined);
+  assert.equal(f.items[7].nameTag,'Aço');assert.equal(f.items[7].getDynamicProperty('enormousbedrock:temper'),4);
+  assert.equal(f.entities.filter(e=>e.isValid).length,0);
+});
+
+test('evolução no carregamento após 24000 ticks consome um núcleo e permite matar o mausoléu',async()=>{
+  const f=await cemetery();
+  f.items[0]=new f.ItemStack(f.api.CORE,2);
+  f.items[1]=new f.ItemStack('minecraft:emerald',4);
+  const e=await f.die();
+  e.nameTag='Jardim';f.time(24099);
+  f.emit('entityLoad',{entity:e});await f.flush();assert.ok(e.isValid);
+  f.time(24100);f.emit('entityLoad',{entity:e});await f.flush();
+  const next=f.entities.at(-1);
+  assert.equal(next.typeId,f.api.TOMB);assert.ok(!e.isValid);assert.equal(next.nameTag,'Jardim');
+  assert.equal(next.items[0].amount,1);assert.equal(next.items[1].amount,4);
+  const hit={hurtEntity:next,damageSource:{damagingEntity:f.player}};
+  f.emit('before.entityHurt',hit);assert.ok(!hit.cancel);
+  f.emit('entityHurt',hit);assert.equal(next.triggered,'enormousbedrock:flee');
+  await f.touch(next);assert.equal(f.items[0].amount,1);assert.equal(f.items[1].amount,4);
+  assert.ok(next.isValid);assert.ok(!next.getDynamicProperty(f.api.OWNER));
+  f.time(29000);f.dim.getPlayers=()=>[];f.emit('entityLoad',{entity:next});await f.flush();
+  assert.ok(next.isValid);
+  next.nameTag='';f.emit('entityLoad',{entity:next});await f.flush();assert.ok(!next.isValid);
+});
+
+test('limpeza sem cheats respeita nomes e solta cada carga apenas uma vez',async()=>{
+  const f=await cemetery();
+  f.items[0]=new f.ItemStack(f.api.CORE);
+  const e=await f.die();e.nameTag='Memória';
+  const empty=f.dim.spawnEntity(f.api.STONE,pos);
+  for(const k of ['lapides','lapides_sem_nome','mausoleus','rastrear'])assert.equal(f.commands[k].def.cheatsRequired,false);
+  await f.command('lapides_sem_nome');assert.ok(e.isValid && !empty.isValid);
+  await f.command('lapides');await f.command('lapides');
+  assert.ok(!e.isValid);assert.equal(f.drops.length,1);assert.equal(f.drops[0].typeId,f.api.CORE);
+});
+
+test('Ovo Dourado recusa Soldado e guardiões ocupados',async()=>{
+  const f=await golden();f.gear.Mainhand=new f.ItemStack(egg,2);
+  for(const type of ['ancient_copper_soldier','mausoleum_golem','gravestone_golem']){
+    const target={typeId:'enormousbedrock:'+type,isValid:true,dimension:f.dim,
+      getDynamicProperty:()=>type===soldier?undefined:'owner',remove(){this.isValid=false;}};
+    f.emit('before.playerInteractWithEntity',{target,itemStack:f.gear.Mainhand,player:f.player});
+    await f.flush();assert.ok(target.isValid);assert.equal(f.gear.Mainhand.amount,2);
+  }
+});
+
+test('mochila cheia deixa o excesso e o núcleo na lápide para nova coleta',async()=>{
+  const f=await cemetery();
+  f.items[0]=new f.ItemStack(f.api.CORE);
+  f.items[1]=new f.ItemStack('minecraft:emerald',12);
+  const e=await f.die();
+  f.items[1]=new f.ItemStack('minecraft:stone');
+  f.components.inventory.container.addItem=item=>item;
+  await f.touch(e);
+  assert.equal(e.items[0].typeId,f.api.CORE);assert.equal(e.items[1].amount,12);
+  assert.equal(f.items[1].typeId,'minecraft:stone');
+  delete f.items[1];await f.touch(e);
+  assert.equal(f.items[1].amount,12);assert.equal(f.items[0].amount,1);
+});
+
+test('duas mortes mantêm registros separados e limpeza pendente solta itens no carregamento',async()=>{
+  const f=await cemetery();
+  f.items[0]=new f.ItemStack(f.api.CORE);
+  const first=await f.die();
+  f.time(200);
+  f.items[1]=new f.ItemStack(f.api.CORE);
+  const second=await f.die();
+  assert.equal(f.api.graveCards(f.player).length,2);
+  assert.equal(f.api.graveCards({id:'other'}).length,0);
+  first.isValid=false;await f.command('lapides');
+  assert.ok(!second.isValid);assert.equal(f.drops.length,1);
+  f.time(300);first.isValid=true;f.emit('entityLoad',{entity:first});await f.flush();
+  assert.ok(!first.isValid);assert.equal(f.drops.length,2);
+  assert.equal(f.api.graveCards(f.player).length,0);
+});
+
+test('keepInventory não cria guardião e a carga do Mausoléu fica com drops nativos',async()=>{
+  const f=await cemetery();
+  f.world.gameRules.keepInventory=true;
+  f.items[0]=new f.ItemStack(f.api.CORE);
+  assert.equal(await f.die(),undefined);
+  for(const mob of ['gravestone_golem','mausoleum_golem']){
+    const e=jsonAt(bp,'entities/'+mob+'.json')['minecraft:entity'];
+    assert.ok(e.description.is_spawnable);
+    const c=e.components['minecraft:inventory'];
+    assert.equal(c.private,false);assert.equal(c.can_be_siphoned_from,false);
+    assert.equal(c.inventory_size,41);assert.ok(e.components['minecraft:persistent']);
+    const clips=jsonAt(rp,'animations/'+mob+'.animation.json').animations;
+    for(const suffix of ['', '.longe']){
+      const bones=jsonAt(rp,'models/entity/'+mob+suffix+'.geo.json')['minecraft:geometry'][0].bones;
+      for(const clip of Object.values(clips))
+        for(const key of Object.keys(clip.bones))assert.ok(bones.some(b=>b.name===key),key);
+    }
+  }
+});
+
+
+test('trituradores aguardam a região da saída sem gastar nem perder o pulso',async()=>{
+  for(const name of ['grinder','powerful_grinder']){
+    const f=await grinder(name,'north');
+    f.slots[0]=new f.ItemStack('minecraft:stone',2);
+    f.dim.isChunkLoaded=p=>p.z>=0;
+    f.pulse();
+    assert.equal(f.states['enormousbedrock:grinding'],'idle');
+    assert.equal(f.slots[0].amount,2);
+    f.block.getRedstonePower=()=>15;
+    f.dim.isChunkLoaded=()=>true;
+    const spawn=f.dim.spawnItem;
+    f.dim.spawnItem=()=>{throw Object.assign(new Error('not ticking'),{name:'LocationInUnloadedChunkError'});};
+    f.tick();
+    assert.equal(f.slots[0].amount,2);
+    assert.equal(f.states['enormousbedrock:grinding'],'idle');
+    f.dim.spawnItem=spawn;f.tick();f.tick();
+    assert.equal(f.shots.length,1);
+    assert.equal(f.slots[0].amount,1);
+  }
+});
+
+test('Ovo Dourado avisa sobre o Soldado e captura os dois aldeões v2 logo depois',async()=>{
+  const f=await golden();
+  f.gear.Mainhand=new f.ItemStack(egg,3);
+  const target=typeId=>({typeId,isValid:true,remove(){this.isValid=false;}});
+  await interact(f,target('enormousbedrock:ancient_copper_soldier'));
+  assert.equal(f.messages.at(-1),'Não é possível capturar esta criatura.');
+  assert.equal(f.gear.Mainhand.amount,3);
+  for(const kind of ['zombie_villager','villager']){
+    await interact(f,target('minecraft:'+kind+'_v2'));
+    assert.equal(f.items.at(-1).typeId,'minecraft:'+kind+'_spawn_egg');
+  }
+  assert.equal(f.gear.Mainhand.amount,1);
+});
+
+test('Mausoléu usa rosto desperto em vida e só revela objetos com carga',()=>{
+  const render=jsonAt(rp,'render_controllers/mausoleum_golem.json').render_controllers['controller.render.eb_mausoleum_golem'];
+  assert.equal(render.textures[0],'Array.skin[q.is_alive]');
+  assert.deepEqual(render.part_visibility.map(v=>Object.keys(v)[0]),['item_sword','item_apple']);
+  const mob=jsonAt(bp,'entities/mausoleum_golem.json')['minecraft:entity'];
+  const group=mob.component_groups.eb_escape;
+  assert.equal(group['minecraft:timer'].time,7);
+  assert.ok(group['minecraft:behavior.avoid_mob_type'].entity_types[0].sprint_speed_multiplier>2);
+});
+
+
+function graveWater(f,fluid='water'){
+  const water=f.put('minecraft:'+fluid);
+  water.isLiquid=true;
+  const shore=(x,y,z)=>{
+    const floor=f.put('minecraft:stone',x,y-1,z);
+    floor.isLiquidBlocking=()=>true;
+    for(let i=0;i<2;i++)f.put('minecraft:air',x,y+i,z).isAir=true;
+    return floor;
+  };
+  return {water,shore};
+}
+
+test('Lápide emerge e permanece protegida até a retirada, inclusive após recarregar',async()=>{
+  const f=await cemetery();
+  f.items[0]=new f.ItemStack(f.api.CORE);
+  const e=await f.die();
+  f.time(600);
+  f.emit('entityLoad',{entity:e});await f.flush();
+  assert.equal(e.getProperty(f.api.PHASE),0);
+  assert.ok(e.isValid && !e.killed);
+  assert.equal(e.items[0].typeId,f.api.CORE);
+  const decorative=f.dim.spawnEntity(f.api.STONE,pos);
+  assert.equal(decorative.getProperty(f.api.PHASE),1);
+  await f.flush();
+  assert.equal(decorative.getProperty(f.api.PHASE),0);
+  assert.ok(decorative.isValid);
+  const desc=jsonAt(rp,'entity/gravestone_golem.entity.json')['minecraft:client_entity'].description;
+  const ctrl=jsonAt(rp,'animation_controllers/gravestone_golem.json').animation_controllers[desc.animations.lifecycle];
+  assert.deepEqual(ctrl.states.rise.animations,['emergir']);
+  assert.deepEqual(ctrl.states.rest.animations,['descansar']);
+  assert.ok(ctrl.states.rise.transitions.some(t=>t.guard==='q.any_animation_finished'));
+  assert.ok(!ctrl.states.guard.transitions.some(t=>t.rest==='q.any_animation_finished'));
+});
+
+test('afogamento procura a margem seca mais próxima sem tocar na água e atualiza rastreamento',async()=>{
+  const f=await cemetery(),{water,shore}=graveWater(f);
+  shore(3,65,0);shore(0,65,2);shore(0,65,-1).isWaterlogged=true;
+  shore(-1,65,0);f.put('minecraft:stone',-1,66,0).isLiquidBlocking=()=>true;
+  f.items[1]=new f.ItemStack(f.api.CORE);
+  f.items[4]=new f.ItemStack('minecraft:emerald',8);
+  const e=await f.die();
+  assert.deepEqual({...e.location},{x:.5,y:65,z:2.5});
+  assert.equal(water.typeId,'minecraft:water');
+  assert.match(f.api.graveCards(f.player)[0].body.rawtext[1].text,/0 65 2/);
+  await f.touch(e);
+  assert.equal(f.items[1].typeId,f.api.CORE);assert.equal(f.items[4].amount,8);
+});
+
+test('lava recompõe núcleo e ferramenta destruídos sem repetir sobreviventes nem itens retidos',async()=>{
+  const f=await cemetery(),{shore}=graveWater(f,'flowing_lava');
+  shore(1,65,0);
+  f.items[0]=new f.ItemStack(f.api.CORE);
+  f.items[1]=new f.ItemStack('minecraft:iron_sword');
+  f.items[1].setDynamicProperty('enormousbedrock:temper',4);
+  f.items[2]=new f.ItemStack('minecraft:netherite_ingot');
+  f.items[3]=new f.ItemStack('minecraft:stick');f.items[3].keepOnDeath=true;
+  f.emit('before.entityHurt',{hurtEntity:f.player});
+  const surviving=f.ground(f.items[2]);
+  f.items.length=0;
+  f.emit('entityDie',{deadEntity:f.player});
+  await f.flush();await f.flush();
+  const e=f.entities.find(f.api.guardian);
+  assert.ok(e && !surviving.isValid);
+  assert.equal(e.items.filter(Boolean).length,3);
+  assert.equal(e.items[1].getDynamicProperty('enormousbedrock:temper'),4);
+  assert.equal(e.items[2].amount,1);
+  assert.equal(e.location.x,1.5);
+});
+
+test('sem margem disponível a Lápide paira em ar sobre a coluna líquida',async()=>{
+  const f=await cemetery();graveWater(f);
+  f.put('minecraft:water',0,65,0).isLiquid=true;
+  for(const y of [66,67])f.put('minecraft:air',0,y,0).isAir=true;
+  f.items[0]=new f.ItemStack(f.api.CORE);
+  const e=await f.die();
+  assert.equal(e.location.y,66);
+  assert.equal(e.items[0].typeId,f.api.CORE);
+});
+
+test('lava com Totem mantém a prioridade mesmo se só o Núcleo sobreviveu',async()=>{
+  const f=await cemetery();graveWater(f,'lava');
+  f.items[0]=new f.ItemStack(f.api.CORE);
+  f.items[1]=new f.ItemStack('enormousbedrock:totem_of_greed');
+  f.items[2]=new f.ItemStack('minecraft:iron_sword');
+  f.emit('before.entityHurt',{hurtEntity:f.player});
+  const loose=f.ground(f.items[0]);f.items.length=0;
+  f.emit('entityDie',{deadEntity:f.player});
+  await f.flush();await f.flush();
+  f.emit('playerSpawn',{player:f.player});await f.flush();
+  assert.equal(f.entities.filter(f.api.guardian).length,0);
+  assert.ok(!loose.isValid);assert.equal(f.items[0].amount,1);
+  assert.equal(f.items[1],undefined);assert.equal(f.items[2].typeId,'minecraft:iron_sword');
+});
+
+test('lava não recria itens ainda na mochila, com maldição ou com pilha fundida no chão',async()=>{
+  const f=await cemetery();const {shore}=graveWater(f,'lava');shore(1,65,0);
+  f.items[0]=new f.ItemStack(f.api.CORE);
+  f.items[1]=new f.ItemStack('minecraft:diamond',3);
+  f.items[2]=new f.ItemStack('minecraft:iron_sword');
+  f.items[2].parts={'minecraft:enchantable':{hasEnchantment:name=>name==='vanishing'}};
+  f.items[3]=new f.ItemStack('minecraft:emerald');
+  f.emit('before.entityHurt',{hurtEntity:f.player});
+  const merged=f.ground(new f.ItemStack('minecraft:diamond',5));
+  delete f.items[0];delete f.items[1];delete f.items[2];
+  f.emit('entityDie',{deadEntity:f.player});await f.flush();await f.flush();
+  assert.ok(merged.isValid);
+  const e=f.entities.find(f.api.guardian);
+  assert.equal(e.items.filter(Boolean).length,1);assert.equal(e.items[0].typeId,f.api.CORE);
+});
+
+test('uma limpeza anterior não atinge uma nova Lápide nem com o relógio recuado',async()=>{
+  const f=await cemetery();
+  f.time(9000);
+  await f.command('lapides');await f.command('lapides_sem_nome');
+  f.time(200);
+  f.items[0]=new f.ItemStack(f.api.CORE);
+  const e=await f.die();
+  for(let i=0;i<5;i++) f.timers.find(([,interval])=>interval===60)[0]();
+  assert.ok(e.isValid);assert.equal(e.items[0].typeId,f.api.CORE);assert.equal(f.drops.length,0);
+  await f.touch(e);assert.equal(f.items[0].typeId,f.api.CORE);
+});
+
+test('morte inesperada recupera só os drops correspondentes e preserva prazo e dono',async()=>{
+  const f=await cemetery();
+  f.items[0]=new f.ItemStack(f.api.CORE);
+  f.items[1]=new f.ItemStack('minecraft:iron_ingot',7);
+  const e=await f.die(),prior=f.ground(e.items[0]);
+  f.emit('entityDie',{deadEntity:e,damageSource:{cause:'override'}});e.isValid=false;
+  const drops=e.items.filter(Boolean).map(f.ground);
+  const other=f.ground(new f.ItemStack('minecraft:diamond'));
+  await f.flush();
+  const next=f.entities.at(-1);
+  assert.ok(prior.isValid && other.isValid && drops.every(d=>!d.isValid));
+  assert.equal(next.getDynamicProperty(f.api.OWNER),f.player.id);
+  assert.equal(next.getDynamicProperty(f.api.DUE),24100);
+  await f.touch(next);assert.equal(f.items[1].amount,7);
+});
+
+test('Destilaria isola quatro posições acessíveis da Fornalha, com dois insumos e dois produtos',async()=>{
+  const f=await load('systems/crafting/distillery.js');
+  const ui=jsonAt(rp,'ui/eb_distillery.json');
+  const slots=ui.smelting.controls.flatMap(row=>Object.values(row)[0].controls??[]);
+  assert.equal(slots.pop()['icon@common.item_renderer'].collection_index,4);
+  assert.deepEqual(slots.map(s=>s['item@common.container_item'].collection_index),[0,1,2,3]);
+  const block=f.put('enormousbedrock:distillery'),bag=f.components.inventory.container;
+  let full=false;
+  block.above=()=>undefined;
+  block.getComponent=()=>({container:bag});bag.size=6;
+  bag.swapItems=(a,b)=>{[f.items[a],f.items[b]]=[f.items[b],f.items[a]];};
+  block.permutation={getState:()=>full,withState:(_,v)=>v};block.setPermutation=v=>{full=v;};
+  const tick=()=>f.api.distill({block});
+  const water=new f.ItemStack('minecraft:potion');
+  water.parts={'minecraft:potion':{potionEffectType:{id:'minecraft:water'}}};
+  f.items[0]=new f.ItemStack('minecraft:reeds',3);f.items[1]=water;
+  f.items[3]=new f.ItemStack('enormousbedrock:salt',64);
+  tick();tick();assert.ok(!full);assert.equal(f.items[0],water);assert.equal(f.items[1].amount,3);
+  f.items[3].amount=63;tick();
+  assert.ok(full);assert.equal(f.items[4].typeId,'enormousbedrock:kiln_flame');
+  for(let t=5;t<=50;t+=5){f.system.currentTick=t;tick();}
+  delete f.items[0];tick();assert.ok(!full);assert.equal(f.items[1].amount,3);
+  f.items[0]=water;tick();
+  for(let t=55;t<=245;t+=5){f.system.currentTick=t;tick();}
+  assert.equal(f.items[0],water);assert.equal(f.items[2],undefined);
+  f.system.currentTick=250;tick();
+  assert.ok(!full);assert.equal(f.items[4].typeId,'enormousbedrock:kiln_timer');
+  assert.equal(f.items[0],undefined);assert.equal(f.items[1].amount,2);
+  assert.equal(f.items[2].typeId,'enormousbedrock:alcohol');assert.equal(f.items[3].amount,64);
+  f.items[0]=water;delete f.items[3];tick();tick();assert.equal(f.items[1].amount,2);
+  delete f.items[2];water.parts['minecraft:potion'].potionEffectType.id='minecraft:strength';
+  tick();assert.equal(f.drops[0],water);assert.equal(f.items[1].amount,2);
+  assert.ok(!f.items[2] && !f.items[3]);
+});
+
+test('sal só avança cobre sem cera, consome uma unidade e respeita o último estágio',async()=>{
+  const f=await load('systems/crafting/distillery.js');
+  let wax=false,stage=0;
+  const target={typeId:'minecraft:copper_golem',isValid:true,
+    getProperty:k=>k.endsWith('waxed')?wax:['unoxidized','exposed','weathered','oxidized'][stage],
+    triggerEvent:k=>{assert.equal(k,'minecraft:oxidize_copper');stage++;}};
+  f.items[0]=new f.ItemStack('enormousbedrock:salt',5);
+  async function use(){f.emit('before.playerInteractWithEntity',{target,player:f.player,itemStack:f.items[0]});await f.flush();}
+  wax=true;await use();assert.equal(stage,0);wax=false;
+  await use();assert.equal(stage,1);await use();await use();await use();
+  assert.equal(stage,3);assert.equal(f.items[0].amount,2);
+});
+
+test('álcool aplica Coragem longa e dois efeitos breves',async()=>{
+  const f=await load('systems/combat.js');
+  f.emit('itemCompleteUse',{source:f.player,itemStack:new f.ItemStack('enormousbedrock:alcohol')});
+  assert.deepEqual(f.effects.map(([name,t])=>[name,t]),[['nausea',160],['slowness',160],['strength',1200]]);
+});
+
+test('Molotov acende apenas ar com apoio no raio do impacto',async()=>{
+  const f=await load('systems/crafting/distillery.js');
+  const spaces=[];
+  for(let x=0;x<=3;x++){
+    const a=f.put(x===1?'minecraft:glass':'minecraft:air',x);
+    a.isAir=x!==1;spaces.push(a);
+    f.put('minecraft:stone',x,63).isLiquidBlocking=()=>true;
+  }
+  f.emit('projectileHitEntity',{dimension:f.dim,location:pos,projectile:{typeId:'enormousbedrock:molotov_shot'}});
+  assert.deepEqual(spaces.map(s=>s.typeId),['minecraft:fire','minecraft:glass','minecraft:fire','minecraft:air']);
+});
+
+test('cruz de sucata consome quatro blocos e abóbora nos dois eixos',async()=>{
+  for(const dx of [0,1]){
+    const f=await load('systems/world/scrap_golem.js');
+    const top=f.put('minecraft:carved_pumpkin',0,66);
+    const junk=(x,y,z)=>f.put('enormousbedrock:junk_block',x,y,z);
+    const parts=[top,junk(0,64,0),junk(0,65,0)];
+    for(const sign of [-1,1]){
+      f.put('minecraft:air',dx*sign,64,(1-dx)*sign).isAir=true;
+      f.api.assemble(top);assert.equal(f.entities.length,0);
+      parts.push(junk(dx*sign,65,(1-dx)*sign));
+    }
+    f.api.assemble(top);assert.deepEqual(f.entities,['enormousbedrock:scrap_golem']);
+    assert.ok(parts.every(b=>b.typeId==='minecraft:air'));
+  }
+});
+
+test('sucata prioriza o ferro ferido em perigo, depois auxilia sucata e raspa o cobre',async()=>{
+  const f=await load('systems/world/scrap_golem.js');
+  const self={id:'s',typeId:'enormousbedrock:scrap_golem',location:pos,dimension:f.dim,
+    getDynamicProperty:f.player.getDynamicProperty,setDynamicProperty:f.player.setDynamicProperty,
+    triggerEvent:k=>self.mode=k,playAnimation:k=>self.clip=k};
+  const mob=(id,typeId)=>{
+    const hp={currentValue:50,effectiveMax:60,setCurrentValue:v=>hp.currentValue=v};
+    return {...self,id,typeId,isValid:true,hp,getComponent:()=>hp};
+  };
+  const iron=mob('i','minecraft:iron_golem'),scrap=mob('b',self.typeId),copper=mob('c','minecraft:copper_golem');
+  copper.getProperty=k=>k.endsWith('waxed')?false:'exposed';copper.triggerEvent=k=>copper.event=k;
+  let danger=true;
+  f.world.getDimension=k=>k==='overworld'?f.dim:{getEntities:()=>[]};
+  f.dim.getEntities=q=>q.families?(danger?[{}]:[]):q.type===self.typeId?(q.location?[scrap]:[self]):q.type===iron.typeId?[iron]:[copper];
+  function tick(n){f.system.currentTick=n;f.timers[0][0]();}
+  tick(1);assert.match(self.clip,/consertar/);tick(61);
+  assert.equal(iron.hp.currentValue,60);tick(66);assert.equal(self.mode,'eb:free');
+  danger=false;tick(71);tick(131);assert.equal(scrap.hp.currentValue,60);
+  tick(136);tick(196);assert.equal(copper.event,'minecraft:remove_oxidation_layer');
+  const entries=jsonAt(bp,'loot_tables/entities/eb_scrap_dig.json').pools[0].entries;
+  assert.equal(entries.length,16);assert.equal(entries.reduce((s,e)=>s+e.weight,0),500);
+  assert.equal(entries.find(e=>e.name==='minecraft:book').functions[0].function,'enchant_randomly');
+});
+
+test('queda da carga antes do aviso de morte durante a chegada preserva cada pilha uma vez',async()=>{
+  const f=await cemetery();
+  const prior=f.ground(new f.ItemStack(f.api.CORE));
+  f.items[0]=new f.ItemStack(f.api.CORE);
+  f.items[1]=new f.ItemStack('minecraft:diamond',8);
+  f.emit('before.entityHurt',{hurtEntity:f.player});
+  f.items.forEach(f.ground);f.items.length=0;
+  f.emit('entityDie',{deadEntity:f.player});
+  const e=f.entities.at(-1);
+  const drops=e.items.filter(Boolean).map(f.ground);e.items.fill(undefined);
+  f.emit('entityDie',{deadEntity:e});e.isValid=false;await f.flush();
+  const next=f.entities.at(-1);
+  assert.ok(prior.isValid && drops.every(d=>!d.isValid));
+  await f.touch(next);assert.equal(f.items[1].amount,8);
+  assert.equal(f.items.filter(Boolean).length,2);
+});
+
+test('sucata planta e escava sem substituir o solo, e o ferro defende o aliado',async()=>{
+  const f=await load('systems/world/scrap_golem.js');
+  const e={id:'s',typeId:'enormousbedrock:scrap_golem',location:pos,dimension:f.dim,
+    getDynamicProperty:f.player.getDynamicProperty,setDynamicProperty:f.player.setDynamicProperty,
+    triggerEvent(){},playAnimation:k=>e.clip=k,lookAt(){}};
+  const iron={id:'i',typeId:'minecraft:iron_golem',location:pos,dimension:f.dim,isValid:true,
+    getComponent:()=>({currentValue:100,effectiveMax:100}),getHeadLocation:()=>pos,playAnimation(){}};
+  const attacker={id:'a',typeId:'minecraft:zombie',location:pos,dimension:f.dim,isValid:true,
+    getHeadLocation:()=>pos,applyDamage:(n,s)=>{attacker.hit=[n,s.damagingEntity.id];}};
+  f.world.getDimension=name=>name==='overworld'?f.dim:{getEntities:()=>[]};
+  f.dim.getEntities=q=>q.type===e.typeId?[e]:q.type===iron.typeId?[iron]:[];
+  f.world.gameRules.mobGriefing=true;f.world.gameRules.doMobLoot=true;
+  f.world.getLootTableManager=()=>({getLootTable:id=>id,generateLootFromTable:()=>[new f.ItemStack('minecraft:stick')]});
+  const soil=f.put('minecraft:dirt',1,63),space=f.put('minecraft:air',1);space.isAir=true;
+  function tick(n){f.system.currentTick=n;f.timers[0][0]();}
+  tick(0);tick(1001);assert.match(e.clip,/plantar/);tick(1061);
+  assert.equal(space.typeId,'minecraft:poppy');
+  space.typeId='minecraft:air';f.roll=.8;tick(2200);assert.match(e.clip,/cavucar/);tick(2260);
+  assert.equal(f.drops[0].typeId,'minecraft:stick');assert.equal(soil.typeId,'minecraft:dirt');
+  f.emit('entityHurt',{hurtEntity:e,damageSource:{damagingEntity:attacker}});
+  tick(2265);assert.deepEqual(attacker.hit,[12,'i']);
+});
+
+test('descanso interrompido pelo descarregamento remove só a Lápide entregue',async()=>{
+  const f=await cemetery();
+  f.items[0]=new f.ItemStack(f.api.CORE);
+  const e=await f.die(), decoration=f.dim.spawnEntity(f.api.STONE,pos);
+  await f.touch(e);await f.flush();
+  assert.equal(e.getProperty(f.api.PHASE),3);
+  e.isValid=false;await f.flush();f.time(400);
+  e.isValid=true;f.emit('entityLoad',{entity:e});await f.flush();
+  assert.ok(!e.isValid && !e.killed && decoration.isValid);
+  assert.equal(f.items[0].typeId,f.api.CORE);
+});
+
+test('Sucata conserva sua origem e não segue pacientes que saíram da área',async()=>{
+  const f=await load('systems/world/scrap_golem.js'),events=[];
+  const e={typeId:'enormousbedrock:scrap_golem',id:'s',location:pos,dimension:f.dim,
+    getDynamicProperty:f.player.getDynamicProperty,setDynamicProperty:f.player.setDynamicProperty,
+    triggerEvent:id=>events.push(id)};
+  f.emit('entitySpawn',{entity:e});e.location={...pos,x:11};
+  f.emit('entityLoad',{entity:e});
+  const iron={id:'i',location:{...pos,x:16},getComponent:()=>({currentValue:10,effectiveMax:100})};
+  f.dim.getEntities=()=>[iron];
+  assert.equal(f.api.patient(e,'minecraft:iron_golem'),undefined);
+  iron.location.x=12;assert.equal(f.api.patient(e,'minecraft:iron_golem'),iron);
+  assert.equal(events.filter(ev=>ev==='eb:set_home').length,1);
+  const c=jsonAt(bp,'entities/scrap_golem.json')['minecraft:entity'].components;
+  assert.equal(c['minecraft:home'].restriction_radius,12);
+  assert.ok(c['minecraft:behavior.move_towards_home_restriction']);
+  for(const suffix of ['', '.longe']){
+    const geo=jsonAt(rp,'models/entity/scrap_golem'+suffix+'.geo.json')['minecraft:geometry'][0];
+    assert.ok(geo.bones.find(b=>b.name==='chimney').locators.fumaca);
+  }
+});
+
+test('Molotov quebra uma vez na face norte, sem sobrescrever a parede',async()=>{
+  const f=await load('systems/crafting/distillery.js');
+  const wall=f.put('minecraft:oak_planks');wall.isLiquidBlocking=()=>true;
+  const air=f.put('minecraft:air',0,64,-1);air.isAir=true;
+  let hits=0;
+  const projectile={id:'m',typeId:'enormousbedrock:molotov_shot',isValid:true,remove(){hits++;}};
+  const event={projectile,location:pos,dimension:f.dim,getBlockHit:()=>({face:'North',block:wall})};
+  f.emit('projectileHitBlock',event);f.emit('projectileHitBlock',event);
+  assert.equal(hits,1);assert.equal(wall.typeId,'minecraft:oak_planks');
+  assert.equal(air.typeId,'minecraft:fire');
+});
+
+test('Molotov incendeia alvo, entorno e solo ao atingir entidade',async()=>{
+  const f=await load('systems/crafting/distillery.js');
+  const mob=id=>({id,isValid:true,location:pos,getComponent:()=>({}),setOnFire(t){this.seconds=t;}});
+  const target=mob('target'),other=mob('other');
+  f.dim.getEntities=()=>[target,other];
+  const air=f.put('minecraft:air');air.isAir=true;f.put('minecraft:stone',0,63).isLiquidBlocking=()=>true;
+  f.emit('projectileHitEntity',{projectile:{id:'m',typeId:'enormousbedrock:molotov_shot'},location:{...pos,y:67},
+    dimension:f.dim,getEntityHit:()=>({entity:target})});
+  assert.equal(target.seconds,6);assert.equal(other.seconds,4);assert.equal(air.typeId,'minecraft:fire');
+});
+
+test('Coragem ativa conserva o status sem mensagens na barra de ação',async()=>{
+  const f=await load('systems/combat.js');
+  const tags=[];f.player.addTag=k=>tags.push(k);
+  f.emit('itemCompleteUse',{source:f.player,itemStack:new f.ItemStack('enormousbedrock:alcohol')});
+  for(const [fn,n] of f.timers) if(n===10) fn();
+  assert.ok(tags.includes('enormousbedrock:coragem'));assert.equal(f.messages.length,0);
+});
+
+test('Golem de Sucata usa os componentes de empurrão atuais e mantém o ovo registrado',()=>{
+  const entity=jsonAt(bp,'entities/scrap_golem.json')['minecraft:entity'];
+  const client=jsonAt(rp,'entity/scrap_golem.entity.json')['minecraft:client_entity'].description;
+  assert.equal(entity.description.identifier,'enormousbedrock:scrap_golem');
+  assert.equal(entity.description.identifier,client.identifier);
+  assert.ok(entity.description.is_spawnable && entity.description.is_summonable && client.spawn_egg);
+  assert.deepEqual(entity.components['minecraft:pushable_by_block'],{});
+  assert.deepEqual(entity.components['minecraft:pushable_by_entity'],{});
+  for(const file of readdirSync(new URL('entities/',bp)).filter(name=>name.endsWith('.json'))){
+    const doc=jsonAt(bp,'entities/'+file);
+    const [major,minor,patch]=doc.format_version.split('.').map(Number);
+    if(major===1 && (minor<26 || (minor===26 && patch<10))) continue;
+    const mob=doc['minecraft:entity'];
+    for(const group of [mob.components,...Object.values(mob.component_groups??{})]){
+      assert.ok(!Object.hasOwn(group??{},'minecraft:pushable'),file);
+    }
   }
 });

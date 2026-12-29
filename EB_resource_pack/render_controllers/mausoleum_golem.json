@@ -1,0 +1,38 @@
+{
+  "format_version": "1.10.0",
+  "render_controllers": {
+    "controller.render.eb_mausoleum_golem": {
+      "arrays": {
+        "geometries": {
+          "Array.models": [
+            "Geometry.default",
+            "Geometry.far"
+          ]
+        },
+        "textures": {
+          "Array.skin": [
+            "Texture.empty",
+            "Texture.default"
+          ]
+        }
+      },
+      "geometry": "Array.models[q.distance_from_camera >= 32.0]",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.skin[q.is_alive]"
+      ],
+      "part_visibility": [
+        {
+          "item_sword": "q.property('enormousbedrock:loaded')"
+        },
+        {
+          "item_apple": "q.property('enormousbedrock:loaded')"
+        }
+      ]
+    }
+  }
+}

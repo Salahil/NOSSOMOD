@@ -1,0 +1,88 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:block": {
+    "description": {
+      "identifier": "enormousbedrock:distillery",
+      "menu_category": {
+        "category": "items"
+      },
+      "states": {
+        "enormousbedrock:full": [
+          false,
+          true
+        ]
+      }
+    },
+    "components": {
+      "minecraft:block_entity": {
+        "container": {
+          "slot_count": 6,
+          "title": "tile.enormousbedrock:distillery.name"
+        }
+      },
+      "minecraft:display_name": "tile.enormousbedrock:distillery.name",
+      "minecraft:geometry": "geometry.eb_distillery",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "distillery_side",
+          "render_method": "alpha_test"
+        },
+        "lid": {
+          "texture": "distillery_top",
+          "render_method": "alpha_test"
+        },
+        "base": {
+          "texture": "distillery_bottom",
+          "render_method": "alpha_test"
+        },
+        "bubbles": {
+          "texture": "distillery_clear",
+          "render_method": "alpha_test"
+        }
+      },
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 4
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 12
+      },
+      "minecraft:tick": {
+        "interval_range": [
+          5,
+          5
+        ],
+        "looping": true
+      },
+      "enormousbedrock:distillery": {},
+      "minecraft:light_dampening": 0
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('enormousbedrock:full')",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "distillery_side_full",
+              "render_method": "alpha_test"
+            },
+            "lid": {
+              "texture": "distillery_top_full",
+              "render_method": "alpha_test"
+            },
+            "base": {
+              "texture": "distillery_bottom_full",
+              "render_method": "alpha_test"
+            },
+            "bubbles": {
+              "texture": "distillery_bubbles",
+              "render_method": "alpha_test"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

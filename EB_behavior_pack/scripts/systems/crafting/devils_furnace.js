@@ -1,4 +1,5 @@
-import { world, system, ItemStack, ItemLockMode, MolangVariableMap } from "@minecraft/server";
+import { paintFlame } from "../../lib/machine_flame.js";
+import { world, system, ItemStack, MolangVariableMap } from "@minecraft/server";
 import { variants, buffer, locked, FURNACE } from "../../lib/copper_storage.js";
 import { safeGetBlock } from "../../lib/blocks.js";
 
@@ -71,38 +72,6 @@ const products = new Set(recipes.values());
 const cycles = new Map();
 const cookTicks = 100;
 const sampleTicks = 5;
-
-// Mantém o ID antigo na posição bloqueada para migrar fornalhas já instaladas.
-const unlit = "enormousbedrock:kiln_timer";
-const lit = "enormousbedrock:kiln_flame";
-const indicators = [unlit,lit];
-const timerSlot = 3;
-function paintFlame(block,bag,active = false) {
-    if (bag.size <= timerSlot) return;
-    const current = bag.getItem(timerSlot);
-    const icon = active ? lit : unlit;
-    if (current?.typeId === icon && current.lockMode === ItemLockMode.slot && current.amount === 1) return;
-    const marker = new ItemStack(icon);
-    marker.lockMode = ItemLockMode.slot;
-    // Em caso de inserção externa, devolva a pilha intacta.
-    if (current && !indicators.includes(current.typeId)) {
-        const drop = block.dimension.spawnItem(current,block.center());
-        try { bag.setItem(timerSlot,marker); }
-        catch (error) { drop.remove(); throw error; }
-    } else bag.setItem(timerSlot,marker);
-}
-
-function removeIndicatorDrop({entity}) {
-    if (entity.isValid && entity.typeId === "minecraft:item" &&
-        indicators.includes(entity.getComponent("minecraft:item")?.itemStack.typeId)) entity.remove();
-}
-world.afterEvents.entitySpawn.subscribe(removeIndicatorDrop);
-world.afterEvents.entityLoad.subscribe(removeIndicatorDrop);
-world.afterEvents.playerInventoryItemChange.subscribe(({player,itemStack,slot}) => {
-    if (!indicators.includes(itemStack?.typeId)) return;
-    const bag = player.getComponent("minecraft:inventory")?.container;
-    if (bag && indicators.includes(bag.getItem(slot)?.typeId)) bag.setItem(slot);
-}, {includeItems:indicators});
 
 // O bloco agenda leituras a cada cinco ticks. Tempo sem área carregada não
 // conta para a receita. O transporte continua no ritmo anterior de 40 ticks.

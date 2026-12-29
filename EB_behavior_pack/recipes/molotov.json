@@ -1,0 +1,31 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "enormousbedrock:molotov"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "enormousbedrock:alcohol"
+      },
+      {
+        "item": "enormousbedrock:oil"
+      },
+      {
+        "item": "minecraft:string"
+      }
+    ],
+    "result": {
+      "item": "enormousbedrock:molotov",
+      "count": 1
+    },
+    "unlock": [
+      {
+        "item": "enormousbedrock:alcohol"
+      }
+    ]
+  }
+}

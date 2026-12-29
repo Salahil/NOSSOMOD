@@ -1,0 +1,30 @@
+{
+  "format_version": "1.10.0",
+  "render_controllers": {
+    "controller.render.eb_gravestone_golem": {
+      "arrays": {
+        "geometries": {
+          "Array.models": [
+            "Geometry.default",
+            "Geometry.far"
+          ]
+        },
+        "textures": {
+          "Array.skin": [
+            "Texture.empty",
+            "Texture.default"
+          ]
+        }
+      },
+      "geometry": "Array.models[q.distance_from_camera >= 32.0]",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.skin[q.property('enormousbedrock:loaded')]"
+      ]
+    }
+  }
+}

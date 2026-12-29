@@ -19,6 +19,7 @@ import "./systems/world/morganite.js";
 import "./systems/world/totem_greed.js";
 import "./systems/world/hell_core_tick.js";
 import "./systems/world/golden_egg.js";
+import "./systems/world/guardians.js";
 
 // Sobrevivência
 import "./systems/survival/durability.js";
@@ -36,3 +37,6 @@ import "./systems/world/soul_bridge.js";
 import "./systems/world/junk.js";
 import "./systems/world/oil.js";
 import "./systems/world/animal_drops.js";
+import "./systems/jackhammer.js";
+import "./systems/crafting/distillery.js";
+import "./systems/world/scrap_golem.js";

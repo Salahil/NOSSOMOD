@@ -121,10 +121,10 @@ export function collect(entity, destination) {
     });
 }
 
-export function transfer(source, destination) {
+export function transfer(source, destination, start=0, end=source?.size) {
     if (!source || !destination || source.emptySlotsCount === source.size) return;
     let space;
-    for (let i = 0; i < source.size; i++) {
+    for (let i = start; i < end; i++) {
         const stack = source.getItem(i);
         if (!stack) continue;
         space ??= capacity(destination);
@@ -137,6 +137,7 @@ export function pull(dim, x, y, z, destination) {
     const below = safeGetBlock(dim, x, y - 1, z);
     if (!below || below.typeId === GOLD || below.typeId === CUTTER || below.typeId === FURNACE || variants.has(below.typeId)) return;
     const source = below.getComponent("minecraft:inventory")?.container;
+    if (source && below.typeId==="enormousbedrock:distillery") return transfer(source,destination,2,4);
     if (source) return transfer(source, destination);
     return gather(dim, x, y - 1, z, destination);
 }

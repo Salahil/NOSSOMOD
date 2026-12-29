@@ -1,0 +1,65 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.eb_ancient_copper_soldier": {
+      "initial_state": "arrival",
+      "states": {
+        "arrival": {
+          "animations": [
+            "rugido"
+          ],
+          "transitions": [
+            {
+              "attack": "q.is_delayed_attacking"
+            },
+            {
+              "normal": "q.any_animation_finished"
+            }
+          ]
+        },
+        "normal": {
+          "animations": [
+            "parado",
+            {
+              "andar": "math.min(1.0, q.modified_move_speed * 2.0)"
+            }
+          ],
+          "transitions": [
+            {
+              "roar": "q.property('enormousbedrock:roaring')"
+            },
+            {
+              "attack": "q.is_delayed_attacking"
+            }
+          ],
+          "blend_transition": 0.14
+        },
+        "attack": {
+          "animations": [
+            "slam"
+          ],
+          "transitions": [
+            {
+              "roar": "q.property('enormousbedrock:roaring')"
+            },
+            {
+              "normal": "!q.is_delayed_attacking || q.any_animation_finished"
+            }
+          ],
+          "blend_transition": 0.08
+        },
+        "roar": {
+          "animations": [
+            "rugido"
+          ],
+          "transitions": [
+            {
+              "normal": "!q.property('enormousbedrock:roaring')"
+            }
+          ],
+          "blend_transition": 0.15
+        }
+      }
+    }
+  }
+}

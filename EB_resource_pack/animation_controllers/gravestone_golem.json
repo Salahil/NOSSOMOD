@@ -1,0 +1,70 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.eb_gravestone_golem": {
+      "initial_state": "idle",
+      "states": {
+        "idle": {
+          "animations": [
+            "parado"
+          ],
+          "transitions": [
+            {
+              "rest": "q.property('enormousbedrock:grave_phase') == 3"
+            },
+            {
+              "returning": "q.property('enormousbedrock:grave_phase') == 2"
+            },
+            {
+              "rise": "q.property('enormousbedrock:grave_phase') == 1"
+            }
+          ]
+        },
+        "rise": {
+          "animations": [
+            "emergir"
+          ],
+          "transitions": [
+            {
+              "rest": "q.property('enormousbedrock:grave_phase') == 3"
+            },
+            {
+              "returning": "q.property('enormousbedrock:grave_phase') == 2"
+            },
+            {
+              "guard": "q.any_animation_finished"
+            }
+          ]
+        },
+        "guard": {
+          "animations": [
+            "parado"
+          ],
+          "transitions": [
+            {
+              "rest": "q.property('enormousbedrock:grave_phase') == 3"
+            },
+            {
+              "returning": "q.property('enormousbedrock:grave_phase') == 2"
+            }
+          ]
+        },
+        "returning": {
+          "animations": [
+            "devolver"
+          ],
+          "transitions": [
+            {
+              "rest": "q.property('enormousbedrock:grave_phase') == 3"
+            }
+          ]
+        },
+        "rest": {
+          "animations": [
+            "descansar"
+          ]
+        }
+      }
+    }
+  }
+}

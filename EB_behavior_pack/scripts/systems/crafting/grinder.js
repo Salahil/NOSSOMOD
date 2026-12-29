@@ -72,7 +72,8 @@ function detonate(block, input, rest, products, mouth, direction) {
     } catch (error) {
         if (removed) block.setPermutation(original);
         buffer(block).setItem(0,input);
-        console.warn("[grinder] " + error);
+        if (unloaded(error)) block.setPermutation(original.withState(active,"idle"));
+        else console.warn("[grinder] " + error);
         return;
     } finally {
         for (const {entity,location} of protectedDrops) {
@@ -105,12 +106,23 @@ function pullFromHopper(block, bag) {
     }
 }
 
-// O estado gravado no bloco trava o ciclo até o sinal voltar a zero.
-// A conferência local cobre botões que não emitiram a primeira atualização.
+function unloaded(error) {
+    return error?.name==="LocationInUnloadedChunkError" ||
+        String(error).includes("LocationInUnloadedChunkError");
+}
+
+// O sinal pode chegar antes de a região da boca aceitar entidades.
+// Nesse caso o próximo tick ainda deve poder processar a mesma subida.
 function pulse({block, powerLevel}) {
+    const dim=block.dimension;
     const powered = powerLevel > 0;
     const perm = block.permutation;
     if ((perm.getState(active) === "running") === powered) return;
+    const [dx,dy,dz] = normals[block.permutation.getState("minecraft:block_face")];
+    const {x,y,z} = block.center();
+    const mouth = {x:x+dx*0.8, y:y+dy*0.8, z:z+dz*0.8};
+    const direction = {x:dx*0.22, y:dy*0.22, z:dz*0.22};
+    if (powered && dim.isChunkLoaded?.(mouth)===false) return;
     block.setPermutation(perm.withState(active, powered ? "running" : "idle"));
     if (!powered) return;
     const bag = buffer(block);
@@ -126,11 +138,6 @@ function pulse({block, powerLevel}) {
         if (!input.typeId.endsWith("ice")) console.warn("[grinder] " + error);
         return;
     }
-    const [dx,dy,dz] = normals[block.permutation.getState("minecraft:block_face")];
-    const {x,y,z} = block.center();
-    const mouth = {x:x+dx*0.8, y:y+dy*0.8, z:z+dz*0.8};
-    const direction = {x:dx*0.22, y:dy*0.22, z:dz*0.22};
-    const dim = block.dimension;
     const rest = input.amount > 1 ? input.clone() : undefined;
     if (rest) rest.amount--;
     if (detonates(input.typeId,block.typeId)) {
@@ -151,13 +158,24 @@ function pulse({block, powerLevel}) {
     }
     catch (error) {
         bag.setItem(0,input);
-        console.warn("[grinder] " + error);
+        if (unloaded(error)) block.setPermutation(perm.withState(active,"idle"));
+        else console.warn("[grinder] " + error);
         return;
     }
     const vars = new MolangVariableMap();
     vars.setVector3("variable.direction", direction);
     try { dim.playSound("block.grindstone.use", mouth, { volume: 0.55, pitch: 0.8 }); } catch {}
     try { dim.spawnParticle("minecraft:basic_crit_particle", mouth, vars); } catch {}
+}
+
+function update({block,powerLevel=undefined}) {
+    try {
+        if (!block.isValid || block.dimension.isChunkLoaded?.(block.location)===false) return;
+        const level=powerLevel ?? block.getRedstonePower();
+        if (level!==undefined) pulse({block,powerLevel:level});
+    } catch (error) {
+        if (!unloaded(error)) throw error;
+    }
 }
 
 system.beforeEvents.startup.subscribe(({blockComponentRegistry}) => {
@@ -171,10 +189,7 @@ system.beforeEvents.startup.subscribe(({blockComponentRegistry}) => {
             if (Math.abs(y) > Math.max(Math.abs(x),Math.abs(z))) face = y > 0 ? "down" : "up";
             event.permutationToPlace = event.permutationToPlace.withState("minecraft:block_face",face);
         },
-        onRedstoneUpdate:pulse,
-        onTick({block}) {
-            const powerLevel = block.getRedstonePower();
-            if (powerLevel !== undefined) pulse({block,powerLevel});
-        }
+        onRedstoneUpdate:update,
+        onTick:update
     });
 });

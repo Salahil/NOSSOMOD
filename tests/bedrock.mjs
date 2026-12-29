@@ -100,7 +100,7 @@ export async function load(entry, {linkOnly=false}={}) {
   }
   const worldProps=new Map();
   const world={gameRules:{doTileDrops:true},
-    getDynamicProperty:k=>worldProps.get(k), setDynamicProperty:(k,v)=>worldProps.set(k,v),
+    getDynamicPropertyIds:()=>[...worldProps.keys()], getDynamicProperty:k=>worldProps.get(k), setDynamicProperty:(k,v)=>worldProps.set(k,v),
     beforeEvents:signals('before.', 'playerInteractWithBlock playerInteractWithEntity playerBreakBlock entityHurt'),
     afterEvents:signals('', 'blockContainerOpened blockContainerClosed entityHealthChanged entityDie entityHitEntity entityHurt playerPlaceBlock playerBreakBlock pistonActivate playerInteractWithBlock blockExplode playerSpawn playerButtonInput playerLeave playerDimensionChange playerInventoryItemChange entityLoad itemStartUse itemCompleteUse entitySpawn projectileHitBlock projectileHitEntity'),
     getPlayers:()=>[f.player], getDimension:()=>f.dim
@@ -114,7 +114,7 @@ export async function load(entry, {linkOnly=false}={}) {
       for(const [k,v] of Object.entries(values)) this.setExport(k,v);
     },{context,identifier:name}));
   }
-  inject('@minecraft/server',{system,world,LiquidType:{Water:'Water'},CommandPermissionLevel:{Any:0},CustomCommandStatus:{Success:0,Failure:1},BlockVolume:class {},BlockPermutation:{resolve:(id,states={})=>({type:{id},getAllStates:()=>({...states})})},MolangVariableMap:class {setColorRGB(k,v){this.color=v;}setVector3(k,v){this[k]=v;}setFloat(k,v){this[k]=v;}},EntityDamageCause:{lava:"lava",fire:"fire",override:"override",entityAttack:"entityAttack",entityExplosion:"entityExplosion"},ItemStack:f.ItemStack,ItemLockMode:{slot:"slot"},InputButton:{Jump:"Jump",Sneak:"Sneak"},ButtonState:{Pressed:"Pressed"},GameMode:{Spectator:"Spectator",Adventure:"Adventure",Survival:"Survival",Creative:"Creative"},EquipmentSlot:Object.fromEntries(['Mainhand','Offhand','Feet','Head','Chest','Legs'].map(k=>[k,k]))});
+  inject('@minecraft/server',{system,world,LiquidType:{Water:'Water'},CommandPermissionLevel:{Any:0,GameDirectors:1},CustomCommandStatus:{Success:0,Failure:1},BlockVolume:class {},BlockPermutation:{resolve:(id,states={})=>({type:{id},getAllStates:()=>({...states})})},MolangVariableMap:class {setColorRGB(k,v){this.color=v;}setVector3(k,v){this[k]=v;}setFloat(k,v){this[k]=v;}},EntityDamageCause:{lava:"lava",fire:"fire",override:"override",entityAttack:"entityAttack",entityExplosion:"entityExplosion"},ItemStack:f.ItemStack,ItemLockMode:{slot:"slot"},InputButton:{Jump:"Jump",Sneak:"Sneak"},ButtonState:{Pressed:"Pressed"},GameMode:{Spectator:"Spectator",Adventure:"Adventure",Survival:"Survival",Creative:"Creative"},EquipmentSlot:Object.fromEntries(['Mainhand','Offhand','Feet','Head','Chest','Legs'].map(k=>[k,k]))});
   inject('@minecraft/server-ui',{ActionFormData:f.ActionFormData,ModalFormData:f.ModalFormData,FormCancelationReason:{UserClosed:"UserClosed",UserBusy:"UserBusy"}});
   function source(id){
     if(!modules.has(id)) modules.set(id,new vm.SourceTextModule(readFileSync(id,'utf8'),{context,identifier:id}));

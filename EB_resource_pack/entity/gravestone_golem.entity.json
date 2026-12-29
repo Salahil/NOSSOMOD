@@ -1,0 +1,40 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "enormousbedrock:gravestone_golem",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/gravestone_golem",
+        "empty": "textures/entity/gravestone_golem_vazio"
+      },
+      "geometry": {
+        "default": "geometry.eb_gravestone_golem",
+        "far": "geometry.eb_gravestone_golem.longe"
+      },
+      "animations": {
+        "parado": "animation.eb_gravestone_golem.parado",
+        "andar": "animation.eb_gravestone_golem.andar",
+        "emergir": "animation.eb_gravestone_golem.emergir",
+        "devolver": "animation.eb_gravestone_golem.devolver",
+        "proteger": "animation.eb_gravestone_golem.proteger",
+        "descansar": "animation.eb_gravestone_golem.descansar",
+        "lifecycle": "controller.animation.eb_gravestone_golem"
+      },
+      "scripts": {
+        "animate": [
+          "lifecycle"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.eb_gravestone_golem"
+      ],
+      "spawn_egg": {
+        "base_color": "#848C88",
+        "overlay_color": "#58402C"
+      }
+    }
+  }
+}

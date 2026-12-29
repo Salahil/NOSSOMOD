@@ -1,0 +1,46 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "enormousbedrock:mausoleum_golem",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/mausoleum_golem",
+        "empty": "textures/entity/mausoleum_golem_vazio"
+      },
+      "geometry": {
+        "default": "geometry.eb_mausoleum_golem",
+        "far": "geometry.eb_mausoleum_golem.longe"
+      },
+      "animations": {
+        "parado": "animation.eb_mausoleum_golem.parado",
+        "andar": "animation.eb_mausoleum_golem.andar",
+        "emergir": "animation.eb_mausoleum_golem.emergir",
+        "devolver": "animation.eb_mausoleum_golem.devolver",
+        "proteger": "animation.eb_mausoleum_golem.proteger",
+        "descansar": "animation.eb_mausoleum_golem.descansar",
+        "run": "animation.eb_mausoleum_golem.run"
+      },
+      "scripts": {
+        "animate": [
+          "parado",
+          {
+            "andar": "!q.property('enormousbedrock:panic') * math.min(1.0, q.modified_move_speed * 2.0)"
+          },
+          {
+            "run": "q.property('enormousbedrock:panic') * math.min(1.0, q.modified_move_speed * 2.0)"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.eb_mausoleum_golem"
+      ],
+      "spawn_egg": {
+        "base_color": "#68706D",
+        "overlay_color": "#4CD0D4"
+      }
+    }
+  }
+}

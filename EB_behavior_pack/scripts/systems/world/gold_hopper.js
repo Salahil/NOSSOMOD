@@ -24,8 +24,9 @@ function pull(source, bag, filter) {
     const from = inventory(source);
     if (!from) return;
     const kiln = source.typeId === FURNACE;
-    const start = kiln ? 1 : ovens.has(source.typeId) ? 2 : 0;
-    const end = kiln ? 3 : from.size;
+    const still = source.typeId === "enormousbedrock:distillery";
+    const start = still ? 2 : kiln ? 1 : ovens.has(source.typeId) ? 2 : 0;
+    const end = still ? 4 : kiln ? 3 : from.size;
     for (let i=start; i<end; i++) {
         if (from.getItem(i)?.typeId !== filter) continue;
         from.moveItem(i,1,bag);

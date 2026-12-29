@@ -1,5 +1,73 @@
 # Enormous Bedrock
 
+## 9.32.0 — Marco de máquinas e golens
+
+**Features novas nesta entrega: 0. Acumulado pós-marco: 0.**
+
+- Este marco consolida as quatro entregas desde a 8.28.0, com Britadeira, Soldado de Cobre Ancião, guardiões do inventário, Golem de Sucata e Destilaria com Sal, Álcool e Molotov.
+- Montagem e ovo do Golem de Sucata confirmados em jogo na 8.32.2. A fumaça do escapamento permanece como pendência visual.
+
+## 8.32.2 — Carregamento do Golem de Sucata
+
+**Features novas nesta entrega: 0. Acumulado pós-marco: 4.**
+
+- Corrigidos os componentes de empurrão do Golem de Sucata para o formato 1.26.10. A rejeição da entidade pelo jogo impedia a montagem e ocultava o ovo de invocação.
+- O teste de regressão verifica os componentes, o identificador nos dois pacotes e a habilitação do ovo.
+
+## 8.32.1 — Retorno da Sucata e tempo de destilação
+
+**Features novas nesta entrega: 0. Acumulado pós-marco: 4.**
+
+- A Lápide é removida diretamente ao terminar o descanso, após verificar a devolução completa.
+- A Sucata ganha referência de origem, retorno e fumaça discreta no cano.
+- A Destilaria recebe tampa inteira, bolhas e chama durante os 200 ticks de preparo. Funis de cobre e ouro só extraem produtos.
+- Coragem deixa a barra de ação livre. Molotov quebra no impacto e incendeia paredes, chão e alvos próximos.
+
+## 8.32.0 — Golem de Sucata e Destilaria
+
+**Features novas nesta entrega: 1. Acumulado pós-marco: 4.**
+
+- A limpeza de guardiões usa uma sequência por comando. Uma Lápide nova não herda limpezas anteriores se o relógio recuar. Em morte inesperada, há uma tentativa de recolher drops equivalentes, sem gerar itens, preservando dono e prazo.
+- O Golem de Sucata cuida de aliados, raspa cobre, planta e escava. Golens de Ferro próximos defendem a Sucata.
+- A Destilaria processa água e cana em Álcool e Sal. Sal oxida Golens de Cobre. Álcool concede Coragem ou entra no Molotov com Óleo e Linha.
+
+## 8.31.2 — Chegada da Lápide e mortes em líquidos
+
+**Features novas nesta entrega: 0. Acumulado pós-marco: 3.**
+
+- A Lápide sincroniza a chegada, a guarda, a devolução e o descanso. A morte final exige a devolução concluída e o inventário vazio.
+- Em água e lava, procura uma posição seca próxima. Se não houver margem, tenta ficar sobre a superfície. Na lava, usa o inventário anterior ao golpe para recuperar itens possivelmente incinerados, respeitando a prioridade do Totem.
+
+## 8.31.1 — Ajustes dos guardiões e máquinas
+
+**Features novas nesta entrega: 0. Acumulado pós-marco: 3.**
+
+- Britadeira ampliada em 40% com a inclinação e a empunhadura preservadas. Trituradores verificam a região da boca antes da ejeção e retomam o pulso quando possível.
+- Ovo Dourado avisa quando a captura é bloqueada e reconhece os IDs atuais de aldeão e aldeão zumbi.
+- Lápide se recolhe e morre após devolver a carga. Mausoléu mantém os olhos abertos e corre para longe de jogadores ao ser atingido.
+
+## 8.31.0 — Guardiões do inventário
+
+**Features novas nesta entrega: 1. Acumulado pós-marco: 3.**
+
+- Golem de Lápide e evolução para Mausoléu em 20 minutos, prioridade do Totem da Ganância, rastreamento na tela de efeitos e comandos de limpeza. O Ovo Dourado captura apenas exemplares vazios.
+- Soldado de Cobre Ancião sem ovo, nome de chefe explícito, perseguição mais rápida e grito com repulsão, Força e Velocidade. Áudio original.
+- Britadeira 20% maior e inclinação invertida nas duas perspectivas.
+
+## 8.30.0 — Soldado de Cobre Ancião e revisão da Britadeira
+
+**Features novas nesta entrega: 1. Acumulado pós-marco: 2.**
+
+- Chefe raro das planícies e florestas de pinheiros gigantes. Integra a arte de Urgrath com duas geometrias, animações, golpe de dois punhos e sons do jogo. A derrota garante um Núcleo de Golem com os drops ativos.
+- Britadeira menor, com o guidão na origem de empunhadura, velocidade de ferro na mineração comum, som mecânico e cubo 3×3×3. Apenas o alvo direto dá preferência à interação.
+
+## 8.29.0 — Britadeira
+
+**Features novas nesta entrega: 1. Acumulado pós-marco: 1.**
+
+- Britadeira com modelo de mão adaptado de bedrock-mobs, animação de impacto, receita com dois tipos de pistão e reparo na bigorna.
+- Mineração individual e corte 3×3 conforme a face, com um uso por área, consulta de saque com a ferramenta encantada e preservação de água e lava.
+
 ## 8.28.0 — Marco das máquinas e da Forja
 
 **Features novas nesta entrega: 0. Acumulado pós-marco: 0.**

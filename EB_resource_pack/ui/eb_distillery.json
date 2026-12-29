@@ -1,0 +1,294 @@
+{
+  "namespace": "eb_distillery",
+  "desktop": {
+    "type": "panel",
+    "controls": [
+      {
+        "still@eb_distillery.workspace": {}
+      },
+      {
+        "inventory_selected_icon_button@common.inventory_selected_icon_button": {}
+      },
+      {
+        "inventory_take_progress_icon_button@common.inventory_take_progress_icon_button": {}
+      },
+      {
+        "flying_item_renderer@common.flying_item_renderer": {
+          "layer": 15
+        }
+      },
+      {
+        "gamepad_cursor@common.gamepad_cursor_button": {}
+      }
+    ]
+  },
+  "workspace@common.root_panel": {
+    "size": [
+      176,
+      166
+    ],
+    "controls": [
+      {
+        "bg@common.common_panel": {
+          "$show_close_button": true
+        }
+      },
+      {
+        "title@stonecutter.stonecutter_label": {
+          "text": "tile.enormousbedrock:distillery.name",
+          "offset": [
+            0,
+            5
+          ],
+          "layer": 3
+        }
+      },
+      {
+        "inventory_panel_bottom_half_with_label@common.inventory_panel_bottom_half_with_label": {
+          "layer": 3
+        }
+      },
+      {
+        "hotbar_grid@common.hotbar_grid_template": {
+          "layer": 3
+        }
+      },
+      {
+        "smelting@eb_distillery.smelting": {}
+      }
+    ]
+  },
+  "smelting": {
+    "type": "panel",
+    "size": [
+      "100%",
+      42
+    ],
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "controls": [
+      {
+        "slot0": {
+          "type": "stack_panel",
+          "size": [
+            18,
+            18
+          ],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            43,
+            0
+          ],
+          "layer": 3,
+          "orientation": "horizontal",
+          "collection_name": "container_items",
+          "controls": [
+            {
+              "item@common.container_item": {
+                "$item_collection_name": "container_items",
+                "collection_index": 0
+              }
+            }
+          ]
+        }
+      },
+      {
+        "water": {
+          "type": "label",
+          "size": [
+            42,
+            9
+          ],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            5
+          ],
+          "layer": 3,
+          "text": "eb.still.water",
+          "text_alignment": "center",
+          "color": "$title_text_color",
+          "localize": true,
+          "font_scale_factor": 0.75
+        }
+      },
+      {
+        "slot1": {
+          "type": "stack_panel",
+          "size": [
+            18,
+            18
+          ],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            43,
+            23
+          ],
+          "layer": 3,
+          "orientation": "horizontal",
+          "collection_name": "container_items",
+          "controls": [
+            {
+              "item@common.container_item": {
+                "$item_collection_name": "container_items",
+                "collection_index": 1
+              }
+            }
+          ]
+        }
+      },
+      {
+        "cane": {
+          "type": "label",
+          "size": [
+            42,
+            9
+          ],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            28
+          ],
+          "layer": 3,
+          "text": "eb.still.cane",
+          "text_alignment": "center",
+          "color": "$title_text_color",
+          "localize": true,
+          "font_scale_factor": 0.75
+        }
+      },
+      {
+        "slot2": {
+          "type": "stack_panel",
+          "size": [
+            18,
+            18
+          ],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            100,
+            0
+          ],
+          "layer": 3,
+          "orientation": "horizontal",
+          "collection_name": "container_items",
+          "controls": [
+            {
+              "item@common.container_item": {
+                "$item_collection_name": "container_items",
+                "collection_index": 2
+              }
+            }
+          ]
+        }
+      },
+      {
+        "alcohol": {
+          "type": "label",
+          "size": [
+            42,
+            9
+          ],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            119,
+            5
+          ],
+          "layer": 3,
+          "text": "eb.still.alcohol",
+          "text_alignment": "center",
+          "color": "$title_text_color",
+          "localize": true,
+          "font_scale_factor": 0.75
+        }
+      },
+      {
+        "slot3": {
+          "type": "stack_panel",
+          "size": [
+            18,
+            18
+          ],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            100,
+            23
+          ],
+          "layer": 3,
+          "orientation": "horizontal",
+          "collection_name": "container_items",
+          "controls": [
+            {
+              "item@common.container_item": {
+                "$item_collection_name": "container_items",
+                "collection_index": 3
+              }
+            }
+          ]
+        }
+      },
+      {
+        "salt": {
+          "type": "label",
+          "size": [
+            42,
+            9
+          ],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            119,
+            28
+          ],
+          "layer": 3,
+          "text": "eb.still.salt",
+          "text_alignment": "center",
+          "color": "$title_text_color",
+          "localize": true,
+          "font_scale_factor": 0.75
+        }
+      },
+      {
+        "flame": {
+          "type": "stack_panel",
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            71,
+            10
+          ],
+          "size": [
+            20,
+            20
+          ],
+          "layer": 3,
+          "orientation": "horizontal",
+          "collection_name": "container_items",
+          "controls": [
+            {
+              "icon@common.item_renderer": {
+                "$item_collection_name": "container_items",
+                "collection_index": 4,
+                "size": [
+                  20,
+                  20
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "offset": [
+      7,
+      25
+    ]
+  }
+}

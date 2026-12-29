@@ -1,0 +1,107 @@
+{
+  "format_version": "1.26.10",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "enormousbedrock:scrap_golem",
+      "is_spawnable": true,
+      "is_summonable": true
+    },
+    "components": {
+      "minecraft:health": {
+        "value": 60,
+        "max": 60
+      },
+      "minecraft:movement": {
+        "value": 0.32
+      },
+      "minecraft:collision_box": {
+        "width": 0.85,
+        "height": 1.65
+      },
+      "minecraft:type_family": {
+        "family": [
+          "scrap_golem",
+          "mob"
+        ]
+      },
+      "minecraft:navigation.walk": {
+        "avoid_water": true,
+        "can_path_over_water": true
+      },
+      "minecraft:jump.static": {},
+      "minecraft:movement.basic": {},
+      "minecraft:physics": {},
+      "minecraft:nameable": {},
+      "minecraft:persistent": {},
+      "minecraft:behavior.float": {
+        "priority": 0
+      },
+      "minecraft:home": {
+        "restriction_radius": 12,
+        "restriction_type": "random_movement"
+      },
+      "minecraft:behavior.move_towards_home_restriction": {
+        "priority": 3
+      },
+      "minecraft:pushable_by_entity": {},
+      "minecraft:pushable_by_block": {}
+    },
+    "component_groups": {
+      "eb:roam": {
+        "minecraft:behavior.random_stroll": {
+          "priority": 5,
+          "speed_multiplier": 0.8
+        },
+        "minecraft:behavior.look_at_player": {
+          "priority": 6,
+          "look_distance": 6
+        },
+        "minecraft:behavior.panic": {
+          "priority": 1,
+          "speed_multiplier": 1.6
+        },
+        "minecraft:behavior.avoid_mob_type": {
+          "priority": 2,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "monster"
+              },
+              "max_dist": 8,
+              "walk_speed_multiplier": 1.3,
+              "sprint_speed_multiplier": 1.6
+            }
+          ]
+        }
+      }
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "add": {
+          "component_groups": [
+            "eb:roam"
+          ]
+        }
+      },
+      "eb:busy": {
+        "remove": {
+          "component_groups": [
+            "eb:roam"
+          ]
+        }
+      },
+      "eb:free": {
+        "add": {
+          "component_groups": [
+            "eb:roam"
+          ]
+        }
+      },
+      "eb:set_home": {
+        "set_home_position": {}
+      }
+    }
+  }
+}

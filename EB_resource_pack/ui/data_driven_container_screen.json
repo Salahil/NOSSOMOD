@@ -21,15 +21,21 @@
             "eb_gold@eb_gold_hopper.desktop": {
               "ignored": "(not $eb_is_gold)"
             }
+          },
+          {
+            "eb_still@eb_distillery.desktop": {
+              "ignored": "(not $eb_is_still)"
+            }
           }
         ]
       }
     ],
     "$eb_is_kiln": "($container_size = 4)",
-    "$eb_is_gold": "($container_size = 2)"
+    "$eb_is_gold": "($container_size = 2)",
+    "$eb_is_still": "($container_size = 6)"
   },
   "desktop_panel/root_panel": {
-    "ignored": "($eb_is_cutter or $eb_is_kiln or $eb_is_gold)"
+    "ignored": "($eb_is_cutter or $eb_is_kiln or $eb_is_gold or $eb_is_still)"
   },
   "pocket_panel": {
     "$eb_is_cutter|default": false,
@@ -45,6 +51,10 @@
       {
         "requires": "($container_size = 2)",
         "$eb_is_gold": true
+      },
+      {
+        "requires": "($container_size = 6)",
+        "$eb_is_still": true
       }
     ],
     "modifications": [
@@ -66,23 +76,29 @@
             "eb_gold@eb_gold_hopper.workspace": {
               "ignored": "(not $eb_is_gold)"
             }
+          },
+          {
+            "eb_still@eb_distillery.workspace": {
+              "ignored": "(not $eb_is_still)"
+            }
           }
         ]
       }
     ],
     "$eb_is_kiln|default": false,
-    "$eb_is_gold|default": false
+    "$eb_is_gold|default": false,
+    "$eb_is_still|default": false
   },
   "pocket_panel/header": {
-    "ignored": "($eb_is_cutter or $eb_is_kiln or $eb_is_gold)"
+    "ignored": "($eb_is_cutter or $eb_is_kiln or $eb_is_gold or $eb_is_still)"
   },
   "pocket_panel/bg": {
-    "ignored": "($eb_is_cutter or $eb_is_kiln or $eb_is_gold)"
+    "ignored": "($eb_is_cutter or $eb_is_kiln or $eb_is_gold or $eb_is_still)"
   },
   "pocket_panel/inventory": {
-    "ignored": "($eb_is_cutter or $eb_is_kiln or $eb_is_gold)"
+    "ignored": "($eb_is_cutter or $eb_is_kiln or $eb_is_gold or $eb_is_still)"
   },
   "pocket_panel/container": {
-    "ignored": "($eb_is_cutter or $eb_is_kiln or $eb_is_gold)"
+    "ignored": "($eb_is_cutter or $eb_is_kiln or $eb_is_gold or $eb_is_still)"
   }
 }

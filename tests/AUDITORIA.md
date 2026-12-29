@@ -1,4 +1,4 @@
-# Enormous Bedrock 6.22.0 • auditoria da main
+# Enormous Bedrock 9.32.0 • auditoria da main
 
 Para entregar o pacote atualizado, execute `python tests/build_test.py` na raiz de NOSSOMOD. Inclua a rodada rápida na resposta.
 
@@ -24,7 +24,7 @@ try {
 
 ## Resultado
 
-- BP e RP 6.22.0. Validação estática, checagem dos 38 scripts e [suíte de 218 testes](mechanics.test.mjs) com [simulação da API](bedrock.mjs). A validação estática não inicializa o registro do jogo.
+- BP e RP 9.32.0. Validação estática, checagem dos 53 scripts e [suíte de 299 testes](mechanics.test.mjs) com [simulação da API](bedrock.mjs). A validação estática não inicializa o registro do jogo.
 - Na 5.17.2, o usuário confirmou viagens curtas, longas, ao próprio pilar e no Nether, com cobrança única. Na Superfície, confirmou chegadas a céu aberto sobre copas, montanhas, rios e oceanos. A versão 6.17.0 mantém esse comportamento.
 - Na 3.3.1, a rodada de saída pelo X passou em jogo nas duas estações.
 - Na 3.3.0, o usuário confirmou legibilidade, requisitos e log limpo. O botão sem combinação fechava a bigorna.
@@ -253,3 +253,66 @@ O jogador aprovou Funil de Ouro, Cortador e Fornalha. As ferramentas são gerada
 - [ ] Conferir custos I a V, poção de Força, pilhas divididas, preservação de encantamentos, nome e runas.
 - [ ] Comparar dano e repulsão, tridente arremessado, armaduras de jogador e cavalo, desgaste e barra de durabilidade. Conferir velocidade original na picareta V, queda de itens e usos secundários. Comparar Afiação, Inquebrável e Proteção com e sem têmpera. Abrir a Forja com réplicas antigas na mochila e conferir a conversão.
 - [ ] Verificar log de conteúdo, telas de viagem, rúnicas, Cortador, Fornalha e Funil de Ouro.
+
+### Britadeira 8.30.0
+
+- [ ] Montar as duas receitas e reparar com cada pistão. Conferir +9 de dano e desgaste em combate e mineração simples.
+- [ ] Conferir empunhadura, brilho e animação em primeira e terceira pessoa. Conferir corte de 27 blocos e som de pistão. Comparar pedra, obsidiana, terra, folhas e madeira com ferramentas de ferro. Confirmar que baús vizinhos quebram mesmo em pé.
+- [ ] Comparar pedra e minérios com Fortuna e Toque de Seda. Testar Eficiência, Inquebrável e Reparação.
+- [ ] Testar lava, água, laje encharcada, rocha-mãe, baú com conteúdo e máquinas em pé e agachado. Conferir log e ausência de duplicação.
+
+### Soldado de Cobre Ancião 8.30.0
+
+- [ ] Invocar em local aberto, observar nome, barra, som e rugido. Afastar e aproximar passando por 40 blocos, sem perda de textura nem de animações.
+- [ ] Testar perseguição e golpe de dois punhos. Conferir dano após 1,1 s, som, drops, experiência e log.
+- [ ] Observar surgimento raro e solitário à noite em planícies e florestas de pinheiros gigantes.
+
+### Guardiões 8.31.0
+
+- [ ] Em cópia de teste, morrer com Totem, Núcleo e itens encantados. Conferir retorno sem duplicação, sem Lápide e sem apagar itens já caídos.
+- [ ] Morrer só com Núcleo. Conferir proteção, devolução com mochila cheia e localização de mortes sucessivas pelo duplo agachamento.
+- [ ] Aguardar 20 minutos longe e voltar. Conferir um único Núcleo consumido, fuga do Mausoléu e queda da carga ao morrer para outro jogador.
+- [ ] Testar captura de vazios, geradores, etiquetas, comandos sem cheats e devolução das cargas na limpeza de região descarregada.
+- [ ] Conferir empunhadura nas duas câmeras, barra do chefe, grito, repulsão e perseguição. Verificar log.
+
+### Reteste 8.31.1
+
+- [ ] Carregar longe dos trituradores e testar saída na borda de chunk. Esperar log limpo e uma entrega sem perda de entrada.
+- [ ] Comparar as duas perspectivas da Britadeira. Verificar aumento de 40% sem alteração da inclinação.
+- [ ] Usar Ovo Dourado no Soldado e depois no aldeão zumbi. Conferir aviso sem débito e captura subsequente.
+- [ ] Resgatar carga da Lápide. Verificar devolução, descida e morte com partículas. Verificar olhos do Mausoléu vazio e fuga ao receber golpe.
+
+### Lápide 8.31.2
+
+- [ ] Invocar Lápide decorativa e morrer em terra com Núcleo. Conferir que ambas emergem, ficam visíveis e permanecem após recarregar.
+- [ ] Verificar que só a retirada completa inicia a devolução, a descida e a morte. Repetir com espaço insuficiente.
+- [ ] Testar afogamento e lava com itens dispensáveis. Conferir a margem escolhida e a posição mostrada no rastreamento. Em mar aberto, verificar a suspensão acima do líquido.
+- [ ] Conferir as quantidades e os dados de itens no resgate. Repetir na lava com Totem e Núcleo, confirmando a prioridade do Totem sem duplicações.
+
+### Rodada rápida 8.32.0
+
+- [ ] Limpar Lápides, morrer com Núcleo em terra, água e lava, observar por mais de 10 s e recarregar. Conferir rastreio, proteção, devolução sem duplicação, descanso e prioridade do Totem. Registrar eventuais avisos [EB].
+- [ ] Colocar a abóbora por último nos dois eixos. Conferir montagem, consertos, fuga, defesa pelo ferro, flores e escavação.
+- [ ] Alternar Fornalha, Cortador e Destilaria no Clássico e Pocket. O contêiner nativo de seis posições distingue a Destilaria da Fornalha. Só quatro são operacionais. Verificar Shift+clique, entradas invertidas, excedentes, saídas cheias, quebra e as duas aparências.
+- [ ] Checar Sal com cera e sem cera, raspagem pela Sucata, bebida e Molotov em área de teste sem construções. Conferir o log.
+
+### Rodada rápida 8.32.1
+
+- [ ] Recuperar a carga em terra e na margem, recarregar a região durante o descanso e confirmar remoção da Lápide vazia. Conferir que a decorativa e a com itens permanecem.
+- [ ] Observar fumaça, flores, conserto, fuga e retorno da Sucata perto da montagem após afastamento e recarga.
+- [ ] Conferir tampa, chama e bolhas durante 10 s. Retirar um insumo, bloquear saídas e testar funis. Alternar com Fornalha e Cortador.
+- [ ] Beber Álcool e consultar a tela de efeitos. A barra permanece livre. Arremessar Molotov em parede e criatura em área isolada, conferir fogo e log.
+
+### Rodada rápida 8.32.2
+
+- [ ] Carregar o mundo sem erro de esquema da Sucata e verificar o ovo no Criativo.
+- [ ] Usar o ovo e montar o T com abóbora esculpida por último. Conferir as duas invocações sem InvalidArgumentError, fumaça e retorno à origem.
+
+### Rodada rápida 9.32.0
+
+Montagem e ovo da Sucata confirmados na 8.32.2. A fumaça não apareceu e fica para uma revisão estética.
+
+- [ ] Afastar a Sucata e recarregar a região. Conferir retorno à origem e plantio de flores em solo adequado.
+- [ ] Destilar água e cana. Conferir chama e bolhas por 10 s, entrega única e interrupção ao retirar um insumo.
+- [ ] Testar a Lápide com outro jogador e recuperar a carga como dono. Conferir proteção e remoção após o descanso. Em outra morte, voltar após 20 minutos e conferir a evolução.
+- [ ] Observar planícies e florestas de pinheiros gigantes para confirmar o surgimento raro do Soldado.

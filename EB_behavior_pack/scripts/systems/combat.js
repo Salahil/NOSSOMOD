@@ -8,8 +8,16 @@ import { blockCategory, isCreative } from "../lib/durability.js";
 import { weaponFor, markImpact } from "./rune_projectiles.js";
 
 const R = CONFIG.runes, B = CONFIG.runeBalance;
-const courage = defineStatus("enormousbedrock:coragem","eb.courage");
+const courage = defineStatus("enormousbedrock:coragem","eb.courage",{actionBar:false});
 const brave = courage.states;
+
+world.afterEvents.itemCompleteUse.subscribe(({source,itemStack})=>{
+    if(itemStack.typeId!=="enormousbedrock:alcohol") return;
+    status(source,"nausea",160);
+    status(source,"slowness",160);
+    courage.apply(source,"alcohol",1200);
+    status(source,"strength",1200,B.couragePower);
+});
 
 world.beforeEvents.entityHurt.subscribe(event => {
     if (event.cancel || event.damage <= 0) return;
@@ -102,8 +110,6 @@ world.beforeEvents.playerInteractWithEntity.subscribe(event => {
         if (gearType(held) !== "sword" || !hasRune(held, R.emperor)) return;
         courage.apply(target,"emperor",B.courageTicks);
         status(target, "strength", B.courageTicks, B.couragePower);
-        if (target.typeId === "minecraft:player") /** @type {import("@minecraft/server").Player} */ (target).onScreenDisplay.setActionBar({ translate: "eb.courage" });
-        player.onScreenDisplay.setActionBar({ translate: "eb.brave" });
     });
 });
 

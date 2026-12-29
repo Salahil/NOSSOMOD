@@ -1,6 +1,15 @@
 {
   "entity_sounds": {
     "entities": {
+      "enormousbedrock:ancient_copper_soldier": {
+        "events": {
+          "hurt": "mob.irongolem.hit",
+          "death": "mob.irongolem.death",
+          "step": "mob.irongolem.walk"
+        },
+        "pitch": 0.68,
+        "volume": 1.4
+      },
       "xp_furniture:butterfly": {
         "events": {
           "ambient": "",

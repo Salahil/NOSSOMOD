@@ -1,0 +1,38 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "enormousbedrock:ancient_copper_soldier",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/ancient_copper_soldier"
+      },
+      "geometry": {
+        "default": "geometry.eb_ancient_copper_soldier",
+        "far": "geometry.eb_ancient_copper_soldier.longe"
+      },
+      "animations": {
+        "parado": "animation.eb_ancient_copper_soldier.parado",
+        "andar": "animation.eb_ancient_copper_soldier.andar",
+        "rugido": "animation.eb_ancient_copper_soldier.rugido",
+        "slam": "animation.eb_ancient_copper_soldier.slam",
+        "movement": "controller.animation.eb_ancient_copper_soldier"
+      },
+      "scripts": {
+        "animate": [
+          "movement"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.eb_ancient_copper_soldier"
+      ],
+      "sound_effects": {
+        "roar": "enormousbedrock.ancient_roar",
+        "windup": "mob.irongolem.throw",
+        "impact": "mob.irongolem.crack"
+      }
+    }
+  }
+}

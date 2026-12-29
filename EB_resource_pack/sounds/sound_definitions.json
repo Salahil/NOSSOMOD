@@ -3,11 +3,21 @@
   "sound_definitions": {
     "enormousbedrock.soul_rend": {
       "category": "block",
-      "sounds": ["sounds/soul_rend"]
+      "sounds": [
+        "sounds/soul_rend"
+      ]
     },
     "enormousbedrock.altar_lament": {
       "category": "block",
-      "sounds": ["sounds/altar_lament"]
+      "sounds": [
+        "sounds/altar_lament"
+      ]
+    },
+    "enormousbedrock.ancient_roar": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/ancient_roar"
+      ]
     }
   }
 }

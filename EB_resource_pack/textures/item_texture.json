@@ -2,6 +2,10 @@
   "resource_pack_name": "enormousbedrock",
   "texture_name": "atlas.items",
   "texture_data": {
+    "enormousbedrock:jackhammer": { "textures": "textures/items/jackhammer" },
+    "alcohol": { "textures": "textures/items/alcohol" },
+    "molotov": { "textures": "textures/items/molotov" },
+    "salt": { "textures": "textures/items/salt" },
     "eb_tempered_copper_sword": { "textures": "textures/items/copper_sword" },
     "eb_tempered_copper_pickaxe": { "textures": "textures/items/copper_pickaxe" },
     "eb_tempered_copper_shovel": { "textures": "textures/items/copper_shovel" },
