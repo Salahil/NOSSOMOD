@@ -1,0 +1,30 @@
+{
+  "format_version": "1.10.0",
+  "render_controllers": {
+    "controller.render.eb_lantern_moth": {
+      "arrays": {
+        "geometries": {
+          "Array.models": [
+            "Geometry.default",
+            "Geometry.far"
+          ]
+        },
+        "textures": {
+          "Array.skins": [
+            "Texture.default",
+            "Texture.alert"
+          ]
+        }
+      },
+      "geometry": "Array.models[q.distance_from_camera >= 36.0]",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.skins[q.property('enormousbedrock:alert')]"
+      ]
+    }
+  }
+}

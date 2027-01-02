@@ -1,0 +1,41 @@
+{
+  "format_version": "1.10.0",
+  "render_controllers": {
+    "controller.render.eb_furnace_golem": {
+      "arrays": {
+        "geometries": {
+          "Array.models": [
+            "Geometry.default",
+            "Geometry.far"
+          ]
+        },
+        "textures": {
+          "Array.skins": [
+            "Texture.cold",
+            "Texture.default"
+          ]
+        }
+      },
+      "geometry": "Array.models[q.distance_from_camera >= 32.0]",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.skins[q.property('enormousbedrock:lit')]"
+      ],
+      "part_visibility": [
+        {
+          "*": true
+        },
+        {
+          "ice": "!q.property('enormousbedrock:lit')"
+        },
+        {
+          "ice_furado": "!q.property('enormousbedrock:lit')"
+        }
+      ]
+    }
+  }
+}

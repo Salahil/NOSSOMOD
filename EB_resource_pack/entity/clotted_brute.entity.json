@@ -1,0 +1,47 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "enormousbedrock:clotted_brute",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/clotted_brute"
+      },
+      "geometry": {
+        "default": "geometry.eb_clotted_brute",
+        "far": "geometry.eb_clotted_brute.longe"
+      },
+      "animations": {
+        "parado": "animation.eb_clotted_brute.parado",
+        "andar": "animation.eb_clotted_brute.andar",
+        "porrada": "animation.eb_clotted_brute.porrada",
+        "estocada": "animation.eb_clotted_brute.estocada",
+        "trombada": "animation.eb_clotted_brute.trombada",
+        "urro": "animation.eb_clotted_brute.urro",
+        "morte": "animation.eb_clotted_brute.morte"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "parado": "q.is_alive && q.modified_move_speed < 0.05"
+          },
+          {
+            "andar": "q.is_alive && q.modified_move_speed >= 0.05"
+          },
+          {
+            "morte": "!q.is_alive"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.eb_clotted_brute"
+      ],
+      "spawn_egg": {
+        "base_color": "#59292B",
+        "overlay_color": "#E9D3A5"
+      }
+    }
+  }
+}

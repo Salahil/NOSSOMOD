@@ -1,0 +1,47 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "enormousbedrock:colossal_clot",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/colossal_clot"
+      },
+      "geometry": {
+        "default": "geometry.eb_colossal_clot",
+        "far": "geometry.eb_colossal_clot.longe"
+      },
+      "animations": {
+        "parado": "animation.eb_colossal_clot.parado",
+        "andar": "animation.eb_colossal_clot.andar",
+        "bocarra": "animation.eb_colossal_clot.bocarra",
+        "cuspir_triplo": "animation.eb_colossal_clot.cuspir_triplo",
+        "chicotada": "animation.eb_colossal_clot.chicotada",
+        "soltar_crias": "animation.eb_colossal_clot.soltar_crias",
+        "morte": "animation.eb_colossal_clot.morte"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "parado": "q.is_alive && q.modified_move_speed < 0.05"
+          },
+          {
+            "andar": "q.is_alive && q.modified_move_speed >= 0.05"
+          },
+          {
+            "morte": "!q.is_alive"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.eb_colossal_clot"
+      ],
+      "spawn_egg": {
+        "base_color": "#700021",
+        "overlay_color": "#FF7F60"
+      }
+    }
+  }
+}

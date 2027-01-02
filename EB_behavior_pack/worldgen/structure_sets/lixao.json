@@ -1,0 +1,21 @@
+{
+  "format_version": "1.21.100",
+  "minecraft:structure_set": {
+    "description": {
+      "identifier": "enormousbedrock:lixao"
+    },
+    "placement": {
+      "type": "minecraft:random_spread",
+      "salt": 1951835,
+      "separation": 18,
+      "spacing": 46,
+      "spread_type": "linear"
+    },
+    "structures": [
+      {
+        "structure": "enormousbedrock:lixao",
+        "weight": 1
+      }
+    ]
+  }
+}

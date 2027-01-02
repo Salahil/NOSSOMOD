@@ -1,0 +1,52 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "enormousbedrock:chest_golem",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/chest_golem",
+        "seated": "textures/entity/chest_golem_sentado"
+      },
+      "geometry": {
+        "default": "geometry.eb_chest_golem",
+        "far": "geometry.eb_chest_golem.longe"
+      },
+      "animations": {
+        "parado": "animation.eb_chest_golem.parado",
+        "andar": "animation.eb_chest_golem.andar",
+        "sentado": "animation.eb_chest_golem.sentado",
+        "sentar": "animation.eb_chest_golem.sentar",
+        "ficar_de_pe": "animation.eb_chest_golem.ficar_de_pe",
+        "mostrar": "animation.eb_chest_golem.mostrar",
+        "guardar_item": "animation.eb_chest_golem.guardar_item",
+        "lid": "controller.animation.eb_chest_lid",
+        "aberto": "animation.eb_chest_golem.aberto"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "parado": "!q.property('enormousbedrock:seated') && !q.property('enormousbedrock:open') && q.modified_move_speed < 0.05"
+          },
+          {
+            "andar": "!q.property('enormousbedrock:seated') && !q.property('enormousbedrock:open') && q.modified_move_speed >= 0.05"
+          },
+          {
+            "sentado": "q.property('enormousbedrock:seated')"
+          },
+          "lid"
+        ],
+        "scale": "0.8"
+      },
+      "render_controllers": [
+        "controller.render.eb_chest_golem"
+      ],
+      "spawn_egg": {
+        "base_color": "#854824",
+        "overlay_color": "#FFC354"
+      }
+    }
+  }
+}

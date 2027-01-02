@@ -1,0 +1,36 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enormousbedrock:forge"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "DCD",
+      "DID",
+      "DDD"
+    ],
+    "key": {
+      "C": {
+        "item": "minecraft:cauldron"
+      },
+      "I": {
+        "item": "minecraft:iron_bars"
+      },
+      "D": {
+        "item": "minecraft:deepslate_bricks"
+      }
+    },
+    "result": {
+      "item": "enormousbedrock:forge",
+      "count": 1
+    },
+    "unlock": [
+      {
+        "item": "minecraft:cauldron"
+      }
+    ]
+  }
+}

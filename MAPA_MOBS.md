@@ -2,6 +2,10 @@
 
 Referências locais em `material - imagens base/`, na raiz do workspace. Os caminhos abaixo partem dessa pasta. O marco 8.28.0 inclui o inventário técnico. A partir da 8.29.0, a Britadeira usa cópias adaptadas no RP. A 8.30.0 integra Urgrath como Soldado de Cobre Ancião.
 
+## Lua de Sangue
+
+A 9.41.0 integra as duas distâncias, texturas e clipes de `bedrock-mobs/modelos/vulto_da_sombra`, `wendigo`, `mariposa_lanterna` e `coagulo`. Os IDs no pacote são `shadow_figure`, `wendigo`, `lantern_moth` e `clot`. O estado de alerta da mariposa seleciona a segunda textura. A arte do item vem de `totem-of-nightmares exemple.png`.
+
 ## Britadeira
 
 A ferramenta é `bedrock-mobs/mobs/britadeira.py`. O autor descreve quebra em 3×3 e montou uma vitrine vertical fixa com caixa de colisão de 0,6 × 1,9 bloco. Essa medida é da entidade de teste. A 8.31.1 aplica escala 0,6048 diretamente aos cubos, pivôs e deslocamentos, com o centro do guidão em [0, 24, 0].
@@ -10,6 +14,22 @@ A ferramenta é `bedrock-mobs/mobs/britadeira.py`. O autor descreve quebra em 3�
 - A cópia equipada está em `EB_resource_pack/attachables/jackhammer.json` e usa os clipes derivados de `parado` e `britar`. Ajustar pivô e escala no conjunto acima de `root`, preservando as relações entre `tool`, `piston`, `motor` e `core`. Testar em primeira e terceira pessoa. O pistão compensa o deslocamento vertical do corpo para manter a ponta no chão.
 - A vitrine usa `parado` e `andar` com a mesma pose. Para uso na mão, avaliar a sequência `dar_partida` → `ligada` → `britar` → `desligar` e o clipe `superaquecer`. As interações de demonstração e a quebra 3×3 descrita pelo autor não definem a mecânica final.
 - `bloco_motor` tem modelo separado. Antes de usar, comparar com o Motor de Redstone já implementado.
+
+## Golem Relojoeiro
+
+A 9.37.0 usa as duas geometrias, três texturas e sete clipes de `bedrock-mobs/modelos/golem_relojoeiro`. A propriedade `enormousbedrock:clock_phase` seleciona o estado normal, acelerado ou oxidado. A lógica fica em `systems/world/clockmaker_golem.js` e `systems/world/clock_growth.js`.
+
+## Golem de Magnetita
+
+A 9.36.0 integra as duas geometrias, o atlas e as animações de `bedrock-mobs/modelos/golem_de_magnetita`. O script `systems/world/lodestone_golem.js` controla a área de simulação pela Script API, as poses e a desmontagem.
+
+## Golem de Sino
+
+A 9.35.0 integra `bedrock-mobs/modelos/golem_de_bau` como `enormousbedrock:chest_golem`. As duas geometrias, duas texturas e sete animações ficam no RP. O clipe `mostrar` mantém a tampa aberta até o sensor de contêiner liberar a pose. O script `systems/world/chest_golem.js` usa o inventário nativo da entidade.
+
+A 9.34.0 integra `bedrock-mobs/modelos/golem_de_fornalha` como `enormousbedrock:furnace_golem`. A propriedade `enormousbedrock:lit` controla a textura e a visibilidade dos ossos de gelo. A montagem e os itens de interação ficam em `systems/world/furnace_golem.js`. O BP usa os componentes de voo, sensor e colisão do Ghast Feliz.
+
+A 9.33.0 integra `bedrock-mobs/modelos/golem_de_sino` como `enormousbedrock:bell_golem`. O RP alterna as duas geometrias a 32 blocos. O script `systems/world/bell_golem.js` sincroniza as três batidas com o martelo aos 0,55, 1,15 e 1,75 segundos de `tocar`. O som vem de `block.bell.hit`. Montagem, origem e convocação dos Golens de Ferro são compartilhadas com `scrap_golem.js`.
 
 ## Golem de Sucata
 
@@ -44,7 +64,6 @@ Foram conferidos 44 conjuntos e 284 clipes em `bedrock-mobs/modelos/`. Os ossos 
 - Em cada linha, use a pasta como nome `N`. A fonte é `mobs/N.py`. A exportação em `modelos/N/` inclui `N.geo.json`, `N.longe.geo.json`, `N.animation.json` e `N.png`. A pintura `blockbench/N_opaca.png` serve à edição. Para visualizar, abra `index.html` da coleção ou consulte `docs/imagens/N.png`.
 - O gerador `build.py` reescreve `modelos/`. Executá-lo apenas em cópia de trabalho. Configurar `DONO` em `mobs/base.py` e conferir os IDs de geometria e animação. A pasta `dist/` está ausente na cópia examinada.
 - Ao integrar uma entidade, conferir `dist/BP/entities/` e no RP os diretórios `entity/`, `models/entity/`, `animations/`, `animation_controllers/`, `render_controllers/`, `textures/`, `particles/` e `texts/`. Mesclar as entradas necessárias sem substituir manifests ou índices do projeto. Trocar as interações de demonstração pela lógica final.
-- O Golem de Magnetita já tem lógica prevista para guardar item, mudar de pose e manter chunks carregadas. Conferir o custo de `minecraft:tick_world` com raio 2 antes de ativá-lo. A pasta de modelos sozinha não inclui o comportamento.
 
 ## Golens
 

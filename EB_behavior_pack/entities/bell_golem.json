@@ -1,0 +1,100 @@
+{
+  "format_version": "1.26.10",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "enormousbedrock:bell_golem",
+      "is_spawnable": true,
+      "is_summonable": true
+    },
+    "components": {
+      "minecraft:health": {
+        "value": 64,
+        "max": 64
+      },
+      "minecraft:movement": {
+        "value": 0.28
+      },
+      "minecraft:collision_box": {
+        "width": 1.04,
+        "height": 3
+      },
+      "minecraft:type_family": {
+        "family": [
+          "bell_golem",
+          "mob"
+        ]
+      },
+      "minecraft:navigation.walk": {
+        "avoid_water": true,
+        "can_path_over_water": true
+      },
+      "minecraft:jump.static": {},
+      "minecraft:movement.basic": {},
+      "minecraft:physics": {},
+      "minecraft:nameable": {},
+      "minecraft:persistent": {},
+      "minecraft:behavior.float": {
+        "priority": 0
+      },
+      "minecraft:home": {
+        "restriction_radius": 48,
+        "restriction_type": "random_movement"
+      },
+      "minecraft:behavior.move_towards_home_restriction": {
+        "priority": 3
+      },
+      "minecraft:pushable_by_entity": {},
+      "minecraft:pushable_by_block": {},
+      "minecraft:loot": {
+        "table": "loot_tables/entities/bell_golem.json"
+      },
+      "minecraft:variable_max_auto_step": {
+        "base_value": 1.0625,
+        "controlled_value": 1.0625,
+        "jump_prevented_value": 1.0625
+      }
+    },
+    "component_groups": {
+      "eb:roam": {
+        "minecraft:behavior.random_stroll": {
+          "priority": 5,
+          "speed_multiplier": 0.8,
+          "xz_dist": 22,
+          "y_dist": 5,
+          "interval": 65
+        },
+        "minecraft:behavior.look_at_player": {
+          "priority": 6,
+          "look_distance": 6
+        }
+      }
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "add": {
+          "component_groups": [
+            "eb:roam"
+          ]
+        }
+      },
+      "eb:busy": {
+        "remove": {
+          "component_groups": [
+            "eb:roam"
+          ]
+        },
+        "stop_movement": {}
+      },
+      "eb:free": {
+        "add": {
+          "component_groups": [
+            "eb:roam"
+          ]
+        }
+      },
+      "eb:set_home": {
+        "set_home_position": {}
+      }
+    }
+  }
+}

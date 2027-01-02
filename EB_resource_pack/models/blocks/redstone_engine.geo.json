@@ -1,0 +1,726 @@
+{
+  "format_version": "1.16.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.eb_redstone_engine",
+        "texture_width": 32,
+        "texture_height": 32
+      },
+      "bones": [
+        {
+          "name": "motor",
+          "pivot": [
+            0,
+            8,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -7.5,
+                0.5,
+                -7.5
+              ],
+              "size": [
+                15,
+                15,
+                15
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    1,
+                    1
+                  ],
+                  "uv_size": [
+                    30,
+                    30
+                  ],
+                  "material_instance": "frente"
+                },
+                "south": {
+                  "uv": [
+                    1,
+                    1
+                  ],
+                  "uv_size": [
+                    30,
+                    30
+                  ],
+                  "material_instance": "grade"
+                },
+                "east": {
+                  "uv": [
+                    1,
+                    1
+                  ],
+                  "uv_size": [
+                    30,
+                    30
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    1,
+                    1
+                  ],
+                  "uv_size": [
+                    30,
+                    30
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    1,
+                    1
+                  ],
+                  "uv_size": [
+                    30,
+                    30
+                  ],
+                  "material_instance": "tampa"
+                },
+                "down": {
+                  "uv": [
+                    1,
+                    1
+                  ],
+                  "uv_size": [
+                    30,
+                    30
+                  ],
+                  "material_instance": "tampa"
+                }
+              }
+            },
+            {
+              "origin": [
+                -8,
+                0,
+                -8
+              ],
+              "size": [
+                3.5,
+                3.5,
+                3.5
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ],
+                  "material_instance": "frente"
+                },
+                "south": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ],
+                  "material_instance": "grade"
+                },
+                "east": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ],
+                  "material_instance": "tampa"
+                },
+                "down": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ],
+                  "material_instance": "tampa"
+                }
+              }
+            },
+            {
+              "origin": [
+                -8,
+                0,
+                4.5
+              ],
+              "size": [
+                3.5,
+                3.5,
+                3.5
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ],
+                  "material_instance": "frente"
+                },
+                "south": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ],
+                  "material_instance": "grade"
+                },
+                "east": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ],
+                  "material_instance": "tampa"
+                },
+                "down": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ],
+                  "material_instance": "tampa"
+                }
+              }
+            },
+            {
+              "origin": [
+                -8,
+                12.5,
+                -8
+              ],
+              "size": [
+                3.5,
+                3.5,
+                3.5
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ],
+                  "material_instance": "frente"
+                },
+                "south": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ],
+                  "material_instance": "grade"
+                },
+                "east": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ],
+                  "material_instance": "tampa"
+                },
+                "down": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ],
+                  "material_instance": "tampa"
+                }
+              }
+            },
+            {
+              "origin": [
+                -8,
+                12.5,
+                4.5
+              ],
+              "size": [
+                3.5,
+                3.5,
+                3.5
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ],
+                  "material_instance": "frente"
+                },
+                "south": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ],
+                  "material_instance": "grade"
+                },
+                "east": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ],
+                  "material_instance": "tampa"
+                },
+                "down": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ],
+                  "material_instance": "tampa"
+                }
+              }
+            },
+            {
+              "origin": [
+                4.5,
+                0,
+                -8
+              ],
+              "size": [
+                3.5,
+                3.5,
+                3.5
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ],
+                  "material_instance": "frente"
+                },
+                "south": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ],
+                  "material_instance": "grade"
+                },
+                "east": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ],
+                  "material_instance": "tampa"
+                },
+                "down": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ],
+                  "material_instance": "tampa"
+                }
+              }
+            },
+            {
+              "origin": [
+                4.5,
+                0,
+                4.5
+              ],
+              "size": [
+                3.5,
+                3.5,
+                3.5
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ],
+                  "material_instance": "frente"
+                },
+                "south": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ],
+                  "material_instance": "grade"
+                },
+                "east": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ],
+                  "material_instance": "tampa"
+                },
+                "down": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ],
+                  "material_instance": "tampa"
+                }
+              }
+            },
+            {
+              "origin": [
+                4.5,
+                12.5,
+                -8
+              ],
+              "size": [
+                3.5,
+                3.5,
+                3.5
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ],
+                  "material_instance": "frente"
+                },
+                "south": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ],
+                  "material_instance": "grade"
+                },
+                "east": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ],
+                  "material_instance": "tampa"
+                },
+                "down": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ],
+                  "material_instance": "tampa"
+                }
+              }
+            },
+            {
+              "origin": [
+                4.5,
+                12.5,
+                4.5
+              ],
+              "size": [
+                3.5,
+                3.5,
+                3.5
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ],
+                  "material_instance": "frente"
+                },
+                "south": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ],
+                  "material_instance": "grade"
+                },
+                "east": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ],
+                  "material_instance": "tampa"
+                },
+                "down": {
+                  "uv": [
+                    0.4,
+                    0.4
+                  ],
+                  "uv_size": [
+                    6.2,
+                    6.2
+                  ],
+                  "material_instance": "tampa"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

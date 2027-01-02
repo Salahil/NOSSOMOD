@@ -1,0 +1,173 @@
+{
+  "format_version": "1.26.10",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "enormousbedrock:chest_golem",
+      "is_spawnable": true,
+      "is_summonable": true,
+      "properties": {
+        "enormousbedrock:seated": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "enormousbedrock:open": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "chest_golem",
+          "mob"
+        ]
+      },
+      "minecraft:health": {
+        "value": 12,
+        "max": 12
+      },
+      "minecraft:collision_box": {
+        "width": 0.9,
+        "height": 0.98
+      },
+      "minecraft:persistent": {},
+      "minecraft:physics": {},
+      "minecraft:nameable": {},
+      "minecraft:navigation.walk": {
+        "avoid_water": true,
+        "can_path_over_water": true
+      },
+      "minecraft:movement.basic": {},
+      "minecraft:jump.static": {},
+      "minecraft:inventory": {
+        "inventory_size": 54,
+        "container_type": "container",
+        "private": false,
+        "restrict_to_owner": false,
+        "can_be_siphoned_from": false
+      },
+      "minecraft:variable_max_auto_step": {
+        "base_value": 1.0625,
+        "controlled_value": 1.0625,
+        "jump_prevented_value": 1.0625
+      },
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "fall",
+            "deals_damage": "no"
+          }
+        ]
+      }
+    },
+    "component_groups": {
+      "eb:walk": {
+        "minecraft:movement": {
+          "value": 0.34
+        },
+        "minecraft:behavior.float": {
+          "priority": 0
+        }
+      },
+      "eb:stay": {
+        "minecraft:movement": {
+          "value": 0
+        },
+        "minecraft:knockback_resistance": {
+          "value": 1
+        }
+      },
+      "eb:view": {
+        "minecraft:entity_sensor": {
+          "find_players_only": true,
+          "relative_range": false,
+          "subsensors": [
+            {
+              "event": "eb:close",
+              "range": [
+                9,
+                9
+              ],
+              "minimum_count": 0,
+              "maximum_count": 0,
+              "event_filters": {
+                "test": "has_container_open",
+                "subject": "other"
+              }
+            }
+          ]
+        }
+      },
+      "eb:small": {
+        "minecraft:inventory": {
+          "inventory_size": 27,
+          "container_type": "container",
+          "private": false,
+          "restrict_to_owner": false,
+          "can_be_siphoned_from": false
+        }
+      }
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "add": {
+          "component_groups": [
+            "eb:stay",
+            "eb:small"
+          ]
+        },
+        "set_property": {
+          "enormousbedrock:seated": true
+        }
+      },
+      "eb:walk": {
+        "add": {
+          "component_groups": [
+            "eb:walk"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "eb:stay"
+          ]
+        }
+      },
+      "eb:stay": {
+        "add": {
+          "component_groups": [
+            "eb:stay"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "eb:walk"
+          ]
+        },
+        "stop_movement": {}
+      },
+      "eb:open": {
+        "add": {
+          "component_groups": [
+            "eb:view"
+          ]
+        },
+        "set_property": {
+          "enormousbedrock:open": true
+        }
+      },
+      "eb:close": {
+        "remove": {
+          "component_groups": [
+            "eb:view"
+          ]
+        },
+        "set_property": {
+          "enormousbedrock:open": false
+        }
+      }
+    }
+  }
+}

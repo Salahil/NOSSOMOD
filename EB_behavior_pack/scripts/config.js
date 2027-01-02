@@ -1,4 +1,6 @@
 export const CONFIG = {
+    bloodRain: {nightChance:.15, bossChance:.25, cooldownDays:3},
+    bloodMoon: {minutes:20, cooldownDays:5, shadowChance:.012, xp:10000},
     grinder: { explosionRadius: 3, breaksBlocks: true },
     soulBridge: {
         baseRange: 5000, extraRange: 10000, blocksPerXP: 10,
@@ -91,24 +93,10 @@ export const CONFIG = {
         collectHeight: 0.65
     },
     durability: {
-        tags: {
-            oxidationImmune: "enormousbedrock:oxidation_immune",
-            fireImmune: "enormousbedrock:fire_immune_armor"
-        },
-        tool: {
-            correctUseSaveChance: 0.55,
-            wrongUseExtraDamage: 1,
-            swordOnMobSaveChance: 0.7,
-            swordOnPlantExtra: 3,
-            slimeDissolveDamage: 4,
-            axeOnShieldSaveChance: 0.5
-        },
-        armor: {
-            combatWearMultiplier: 0.22,
-            fireDamagePerTick: 5,
-            waterDamageInterval: 40,
-            waterDamageAmount: 3
-        },
+        wrongUseExtraDamage: 4,
+        corrosion: 4,
+        heat: 2,
+        waterInterval: 40,
         arrowRecoveryChance: 0.2
     }
 };

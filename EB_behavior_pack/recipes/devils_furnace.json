@@ -8,16 +8,16 @@
       "crafting_table"
     ],
     "pattern": [
-      "BBB",
-      "CSC",
-      "BBB"
+      "CBC",
+      "BSB",
+      "CBC"
     ],
     "key": {
+      "C": {
+        "item": "minecraft:copper_block"
+      },
       "B": {
         "item": "minecraft:red_nether_brick"
-      },
-      "C": {
-        "item": "minecraft:chiseled_copper"
       },
       "S": {
         "item": "minecraft:soul_sand"

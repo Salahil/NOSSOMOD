@@ -1,0 +1,25 @@
+{
+  "format_version": "1.21.100",
+  "minecraft:structure_set": {
+    "description": {
+      "identifier": "enormousbedrock:ilhas"
+    },
+    "placement": {
+      "type": "minecraft:random_spread",
+      "salt": 63972231,
+      "separation": 10,
+      "spacing": 24,
+      "spread_type": "linear"
+    },
+    "structures": [
+      {
+        "structure": "enormousbedrock:ilha_nuvens",
+        "weight": 7
+      },
+      {
+        "structure": "enormousbedrock:fortaleza_ventos",
+        "weight": 1
+      }
+    ]
+  }
+}

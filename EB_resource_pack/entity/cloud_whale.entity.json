@@ -1,0 +1,40 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "enormousbedrock:cloud_whale",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/cloud_whale",
+        "rain": "textures/entity/cloud_whale_rain"
+      },
+      "geometry": {
+        "default": "geometry.eb_cloud_whale",
+        "far": "geometry.eb_cloud_whale.longe"
+      },
+      "animations": {
+        "parado": "animation.eb_cloud_whale.parado",
+        "andar": "animation.eb_cloud_whale.andar",
+        "cantar": "animation.eb_cloud_whale.cantar",
+        "chover": "animation.eb_cloud_whale.chover",
+        "jorrar": "animation.eb_cloud_whale.jorrar",
+        "pousar": "animation.eb_cloud_whale.pousar"
+      },
+      "scripts": {
+        "animate": [
+          "parado",
+          "andar"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.eb_cloud_whale"
+      ],
+      "spawn_egg": {
+        "base_color": "#80C9EF",
+        "overlay_color": "#EFFFFC"
+      }
+    }
+  }
+}

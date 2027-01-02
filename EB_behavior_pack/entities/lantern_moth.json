@@ -1,0 +1,65 @@
+{
+  "format_version": "1.26.10",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "enormousbedrock:lantern_moth",
+      "is_spawnable": true,
+      "is_summonable": true,
+      "properties": {
+        "enormousbedrock:alert": {
+          "type": "bool",
+          "client_sync": true,
+          "default": false
+        },
+        "enormousbedrock:bound": {
+          "type": "bool",
+          "default": false
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "eb_moon",
+          "lantern_moth"
+        ]
+      },
+      "minecraft:health": {
+        "value": 8,
+        "max": 8
+      },
+      "minecraft:physics": {
+        "has_gravity": false,
+        "has_collision": true
+      },
+      "minecraft:persistent": {},
+      "minecraft:collision_box": {
+        "width": 0.72,
+        "height": 0.85
+      },
+      "minecraft:fire_immune": {},
+      "minecraft:knockback_resistance": {
+        "value": 1
+      },
+      "minecraft:pushable_by_block": {},
+      "minecraft:loot": {
+        "table": "loot_tables/entities/eb_lantern_moth.json"
+      },
+      "minecraft:nameable": {},
+      "minecraft:leashable": {
+        "on_leash": {
+          "event": "enormousbedrock:bound",
+          "target": "self"
+        }
+      },
+      "minecraft:leashable_to": {}
+    },
+    "events": {
+      "enormousbedrock:bound": {
+        "set_property": {
+          "enormousbedrock:bound": true
+        }
+      }
+    }
+  }
+}

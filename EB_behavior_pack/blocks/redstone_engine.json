@@ -38,18 +38,22 @@
         "explosion_resistance": 6
       },
       "minecraft:loot": "loot_tables/blocks/redstone_engine.json",
-      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:geometry": "geometry.eb_redstone_engine",
       "minecraft:material_instances": {
         "*": {
+          "texture": "enormousbedrock:redstone_engine_side",
+          "render_method": "opaque"
+        },
+        "frente": {
           "texture": "enormousbedrock:redstone_engine_off",
           "render_method": "opaque"
         },
-        "north": {
-          "texture": "enormousbedrock:redstone_engine_front",
+        "grade": {
+          "texture": "enormousbedrock:redstone_engine_back",
           "render_method": "opaque"
         },
-        "south": {
-          "texture": "enormousbedrock:redstone_engine_back",
+        "tampa": {
+          "texture": "enormousbedrock:redstone_engine_top",
           "render_method": "opaque"
         }
       },
@@ -67,7 +71,10 @@
         ],
         "looping": true
       },
-      "enormousbedrock:redstone_engine": {}
+      "enormousbedrock:redstone_engine": {},
+      "minecraft:selection_box": true,
+      "minecraft:collision_box": true,
+      "minecraft:light_dampening": 0
     },
     "permutations": [
       {
@@ -107,19 +114,23 @@
         }
       },
       {
-        "condition": "q.block_state('enormousbedrock:phase') != 'idle'",
+        "condition": "q.block_state('enormousbedrock:phase') != 'idle' || q.block_state('enormousbedrock:standby') == true",
         "components": {
           "minecraft:material_instances": {
             "*": {
+              "texture": "enormousbedrock:redstone_engine_side",
+              "render_method": "opaque"
+            },
+            "frente": {
               "texture": "enormousbedrock:redstone_engine_on",
               "render_method": "opaque"
             },
-            "north": {
-              "texture": "enormousbedrock:redstone_engine_front",
+            "grade": {
+              "texture": "enormousbedrock:redstone_engine_back",
               "render_method": "opaque"
             },
-            "south": {
-              "texture": "enormousbedrock:redstone_engine_back",
+            "tampa": {
+              "texture": "enormousbedrock:redstone_engine_top",
               "render_method": "opaque"
             }
           },
@@ -149,6 +160,18 @@
             "transform_relative": true
           },
           "minecraft:light_emission": 2
+        }
+      },
+      {
+        "condition": "q.block_state('enormousbedrock:phase') == 'low'",
+        "components": {
+          "minecraft:tick": {
+            "interval_range": [
+              8,
+              8
+            ],
+            "looping": true
+          }
         }
       }
     ]

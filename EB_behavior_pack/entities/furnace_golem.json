@@ -1,0 +1,306 @@
+{
+  "format_version": "1.26.10",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "enormousbedrock:furnace_golem",
+      "is_spawnable": true,
+      "is_summonable": true,
+      "properties": {
+        "enormousbedrock:lit": {
+          "type": "bool",
+          "default": true,
+          "client_sync": true
+        },
+        "enormousbedrock:mobile": {
+          "type": "bool",
+          "default": true,
+          "client_sync": true
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "furnace_golem",
+          "mob"
+        ]
+      },
+      "minecraft:health": {
+        "value": 10,
+        "max": 10
+      },
+      "minecraft:persistent": {},
+      "minecraft:nameable": {},
+      "minecraft:is_tamed": {},
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "fall",
+            "deals_damage": "no"
+          }
+        ]
+      },
+      "minecraft:loot": {
+        "table": "loot_tables/entities/furnace_golem.json"
+      }
+    },
+    "component_groups": {
+      "eb:hot": {
+        "minecraft:physics": {
+          "has_gravity": false
+        },
+        "minecraft:rideable": {
+          "seat_count": 1,
+          "family_types": [
+            "player"
+          ],
+          "dismount_mode": "on_top_center",
+          "on_rider_exit_event": "eb:park",
+          "interact_text": "action.interact.ride.horse",
+          "seats": [
+            {
+              "position": [
+                0,
+                1.78,
+                0
+              ]
+            }
+          ]
+        },
+        "minecraft:free_camera_controlled": {
+          "strafe_speed_modifier": 1,
+          "backwards_movement_modifier": 0.65
+        },
+        "minecraft:behavior.player_ride_tamed": {
+          "priority": 1
+        },
+        "minecraft:environment_sensor": {
+          "triggers": [
+            {
+              "filters": {
+                "test": "in_water"
+              },
+              "event": "eb:cool"
+            }
+          ]
+        },
+        "minecraft:entity_sensor": {
+          "find_players_only": true,
+          "relative_range": false,
+          "subsensors": [
+            {
+              "event": "eb:hold",
+              "cooldown": 0,
+              "y_offset": 2.35,
+              "range": [
+                1.05,
+                1
+              ],
+              "minimum_count": 1,
+              "event_filters": {
+                "test": "is_vehicle_family",
+                "subject": "other",
+                "operator": "not",
+                "value": "furnace_golem"
+              }
+            },
+            {
+              "event": "eb:release",
+              "cooldown": 0,
+              "y_offset": 2.35,
+              "range": [
+                1.25,
+                1.2
+              ],
+              "minimum_count": 0,
+              "maximum_count": 0,
+              "event_filters": {
+                "test": "is_vehicle_family",
+                "subject": "other",
+                "operator": "not",
+                "value": "furnace_golem"
+              }
+            }
+          ]
+        },
+        "minecraft:can_fly": {},
+        "minecraft:navigation.float": {
+          "can_path_over_water": true,
+          "avoid_damage_blocks": true,
+          "avoid_water": true
+        },
+        "minecraft:jump.static": {}
+      },
+      "eb:fly": {
+        "minecraft:movement": {
+          "value": 0.055
+        },
+        "minecraft:flying_speed": {
+          "value": 0.055
+        },
+        "minecraft:collision_box": {
+          "width": 1.45,
+          "height": 1.94
+        },
+        "minecraft:knockback_resistance": {
+          "value": 0
+        }
+      },
+      "eb:hold": {
+        "minecraft:movement": {
+          "value": 0
+        },
+        "minecraft:flying_speed": {
+          "value": 0
+        },
+        "minecraft:collision_box": {
+          "width": 1.45,
+          "height": 1.94
+        },
+        "minecraft:knockback_resistance": {
+          "value": 1
+        },
+        "minecraft:is_collidable": {},
+        "minecraft:body_rotation_blocked": {}
+      },
+      "eb:cold": {
+        "minecraft:movement": {
+          "value": 0
+        },
+        "minecraft:collision_box": {
+          "width": 1.45,
+          "height": 1.49
+        },
+        "minecraft:knockback_resistance": {
+          "value": 1
+        },
+        "minecraft:physics": {
+          "has_gravity": true
+        },
+        "minecraft:is_collidable": {},
+        "minecraft:body_rotation_blocked": {},
+        "minecraft:movement.basic": {}
+      },
+      "eb:lift": {
+        "minecraft:vertical_movement_action": {
+          "vertical_velocity": 0.65
+        }
+      }
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "add": {
+          "component_groups": [
+            "eb:hot",
+            "eb:fly"
+          ]
+        }
+      },
+      "eb:park": {
+        "trigger": "eb:hold"
+      },
+      "eb:cool": {
+        "add": {
+          "component_groups": [
+            "eb:cold"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "eb:hot",
+            "eb:fly",
+            "eb:hold",
+            "eb:lift"
+          ]
+        },
+        "set_property": {
+          "enormousbedrock:lit": false,
+          "enormousbedrock:mobile": false
+        },
+        "stop_movement": {}
+      },
+      "eb:ignite": {
+        "add": {
+          "component_groups": [
+            "eb:hot",
+            "eb:fly"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "eb:cold"
+          ]
+        },
+        "set_property": {
+          "enormousbedrock:lit": true,
+          "enormousbedrock:mobile": true
+        },
+        "stop_movement": {}
+      },
+      "eb:hold": {
+        "filters": {
+          "test": "bool_property",
+          "domain": "enormousbedrock:mobile",
+          "value": true
+        },
+        "add": {
+          "component_groups": [
+            "eb:hold"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "eb:fly"
+          ]
+        },
+        "set_property": {
+          "enormousbedrock:mobile": false
+        },
+        "stop_movement": {}
+      },
+      "eb:release": {
+        "filters": {
+          "all_of": [
+            {
+              "test": "bool_property",
+              "domain": "enormousbedrock:mobile",
+              "value": false
+            },
+            {
+              "test": "bool_property",
+              "domain": "enormousbedrock:lit",
+              "value": true
+            }
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "eb:fly"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "eb:hold"
+          ]
+        },
+        "set_property": {
+          "enormousbedrock:mobile": true
+        }
+      },
+      "eb:enable_lift": {
+        "add": {
+          "component_groups": [
+            "eb:lift"
+          ]
+        }
+      },
+      "eb:disable_lift": {
+        "remove": {
+          "component_groups": [
+            "eb:lift"
+          ]
+        }
+      }
+    }
+  }
+}

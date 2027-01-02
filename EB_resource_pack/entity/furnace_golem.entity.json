@@ -1,0 +1,40 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "enormousbedrock:furnace_golem",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/furnace_golem",
+        "cold": "textures/entity/furnace_golem_apagado"
+      },
+      "geometry": {
+        "default": "geometry.eb_furnace_golem",
+        "far": "geometry.eb_furnace_golem.longe"
+      },
+      "animations": {
+        "parado": "animation.eb_furnace_golem.parado",
+        "andar": "animation.eb_furnace_golem.andar",
+        "pousado": "animation.eb_furnace_golem.pousado",
+        "abastecer": "animation.eb_furnace_golem.abastecer",
+        "apagar": "animation.eb_furnace_golem.apagar",
+        "bufar": "animation.eb_furnace_golem.bufar",
+        "state": "controller.animation.eb_furnace_golem"
+      },
+      "scripts": {
+        "animate": [
+          "state"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.eb_furnace_golem"
+      ],
+      "spawn_egg": {
+        "base_color": "#545050",
+        "overlay_color": "#FF862A"
+      }
+    }
+  }
+}

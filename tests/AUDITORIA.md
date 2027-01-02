@@ -1,4 +1,4 @@
-# Enormous Bedrock 9.32.0 • auditoria da main
+# Enormous Bedrock 10.53.0 • auditoria da main
 
 Para entregar o pacote atualizado, execute `python tests/build_test.py` na raiz de NOSSOMOD. Inclua a rodada rápida na resposta.
 
@@ -15,7 +15,7 @@ Para repetir a checagem de tipos sem instalar dependências nos packs, rode em P
 ```powershell
 $t = New-Item -ItemType Directory -Path "$env:TEMP/eb-check-$([guid]::NewGuid())"
 Copy-Item EB_behavior_pack/scripts "$t/scripts" -Recurse
-npm.cmd install --prefix $t.FullName --ignore-scripts --no-audit --no-fund typescript@5 @minecraft/server@2.6.0 @minecraft/server-ui@2.0.0
+npm.cmd install --prefix $t.FullName --ignore-scripts --no-audit --no-fund typescript@5 @minecraft/server@2.6.0 @minecraft/server-ui@2.0.0 @minecraft/server-graphics@1.0.0
 Push-Location $t
 try {
   node node_modules/typescript/bin/tsc --allowJs --checkJs --noEmit --skipLibCheck --target es2022 --module esnext --moduleResolution node (Get-ChildItem scripts -Recurse -Filter *.js).FullName
@@ -24,7 +24,7 @@ try {
 
 ## Resultado
 
-- BP e RP 9.32.0. Validação estática, checagem dos 53 scripts e [suíte de 299 testes](mechanics.test.mjs) com [simulação da API](bedrock.mjs). A validação estática não inicializa o registro do jogo.
+- BP e RP 10.53.0. Validação estática, checagem dos 78 scripts e [suíte de 400 testes](mechanics.test.mjs) com [simulação da API](bedrock.mjs). A validação estática não inicializa o registro do jogo.
 - Na 5.17.2, o usuário confirmou viagens curtas, longas, ao próprio pilar e no Nether, com cobrança única. Na Superfície, confirmou chegadas a céu aberto sobre copas, montanhas, rios e oceanos. A versão 6.17.0 mantém esse comportamento.
 - Na 3.3.1, a rodada de saída pelo X passou em jogo nas duas estações.
 - Na 3.3.0, o usuário confirmou legibilidade, requisitos e log limpo. O botão sem combinação fechava a bigorna.
@@ -117,7 +117,7 @@ O usuário confirmou ausência de novos erros na 7.24.3 e pediu inventário real
 - [ ] Testar Shift, divisão de pilha, retirada parcial, troca de espécie, saída pelo X e Esc e segundo jogador. Nenhum item de outra pessoa deve ser transferido.
 - [ ] Abrir Fornalha, funis e cortador de pedra. Confirmar as telas originais e o log. Conferir o contato, as três grades, as luzes e a lâmpada piscando no Motor.
 
-Execute `tests/build_machine_tiles.ps1` no Windows PowerShell para compilar o Motor e seus mapas MERS de `redstone engine new exemples.png` e o Cortador de `wood cutter exemples.png`. A tela usa o modelo de `resource_pack/ui/stonecutter_screen.json` de bedrock-samples local 1.26.20.4 e a [tela de contêiner da Mojang](https://github.com/Mojang/bedrock-samples/blob/main/resource_pack/ui/data_driven_container_screen.json) da referência mais recente. Veja [minecraft:block_entity](https://learn.microsoft.com/en-us/minecraft/creator/reference/content/blockreference/examples/blockcomponents/minecraftblock_block_entity?view=minecraft-bedrock-stable) e [minecraft:crafting_table](https://learn.microsoft.com/en-us/minecraft/creator/reference/content/blockreference/examples/blockcomponents/minecraftblock_crafting_table?view=minecraft-bedrock-stable). Para reconstruir os ícones e seletores, execute `tests/build_cut_icons.ps1` e `node --experimental-vm-modules tests/build_cut_selectors.mjs`. A simulação não instancia a interface do cliente.
+Execute `tests/build_machine_tiles.ps1 -MotorOnly` no Windows PowerShell para compilar o Motor e seus mapas MERS de `redstone engine new new exemples.png`. A compilação completa também requer `wood cutter exemples.png`. A tela usa o modelo de `resource_pack/ui/stonecutter_screen.json` de bedrock-samples local 1.26.20.4 e a [tela de contêiner da Mojang](https://github.com/Mojang/bedrock-samples/blob/main/resource_pack/ui/data_driven_container_screen.json) da referência mais recente. Veja [minecraft:block_entity](https://learn.microsoft.com/en-us/minecraft/creator/reference/content/blockreference/examples/blockcomponents/minecraftblock_block_entity?view=minecraft-bedrock-stable) e [minecraft:crafting_table](https://learn.microsoft.com/en-us/minecraft/creator/reference/content/blockreference/examples/blockcomponents/minecraftblock_crafting_table?view=minecraft-bedrock-stable). Para reconstruir os ícones e seletores, execute `tests/build_cut_icons.ps1` e `node --experimental-vm-modules tests/build_cut_selectors.mjs`. A simulação não instancia a interface do cliente.
 
 ### Rodada rápida
 
@@ -316,3 +316,214 @@ Montagem e ovo da Sucata confirmados na 8.32.2. A fumaça não apareceu e fica p
 - [ ] Destilar água e cana. Conferir chama e bolhas por 10 s, entrega única e interrupção ao retirar um insumo.
 - [ ] Testar a Lápide com outro jogador e recuperar a carga como dono. Conferir proteção e remoção após o descanso. Em outra morte, voltar após 20 minutos e conferir a evolução.
 - [ ] Observar planícies e florestas de pinheiros gigantes para confirmar o surgimento raro do Soldado.
+
+### Rodada rápida 9.33.0
+
+- [ ] Conferir ovo, montagem do Sino nos dois eixos com toras mistas e aceno a aldeões e jogadores.
+- [ ] Aproximar um zumbi, um Golem de Ferro e aldeões. Conferir alerta, aproximação, três sons com dano sônico, Força, Regeneração e Velocidade. Atacar o Sino como jogador e verificar ausência de retaliação.
+- [ ] Visitar vilas com cama, sino e aldeões. Observar o sorteio natural e a ausência de duplicação ao recarregar.
+- [ ] Observar a fumaça da Sucata, passeio e retorno dos dois golens. Conferir cura, flores e os saques ao morrer. Verificar o log.
+
+### Rodada rápida 9.34.0
+
+- [ ] Montar Sucata de três blocos nos dois eixos. Conferir 1,5 bloco, passos lentos, fumaça e conserto do Sino de 3 blocos. Observar patrulha e retorno dos dois após afastamento além de 48 blocos.
+- [ ] Passar pelo Sino com um aldeão. Verificar pausa e olhar durante o aceno. Aproximar zumbi e Ferro. Contar oito toques rápidos e trios de ataque a cada 4,5 s. Verificar partículas, Força nos aliados e cura e velocidade em aldeão ferido. Surgimento em vilas segue probabilístico.
+- [ ] Colocar abóbora em fornalha comum ou potente vazia. Checar que fornalhas ocupadas e do Diabo ficam intactas.
+- [ ] Montar, subir, virar, descer, desmontar e pular em cima. Conferir plataforma e retomada do voo ao sair.
+- [ ] Testar bola de neve, gelo comum, compacto e azul, neve em camada e bloco, baldes de neve em pó e água e voo na água. Verificar pouso apagado e persistência após recarga.
+- [ ] Em terra, reacender com pederneira, magma e lava. Conferir desgaste, consumo e retorno dos baldes.
+- [ ] Verificar laço recusado, ausência de agressão, imersão sem afogamento dos três golens, carvão e pedregulho ao morrer e log sem erros.
+
+### Rodada rápida 9.35.0
+
+- [ ] Apagar a Fornalha em voo e entrar na água. Verificar chiado, queda e repouso no fundo. Reacender em terra e ouvir chama e hélice.
+- [ ] Trocar o jogador mais próximo e testar voo pilotado e plataforma. Conferir aproximação tranquila e ausência de retorno à montagem.
+- [ ] Colocar abóbora esculpida em baú simples vazio, ocupado e duplo. Só o primeiro vira golem.
+- [ ] Interagir de pé, transferir pilhas com Shift, fechar e reabrir. Conferir 54 espaços, pose, tampa, sons e persistência após recarga. Alternar jogadores e verificar acompanhamento do último.
+- [ ] Largar dois tipos de item com uma amostra. Conferir coleta apenas do tipo presente, animação e quantidade total. Testar Ovo Dourado com carga e verificar que não captura.
+- [ ] Alternar sentado agachado, lotar os 54 espaços e sentar no funil. Verificar trava por redstone, descarga completa e postura após liberar espaço.
+- [ ] Aproximar um monstro e bater no Baú. Conferir fuga, som de madeira e ausência de ataque. Verificar queda dos itens ao morrer e log.
+
+### Rodada rápida 9.35.1
+
+- [ ] Subir na Fornalha acesa. Conferir hélice contínua, plataforma estável e silêncio depois de apagar.
+- [ ] Guiar Baú, Sino, Sucata e Mausoléu por degraus de um bloco. Conferir subida sem saltos repetidos.
+- [ ] Abrir um Baú antigo, retirar pilhas, fechar e reabrir. Verificar se o conteúdo extra salvo reaparece. Repetir até esvaziar e conferir quantidades.
+- [ ] Abrir um Baú novo e um nomeado. Verificar título, tampa e postura. Ocupar 27 espaços e soltar itens compatíveis. O golem deve sentar e recusar a coleta.
+- [ ] Espalhar amostras, afastar o guia e aproximar um zumbi. Conferir coleta antes da perseguição ao guia, fuga e retorno sem tremores.
+- [ ] Sentar sob cobre ou sobre funil comum. Checar transferência, trava de redstone e queda sem dano após remover o chão. Verificar o log.
+
+### Rodada rápida 9.36.0
+
+- [ ] Criar Baú e abrir com dois jogadores. Nasce sentado sem etiqueta, mantém 27 espaços e segue quem o levantar.
+- [ ] Levar o Baú por degraus e buracos, soltar amostras e aproximar zumbi duas vezes. Verificar direção, desvio, coleta, fuga e retorno.
+- [ ] Conferir lotação, descarga no cobre, queda sem dano e reparo de Baú e Fornalha pela Sucata.
+- [ ] Montar Magnetita, alternar poses, fechar menu e desmontar. Conferir gestos e devolução dos dois blocos.
+- [ ] Testar raios 0, 1 e 2 com circuitos dentro e fora, animais, itens e farms longe do jogador. Reabrir o mundo e comparar.
+- [ ] Atingir a Magnetita e levá-la por água e lava entre chunks. Conferir imunidade, deslocamento da área, limite e log.
+
+### Rodada rápida 9.37.0
+
+- [ ] Correr 16 blocos à frente do Baú. Verificar teleporte seguro, imobilidade sentado ou cheio, fuga e coleta.
+- [ ] Usar a Britadeira em primeira e terceira pessoa. Conferir retículo livre e escala preservada.
+- [ ] Montar Magnetita sobre ouro. Virar ao interagir, alternar poses, cancelar sem gesto, passar de 0 para 2 e ver a carga.
+- [ ] Testar feixes desligados, por 10 segundos e sempre ativos. Conferir cantos após mudança de chunk e recarga. Desmontar e recuperar três blocos após o gesto.
+- [ ] Colocar abóbora sobre um e dois blocos de cobre. Conferir golem vanilla e Relojoeiro, respectivamente.
+- [ ] Comparar plantas, mudas, grama, cana, bambu, mel, ametista e cobre dentro e fora de 15 blocos. Testar filhotes e bebê zumbi.
+- [ ] Verificar oxidação após pulso útil, cera antes e depois de travar, repetição, reparo e log de conteúdo.
+
+### Rodada rápida 9.38.0
+
+- [ ] Conferir recuo e custo de 27 no corte cheio e cobrança proporcional no parcial.
+- [ ] Fabricar malha com correntes e Motor com repetidores. Verificar as quatro faces e MERS.
+- [ ] Conferir ferrugem, calor, slime, bola de fogo, explosões, ferramenta ideal e quebra.
+- [ ] Testar óleo e sal em cobre, mesa de ferraria, funil, carrinho e golens. Conferir efeito verde, cera e inventários.
+- [ ] Montar Relojoeiro com moldura lateral. Testar falta de alvo, máximos, 15 blocos, corda e novo pulso.
+- [ ] Testar os três combustíveis, esgotamento e limite de altura da Fornalha.
+- [ ] Testar dano do Sino, som de impacto, invisibilidade e coleta comum da Sucata.
+- [ ] Usar comandos de progressão, testar saque de monstros equipados e restaurar automático.
+- [ ] Retornar a chunks antigos e testar Soldado contra Warden. Verificar o log de conteúdo.
+
+### Rodada rápida 9.39.0
+
+- [ ] Fabricar as máquinas, as quatro peças da Criação, o carrinho e a runa. Misturar madeiras e conferir o Motor ligado e desligado com MERS.
+- [ ] Fazer cinco cortes completos com a Mineradora e conferir o saldo de cinco pontos. Verificar seis corações no Baú.
+- [ ] Montar o Relojoeiro com lâmpada e moldura brilhante. Recusar moldura comum.
+- [ ] Aplicar sal e óleo nas variantes de cobre, conferir estados, portas, partículas e proteção do inventário. Testar armadura na água.
+- [ ] Jogar sal no slime e conferir o consumo de uma unidade por contato com dano.
+- [ ] Testar dano 200, PvP e ambiente, equipamento 100 5, inspeção e saque. Restaurar automático, conferir avisos nos dias 161 e 171 e equipamento no 200. Conferir o log.
+
+### Rodada rápida 9.40.0
+
+- [ ] Usar equipamento 100 5 5 100, criar zumbis por ovo e consultar progressao. Conferir cinco peças e saque completo, inclusive após recarregar.
+- [ ] Variar chance, qualidade, aprimoramento e saque separadamente em novos zumbis. Confirmar saque zero e restaurar progressao_auto.
+- [ ] Usar receitas e abrir a bancada sem filtro. Conferir receitas do pacote e Totem Quebrado com quatro pérolas.
+- [ ] Conferir nitidez, bordas, iluminação e MERS do Motor desligado e ligado.
+- [ ] Conferir partículas douradas ao encerar e verdes ao oxidar. Comparar armaduras de cobre, ferro, ouro e netherita após oito segundos na água.
+- [ ] Conferir o log. O surgimento natural do Soldado continua pendente de observação.
+
+### Rodada rápida 9.43.0
+
+- [ ] Conferir o registro da iluminação e iniciar lua_sangue perto da água. Verificar a cópia e o log de preenchimento.
+- [ ] Invocar o Vulto durante o intervalo, olhar duas vezes e verificar o início da Lua.
+- [ ] Usar os três ovos na Superfície e repetir por comando. Em Sobrevivência, testar luz e alerta, impacto do sangue, recuo, perseguição e saque do Wendigo. Conferir ausência de itens nos dois voadores.
+- [ ] Matar a Mariposa na Lua e conferir escuridão após reaparecer e reconectar. Uma nova Lua deve gerar outra companheira.
+
+- [ ] Testar equipamento 100 15 15 100 em zumbis, Gélidos, piglins, saqueadores, esqueletos Wither e criaturas excluídas. Testar os quatro cavaleiros e lanceiros montados. Conferir bardas, materiais, encantamentos, têmpera no saque e progressao_auto.
+- [ ] Invocar Vulto na Superfície. Testar obstáculos, visão lateral, segundo observador, gargalhada e transição.
+- [ ] Testar lua_sangue, lua_fim, retorno e reconexão. Conferir a dimensão própria, céu, iluminação, expansão horizontal, fluidez, ausência de líquidos, fogo e recipientes e proteção da Superfície.
+- [ ] Desviar do sangue e depois receber o impacto. Testar Medo, fome, duração do Miasma, órbita e alerta da Mariposa, investida, garrada, bramido, fuga e retorno do Wendigo. Morrer, reaparecer em outra região e conferir a devolução dos itens, XP, equipamentos e posição inicial na saída.
+
+### Rodada rápida 9.44.0
+
+- [ ] Usar lua_fim após retorno preso, testar blocos e conferir remoção da névoa. Voltar por Vulto e por lua_sangue.
+- [ ] Viajar, construir um golem, minerar e revisitar. Observar fluidez, céu, cegueira, música e ausência dos voadores.
+- [ ] Bater no Wendigo e conferir grito e recuo. Morrer, reaparecer no pesadelo e reconectar.
+- [ ] Vencer por tempo e por Totem. Conferir origem, XP e itens, inclusive após lua_fim.
+- [ ] Testar Mariposa por ovo, luz, voo e lampião. Verificar o projétil do Coágulo.
+- [ ] Em cópia de teste, acender o portal, conferir aviso, destino sem portal de volta e possíveis ataques nas trovoadas. Verificar o log.
+
+### Rodada rápida 9.45.0
+
+- [ ] Entrar na Lua, tentar Criativo, aproximar-se do Wendigo, morrer e ler as mensagens privadas.
+- [ ] Abrir baú de trecho novo, comer Coração e conferir efeitos e progressão automática.
+- [ ] Morrer com Corações e Totens. Usar um Totem, conferir saldo, posição na barra e excesso com inventário cheio.
+- [ ] Interagir com o Vulto em dupla. Só um sai. Conferir reaparição e ausência de névoa após sair.
+- [ ] Dar farelo à Mariposa com dois jogadores, conferir asas, cura e fuga do Creeper. Testar alerta com Wendigo distante e luz nos Visuais Vibrantes.
+- [ ] Procurar ilhas e usar ilha_nuvens em planície. Verificar cenário, habitantes e persistência.
+- [ ] Atrair a Baleia, dar peixe, montar, pedir arco-íris, tocar chifre e observar chuva sobre plantas em dia claro. Conferir o log.
+
+### Rodada rápida 9.46.0
+
+- [ ] Abrir o mundo com Biomas Personalizados e conferir o log de geometria, animação, bioma e receitas.
+- [ ] Usar ilha_nuvens de 1 a 4 em planícies separadas. Conferir os formatos e o baú no segundo gazebo.
+- [ ] Aproximar-se sem comida, segurar farelo e alimentar a Mariposa. Verificar vínculo, corações, luz e sons com Creeper e Wendigo.
+- [ ] Laçar e soltar a Baleia longe da ilha. Montar, guiar com a vara, usar o jato e ouvir o chifre, a alimentação e a chuva.
+- [ ] Afastar-se durante a chuva e a morte de animais. Conferir o log de chunks.
+- [ ] Morrer na Superfície com o Coração sem proteção adicional. Conferir quantidade e ausência de duplicação.
+- [ ] Confrontar Wendigo livre com Warden e Soldado. Conferir revide sem danos ao terreno e recuo preservado no pesadelo.
+
+### Rodada rápida 9.47.0
+
+- [ ] Aproximar-se do Wendigo a quatro blocos durante a espreita e testar garradas repetidas contra Warden, Ferro e Soldado fora do pesadelo.
+- [ ] Com a maldição ativa, testar trovoada com visitante, cegueira local e desaparecimento ao limpar o tempo.
+- [ ] Alimentar Baleia, montar, guiar e usar o espiráculo. Conferir corações e jato azul-claro.
+- [ ] Testar chuva a menos de 48 blocos acima de cultivos e blocos de grama. Comparar crescimento além do alcance e conferir se gotas param no chão.
+- [ ] Esperar 15 minutos com animais silvestres e protegidos. Recarregar a ilha e conferir reposição sem excesso.
+- [ ] Gerar ilha_nuvens 5, afastar-se e voltar. Conferir nove partes, muralhas, jardim, cúpula e quatro guardas. Conferir o log.
+
+### Rodada rápida 9.48.0
+
+- [ ] Explorar regiões novas. Conferir ilhas naturais sobre água contínua e ausência em terra.
+- [ ] Gerar ilha_nuvens 5 em terra. Quebrar o centro do piso, conferir provisões e um Núcleo de Golem. Esvaziar e recarregar sem reposição.
+- [ ] Encostar a Baleia num cacto e verificar vida. Repetir chuva sobre cultivos e grama até 48 blocos abaixo, conferir partículas e log.
+- [ ] Testar trovoada com Wendigo visitante após a maldição. Conferir cegueira próxima e desaparecimento ao limpar.
+
+### Rodada rápida 9.49.0
+
+- [ ] Explorar regiões novas sobre água e em terra. Conferir ilhas naturais só sobre água e ausência do erro de direção em overWater.
+- [ ] Descer a Baleia de Y 192 até o chão. Conferir vida, crescimento dos cultivos e vegetação no gramado sob chuva a 40 e 128 blocos de altura.
+- [ ] Escapar pelo portal com dois jogadores. Confirmar mensagem global após retorno, repetição em cada login e ausência de repetição ao morrer.
+- [ ] Invocar colossal_clot. Conferir barra, gritos, chicotada, três projéteis com Fome, Medo e Veneno, crias limitadas, sons e morte.
+- [ ] Invocar clotted_brute. Comparar estocada e pancada lenta, desviar da trombada e receber uma para verificar fadiga. Conferir animações, sons e morte.
+- [ ] Conferir cuspe comum sem veneno. Comparar log na mesma vila com e sem A&S, inclusive perto de filhotes e Golem de Ferro.
+
+### Rodada rápida 10.53.0
+
+O usuário confirmou na 9.53.2 o Motor, os pulsos, o TPS, a arena seca e o Rei com vida cheia. Houve tremores no mundo antigo, apagado antes do diagnóstico. No mundo novo não se repetiram. A persistência da vida após recarga ficou fora desta rodada por decisão do usuário.
+
+- [ ] Caminhar perto do Rei nas duas fases e ouvir vários passos seguidos. Esperar impactos mais curtos e graves, com martelada e demais sons preservados.
+- [ ] Observar o movimento antes e depois de ligar motores. Se houver tremor, registrar mundo, posição, dimensão, câmera, FPS, TPS e log antes de mudar o cenário.
+- [ ] Conferir o log de conteúdo ao carregar o mundo e ao entrar na arena.
+
+### Histórico 9.53.2
+
+- [ ] Colocar motores nos quatro sentidos e lado a lado. Verificar o encaixe das quinas, o visor frontal, a grade e a textura superior e inferior.
+- [ ] Energizar pela grade, medir 2 ticks de força 15 e 8 de pausa. Desligar e alternar o repouso 0 ou 5. Comparar caminhada e TPS antes e depois, inclusive em um circuito com vários motores.
+- [ ] Em Lixão novo conferir o Rei com 500 e recarregar depois de feri-lo. Conferir que o dano persiste.
+- [ ] Visitar o centro das arenas nova e antiga no nível da água. Cruzar os rebaixos e abrir os baús sem nadar nem perder ar. Revisar o log.
+
+### Rodada rápida 9.53.1
+
+- [ ] Pegar e fabricar o Motor, conferir ícone, colocar sobre pedra, energizar por trás e testar o repouso.
+- [ ] Chegar ao Lixão novo, procurar um único Rei antes de entrar, recarregar, comparar o passo andando e conferir água invisível perto dos baús.
+- [ ] Abaixo de 250 e depois em fúria abaixo de 125 conferir atração, cura, baldes consecutivos e crescimento apenas na primeira ativação.
+- [ ] Ouvir passos, sopros, dano e martelada. No golpe final verificar barra oculta, quebra e um coração sem queda padrão.
+- [ ] Iniciar lua_sangue, observar gotas entre levas e acertar as três criaturas. Conferir a noite eterna e o log de conteúdo.
+
+### Rodada rápida 9.53.0
+
+- [ ] Conferir Motor na busca do Criativo, posicionamento, pulso e repouso.
+- [ ] Visitar lixões novos e antigos perto de água. Conferir baús secos, ar, movimento e Rei já presente.
+- [ ] Conferir aproximação a pé, limite, lixo, som dos passos, martelo e dano. Abaixo de 250 testar cura, balde jogado e interação em lutas diferentes, fúria e morte de cinco segundos.
+- [ ] Conferir densidade da chuva e ondas a cada oito segundos. No Pesadelo ouvir passos, sustos e bramido.
+- [ ] Fugir pelo portal, verificar o salto ao anoitecer, progressão e sorteio. Testar o perdão em cópia e conferir o log.
+
+### Histórico 9.52.0
+
+- [ ] No lixão, aproximar-se do centro e recarregar. Conferir um único Rei, martelada, sucata e ferramentas quase quebradas.
+- [ ] Testar a cura abaixo da metade e o balde em lutas separadas. Conferir crescimento, fúria, dano recebido e Coração Maquinal.
+- [ ] Montar o motor e comparar direção, pulso, repouso e dois visuais. Conferir o log.
+- [ ] Derrotar os três coagulados e verificar os saques. Confirmar perdão a 1% e recusa acima. Testar Lua por comando em dia chuvoso após o perdão e retorno do clima.
+
+### Histórico 9.51.0
+
+- [ ] Localizar enormousbedrock:lixao em planície nova. Conferir acesso, terreno, gruas, brasão e centro livre sem chefe. Abrir barris e baús, conferir sucata e prêmios e verificar persistência.
+- [ ] Rodar lua_sangue no Criativo e em Sobrevivência. Conferir ondas no escuro e sob luar fraco a cada 20 segundos e bloqueio em área bem iluminada. Usar lua_fim e conferir o log.
+- [ ] Em cópia descartável, fixar equipamento 0 0 0 25 e dano 0.011. O Totem deve recusar. Com dano 0.001 na Superfície deve aceitar e desativar a progressão definitivamente.
+
+### Rodada anterior 9.50.2
+
+- [ ] Em dupla, comer o Coração e usar o Totem na Superfície antes e depois do perdão. Conferir os três avisos nas duas telas.
+- [ ] Usar o Totem dentro do Pesadelo. Ambos recebem o aviso e só quem usou sai.
+
+- [ ] Dois jogadores em dimensões distintas, com efeitos e regeneração de mana. Iniciar e encerrar lua_sangue com lua_fim e conferir os dois avisos nas duas telas.
+- [ ] Com Visuais Vibrantes, observar a lua nativa e o céu ao trocar de bioma, sair da Superfície e voltar. Conferir restauração ao amanhecer e ausência de quadrado também no modo clássico.
+- [ ] Em Sobrevivência com doMobSpawning ativo, comparar salão amplo sem luz e salão iluminado. Verificar origem dos três visitantes e das crias em luz zero ou sob luar fraco.
+- [ ] Aproximar-se de jardim e fortaleza em etapas. Conferir três mariposas e uma baleia sem duplicação. Revisar o log com apenas os packs EB ativos.
+
+- [ ] Localizar ilha_nuvens e fortaleza_ventos com /locate structure em regiões novas. Conferir Y 192, baús, moradores, guardas e ausência de duplicação após recarga.
+- [ ] Invocar Baleia em dia claro sobre grama e cultivos. Verificar chuva em até 20 segundos e fertilização.
+- [ ] Comparar alcance da chicotada a três e quatro blocos. Observar o Brutamontes de frente durante os três golpes.
+- [ ] Iniciar lua_sangue a céu aberto. Conferir chuva, lua e névoa. Procurar os visitantes em trechos totalmente escuros. Visitar outra dimensão, reconectar e conferir limpeza ao amanhecer ou por lua_fim.
+- [ ] Entrar com pesadelo e voltar com pesadelo_fim. Conferir inventário, visão normal e log de conteúdo.

@@ -1,0 +1,38 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "enormousbedrock:lantern_moth",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/lantern_moth",
+        "alert": "textures/entity/lantern_moth_alert"
+      },
+      "geometry": {
+        "default": "geometry.eb_lantern_moth",
+        "far": "geometry.eb_lantern_moth.longe"
+      },
+      "animations": {
+        "parado": "animation.eb_lantern_moth.parado",
+        "andar": "animation.eb_lantern_moth.andar",
+        "iluminar": "animation.eb_lantern_moth.iluminar",
+        "avisar": "animation.eb_lantern_moth.avisar"
+      },
+      "scripts": {
+        "animate": [
+          "parado",
+          "andar"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.eb_lantern_moth"
+      ],
+      "spawn_egg": {
+        "base_color": "#593D34",
+        "overlay_color": "#FFD960"
+      }
+    }
+  }
+}

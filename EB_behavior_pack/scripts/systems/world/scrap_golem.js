@@ -3,6 +3,8 @@ import { safeGetBlock } from "../../lib/blocks.js";
 import { isCreative } from "../../lib/durability.js";
 
 const SCRAP="enormousbedrock:scrap_golem", IRON="minecraft:iron_golem", COPPER="minecraft:copper_golem";
+export const LIMIT=48;
+export const BELL="enormousbedrock:bell_golem";
 const junk="enormousbedrock:junk_block", pumpkin="minecraft:carved_pumpkin";
 const soil=new Set(["grass_block","dirt","coarse_dirt","podzol","rooted_dirt","mud","sand","gravel","clay"]);
 const flowers=["poppy","dandelion","cornflower","oxeye_daisy","azure_bluet"];
@@ -18,13 +20,22 @@ const rust=e=>!e.getProperty("minecraft:is_waxed") &&
     ["exposed","weathered","oxidized"].includes(e.getProperty("minecraft:oxidation_level"));
 const delay=()=>400+Math.floor(Math.random()*601);
 
+const log=block=>/^minecraft:(?:[a-z_]+_log|(?:stripped_)?(?:warped|crimson)_stem)$/.test(block?.typeId);
+
 export function assemble(block) {
     if(block.typeId!==pumpkin) return;
     const {dimension,location:{x,y,z}}=block;
     const at=(dx,dy,dz)=>safeGetBlock(dimension,x+dx,y+dy,z+dz);
     for(const [dx,dz] of [[1,0],[0,1]]){
-        const parts=[at(0,-1,0),at(0,-2,0),at(dx,-1,dz),at(-dx,-1,-dz)];
-        if(!parts.every(b=>b?.typeId===junk) || !at(dx,-2,dz)?.isAir || !at(-dx,-2,-dz)?.isAir) continue;
+        const base=at(0,-1,0);
+        const depth=base?.typeId===junk?1:2;
+        const parts=depth===1 ? [base,at(dx,0,dz),at(-dx,0,-dz)] :
+            [base,at(0,-2,0),at(dx,-1,dz),at(-dx,-1,-dz)];
+        const bell=depth===2;
+        if(bell){
+            if(base?.typeId!=="minecraft:bell" || !parts.slice(1).every(log)) continue;
+        } else if(!parts.every(b=>b?.typeId===junk)) continue;
+        if(!at(dx,-depth,dz)?.isAir || !at(-dx,-depth,-dz)?.isAir) continue;
         const removed=[];
         try {
             for(const b of [...parts,block]){
@@ -32,9 +43,9 @@ export function assemble(block) {
                 b.setType("minecraft:air");
                 removed.push({b,old});
             }
-            dimension.spawnEntity(SCRAP,{x:x+.5,y:y-2,z:z+.5});
+            dimension.spawnEntity(bell?BELL:SCRAP,{x:x+.5,y:y-depth,z:z+.5});
         } catch(err){
-            for(const {b,old} of removed) b.setPermutation(old);
+            for(const {b,old} of removed.reverse()) b.setPermutation(old);
             throw err;
         }
         return;
@@ -43,8 +54,8 @@ export function assemble(block) {
 world.afterEvents.playerPlaceBlock.subscribe(({block})=>assemble(block));
 
 // Golens antigos adotam o primeiro local carregado. A referência é persistente.
-function home(e) {
-    const key="eb:scrap_home";
+export function home(e) {
+    const key=e.typeId===BELL?"eb:bell_home":"eb:scrap_home";
     let point=e.getDynamicProperty(key);
     if(!point || e.getDynamicProperty(key+"_dim")!==e.dimension.id){
         point=e.location;
@@ -55,7 +66,7 @@ function home(e) {
     return point;
 }
 world.afterEvents.entitySpawn.subscribe(({entity})=>{
-    if(entity.typeId===SCRAP) home(entity);
+    if(entity.typeId===SCRAP || entity.typeId===BELL) home(entity);
 });
 
 function state(e) {
@@ -74,7 +85,7 @@ world.afterEvents.entityLoad.subscribe(({entity})=>{
     }
 });
 
-function approach(e,point,range,speed) {
+export function approach(e,point,range,speed) {
     const {x,y,z}=e.location;
     const d=distance(e.location,point);
     if(d<.01) return true;
@@ -83,7 +94,8 @@ function approach(e,point,range,speed) {
     const dx=(point.x-x)/d,dz=(point.z-z)/d;
     const front=safeGetBlock(e.dimension,x+dx,y,z+dz);
     if(e.isOnGround && front && !front.isLiquid && !front.typeId.endsWith(":fire")){
-        e.applyImpulse({x:dx*speed,y:front.isAir?0:.43,z:dz*speed});
+        // Os golens sobem um bloco pelo auto-step nativo. Evite reiniciar o salto contra paredes.
+        e.applyImpulse({x:dx*speed,y:0,z:dz*speed});
     }
     return false;
 }
@@ -95,10 +107,17 @@ world.afterEvents.entityHurt.subscribe(({hurtEntity:e,damageSource})=>{
     const attacker=damageSource.damagingEntity;
     if(!attacker?.isValid || attacker.typeId===IRON || attacker.typeId===SCRAP ||
         (attacker.typeId==="minecraft:player" && isCreative(attacker))) return;
-    for(const iron of e.dimension.getEntities({...near(e,16),type:IRON})){
+    rally(e,attacker,16);
+});
+
+export function rally(e,attacker,range){
+    for(const iron of e.dimension.getEntities({...near(e,range),type:IRON})){
+        if(distance(iron.location,attacker.location)>24) continue;
+        const current=angry.get(iron.id);
+        if(current?.attacker.id===attacker.id && current.until>system.currentTick) continue;
         angry.set(iron.id,{iron,attacker,until:system.currentTick+300,hit:0});
     }
-});
+}
 
 function defend(now){
     for(const [id,a] of angry){
@@ -121,8 +140,8 @@ function defend(now){
 
 export function patient(e,type){
     const origin=home(e);
-    return e.dimension.getEntities({...near(e,12),type}).filter(other=>other.id!==e.id &&
-        distance(origin,other.location)<=14 &&
+    return e.dimension.getEntities({...near(e,18),type}).filter(other=>other.id!==e.id &&
+        distance(origin,other.location)<=LIMIT &&
         (type===COPPER?rust(other):wounded(other)))
         .sort((a,b)=>distance(e.location,a.location)-distance(e.location,b.location))[0];
 }
@@ -159,7 +178,7 @@ function finish(e,job) {
 }
 function work(e,s,now){
     const origin=home(e);
-    if(distance(origin,e.location)>14){
+    if(distance(origin,e.location)>LIMIT){
         s.job=undefined;
         focus(e,s,false);
         return; // A navegação nativa traça a volta, inclusive ao redor de obstáculos.
@@ -179,17 +198,19 @@ function work(e,s,now){
         }
         return;
     }
-    const target=iron ?? patient(e,SCRAP) ?? patient(e,COPPER);
+    const target=iron ?? patient(e,BELL) ?? patient(e,"enormousbedrock:chest_golem") ??
+        patient(e,"enormousbedrock:furnace_golem") ?? patient(e,"enormousbedrock:clockmaker_golem") ??
+        patient(e,SCRAP) ?? patient(e,COPPER);
     let action="consertar",space;
     s.job=undefined;
     if(target){
         focus(e,s,true);
-        if(!approach(e,target.location,2.4,.42)) return;
+        if(!approach(e,target.location,2.4,.29)) return;
     } else {
         focus(e,s,false);
         if(now<s.next) return;
         s.next=now+delay();
-        const flower=world.gameRules.mobGriefing && Math.random()<.4;
+        const flower=world.gameRules.mobGriefing && Math.random()<.7;
         space=plantable(e,flower);
         if(!space) return;
         action=flower?"plantar":"cavucar";

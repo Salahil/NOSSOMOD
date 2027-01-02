@@ -1,0 +1,151 @@
+{
+  "format_version": "1.26.10",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "enormousbedrock:anvil_king",
+      "is_spawnable": true,
+      "is_summonable": true,
+      "properties": {
+        "enormousbedrock:rage": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "anvil_king",
+          "monster",
+          "mob"
+        ]
+      },
+      "minecraft:health": {
+        "value": 500,
+        "max": 500
+      },
+      "minecraft:collision_box": {
+        "width": 3,
+        "height": 5.6
+      },
+      "minecraft:physics": {
+        "has_gravity": true,
+        "has_collision": true
+      },
+      "minecraft:knockback_resistance": {
+        "value": 1
+      },
+      "minecraft:persistent": {},
+      "minecraft:nameable": {},
+      "minecraft:pushable_by_block": {},
+      "minecraft:movement": {
+        "value": 0.19
+      },
+      "minecraft:movement.basic": {},
+      "minecraft:jump.static": {},
+      "minecraft:navigation.walk": {
+        "avoid_water": true,
+        "can_pass_doors": true
+      },
+      "minecraft:follow_range": {
+        "value": 40
+      },
+      "minecraft:loot": {
+        "table": "loot_tables/entities/anvil_king.json"
+      },
+      "minecraft:attack": {
+        "damage": 0
+      }
+    },
+    "component_groups": {
+      "enormousbedrock:pursue": {
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 1,
+          "must_see": true,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "player"
+              },
+              "max_dist": 40
+            }
+          ]
+        },
+        "minecraft:behavior.melee_attack": {
+          "priority": 2,
+          "speed_multiplier": 1,
+          "track_target": true,
+          "reach_multiplier": 0.5
+        }
+      },
+      "enormousbedrock:fury": {
+        "minecraft:movement": {
+          "value": 0.225
+        },
+        "minecraft:scale": {
+          "value": 1.2
+        }
+      },
+      "enormousbedrock:bar": {
+        "minecraft:boss": {
+          "name": "entity.enormousbedrock:anvil_king.name",
+          "hud_range": 55,
+          "should_darken_sky": false
+        }
+      }
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "add": {
+          "component_groups": [
+            "enormousbedrock:pursue",
+            "enormousbedrock:bar"
+          ]
+        }
+      },
+      "enormousbedrock:pursue": {
+        "add": {
+          "component_groups": [
+            "enormousbedrock:pursue"
+          ]
+        }
+      },
+      "enormousbedrock:windup": {
+        "remove": {
+          "component_groups": [
+            "enormousbedrock:pursue"
+          ]
+        }
+      },
+      "enormousbedrock:fury": {
+        "add": {
+          "component_groups": [
+            "enormousbedrock:fury",
+            "enormousbedrock:pursue"
+          ]
+        },
+        "set_property": {
+          "enormousbedrock:rage": true
+        }
+      },
+      "enormousbedrock:bar": {
+        "add": {
+          "component_groups": [
+            "enormousbedrock:bar"
+          ]
+        }
+      },
+      "enormousbedrock:collapse": {
+        "remove": {
+          "component_groups": [
+            "enormousbedrock:bar",
+            "enormousbedrock:pursue"
+          ]
+        }
+      }
+    }
+  }
+}

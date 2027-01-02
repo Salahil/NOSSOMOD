@@ -8,8 +8,8 @@
       "crafting_table"
     ],
     "pattern": [
-      "F",
-      "C"
+      " F ",
+      "ICI"
     ],
     "key": {
       "F": {
@@ -17,6 +17,9 @@
       },
       "C": {
         "item": "minecraft:minecart"
+      },
+      "I": {
+        "item": "minecraft:copper_ingot"
       }
     },
     "result": {

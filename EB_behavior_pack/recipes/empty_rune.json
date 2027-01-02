@@ -9,15 +9,12 @@
     ],
     "pattern": [
       "FFF",
-      "FSF",
+      "FFF",
       "FFF"
     ],
     "key": {
       "F": {
         "item": "enormousbedrock:morganite_fragment"
-      },
-      "S": {
-        "item": "minecraft:soul_sand"
       }
     },
     "result": {
@@ -27,9 +24,6 @@
     "unlock": [
       {
         "item": "enormousbedrock:morganite_fragment"
-      },
-      {
-        "item": "minecraft:soul_sand"
       }
     ]
   }

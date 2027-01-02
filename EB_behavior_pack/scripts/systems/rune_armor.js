@@ -93,7 +93,7 @@ world.afterEvents.playerLeave.subscribe(({playerId}) => { pending.delete(playerI
 world.afterEvents.entityDie.subscribe(({deadEntity:p}) => {
     const record = pending.get(p.id);
     pending.delete(p.id);
-    if (record && p.isValid && system.currentTick - record.tick <= 1)
+    if (record && record.dimension!=="enormousbedrock:blood_moon" && p.isValid && system.currentTick - record.tick <= 1)
         p.setDynamicProperty(deathKey, JSON.stringify(record));
 });
 world.afterEvents.playerSpawn.subscribe(({player}) => {

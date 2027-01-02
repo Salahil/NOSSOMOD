@@ -8,16 +8,19 @@
       "crafting_table"
     ],
     "pattern": [
-      " D ",
-      " E ",
-      " D "
+      "DCD",
+      "DSD",
+      "DCD"
     ],
     "key": {
-      "D": {
-        "item": "minecraft:polished_deepslate"
+      "C": {
+        "item": "minecraft:sculk_catalyst"
       },
-      "E": {
-        "item": "minecraft:echo_shard"
+      "S": {
+        "item": "minecraft:sculk"
+      },
+      "D": {
+        "item": "minecraft:deepslate_bricks"
       }
     },
     "result": {
@@ -26,7 +29,7 @@
     },
     "unlock": [
       {
-        "item": "minecraft:echo_shard"
+        "item": "minecraft:sculk_catalyst"
       }
     ]
   }

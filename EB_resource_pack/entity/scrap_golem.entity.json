@@ -32,7 +32,8 @@
           {
             "exhaust": "q.is_alive && !q.is_in_ui && q.distance_from_camera < 24.0"
           }
-        ]
+        ],
+        "scale": "0.7742"
       },
       "render_controllers": [
         "controller.render.eb_scrap_golem"
@@ -42,7 +43,7 @@
         "overlay_color": "#A7B99B"
       },
       "particle_effects": {
-        "exhaust": "minecraft:basic_smoke_particle"
+        "exhaust": "enormousbedrock:scrap_smoke"
       }
     }
   }

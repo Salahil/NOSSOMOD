@@ -1,6 +1,7 @@
 {
   "format_version": "1.21.120",
   "minecraft:local_light_settings": {
+    "enormousbedrock:moth_glow": { "light_type": "static_light", "light_color": "#FF1026" },
     "enormousbedrock:smokeless_campfire": {
       "light_type": "static_light",
       "light_color": "#FF872D"

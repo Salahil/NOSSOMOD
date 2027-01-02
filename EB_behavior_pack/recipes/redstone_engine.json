@@ -8,27 +8,27 @@
       "crafting_table"
     ],
     "pattern": [
-      " F ",
-      "RPR",
-      "CCC"
+      " R ",
+      "GPG",
+      "SSS"
     ],
     "key": {
-      "F": {
-        "item": "minecraft:iron_ingot"
-      },
       "R": {
-        "item": "minecraft:redstone"
+        "item": "minecraft:redstone_block"
       },
       "P": {
         "item": "minecraft:repeater"
       },
-      "C": {
-        "item": "minecraft:cobblestone"
+      "S": {
+        "item": "minecraft:smooth_stone"
+      },
+      "G": {
+        "item": "minecraft:gold_ingot"
       }
     },
     "unlock": [
       {
-        "item": "minecraft:iron_ingot"
+        "item": "minecraft:redstone_block"
       }
     ],
     "result": {

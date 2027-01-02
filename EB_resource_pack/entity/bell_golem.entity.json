@@ -1,0 +1,43 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "enormousbedrock:bell_golem",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/bell_golem"
+      },
+      "geometry": {
+        "default": "geometry.eb_bell_golem",
+        "far": "geometry.eb_bell_golem.longe"
+      },
+      "animations": {
+        "parado": "animation.eb_bell_golem.parado",
+        "andar": "animation.eb_bell_golem.andar",
+        "tocar": "animation.eb_bell_golem.tocar",
+        "alerta": "animation.eb_bell_golem.alerta",
+        "saudar": "animation.eb_bell_golem.saudar"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "parado": "q.modified_move_speed < 0.05"
+          },
+          {
+            "andar": "q.modified_move_speed >= 0.05"
+          }
+        ],
+        "scale": "1.3223"
+      },
+      "render_controllers": [
+        "controller.render.eb_bell_golem"
+      ],
+      "spawn_egg": {
+        "base_color": "#795034",
+        "overlay_color": "#FFC638"
+      }
+    }
+  }
+}

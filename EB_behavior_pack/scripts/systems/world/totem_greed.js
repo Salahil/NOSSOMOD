@@ -162,7 +162,7 @@ function collect(player,dimension,location,state,attempt=0) {
     watchArrival(e);
 }
 world.afterEvents.entityDie.subscribe(({deadEntity})=>{
-    if (deadEntity.typeId!=="minecraft:player") return;
+    if (deadEntity.typeId!=="minecraft:player" || deadEntity.dimension?.id==="enormousbedrock:blood_moon") return;
     const state=snapshots.get(deadEntity.id);
     snapshots.delete(deadEntity.id);
     if (!state || state.tick+2<system.currentTick || world.gameRules.keepInventory) return;

@@ -81,6 +81,7 @@ export function fixture() {
   class ModalFormData extends ActionFormData {
     fields=[];
     textField(...args){this.fields.push(args);return this;}
+    slider(...args){this.fields.push(args);return this;}
     dropdown(...args){this.fields.push(args);return this;}
     toggle(...args){this.fields.push(args);return this;}
     submitButton(text){this.submit=render(text);return this;}
@@ -101,8 +102,8 @@ export async function load(entry, {linkOnly=false}={}) {
   const worldProps=new Map();
   const world={gameRules:{doTileDrops:true},
     getDynamicPropertyIds:()=>[...worldProps.keys()], getDynamicProperty:k=>worldProps.get(k), setDynamicProperty:(k,v)=>worldProps.set(k,v),
-    beforeEvents:signals('before.', 'playerInteractWithBlock playerInteractWithEntity playerBreakBlock entityHurt'),
-    afterEvents:signals('', 'blockContainerOpened blockContainerClosed entityHealthChanged entityDie entityHitEntity entityHurt playerPlaceBlock playerBreakBlock pistonActivate playerInteractWithBlock blockExplode playerSpawn playerButtonInput playerLeave playerDimensionChange playerInventoryItemChange entityLoad itemStartUse itemCompleteUse entitySpawn projectileHitBlock projectileHitEntity'),
+    beforeEvents:signals('before.', 'itemUse playerInteractWithBlock playerInteractWithEntity playerBreakBlock entityHurt'),
+    afterEvents:signals('', 'itemUse weatherChange worldLoad blockContainerOpened blockContainerClosed entityHealthChanged entityDie entityHitEntity entityHurt playerPlaceBlock playerBreakBlock pistonActivate playerInteractWithBlock blockExplode playerSpawn playerButtonInput playerLeave playerDimensionChange playerInventoryItemChange entityLoad itemStartUse itemCompleteUse entitySpawn projectileHitBlock projectileHitEntity'),
     getPlayers:()=>[f.player], getDimension:()=>f.dim
   };
   const system={beforeEvents:signals("system.","startup"),currentTick:0,run:fn=>queue.push([fn,1]),runTimeout:(fn,t)=>queue.push([fn,t]),
@@ -114,7 +115,13 @@ export async function load(entry, {linkOnly=false}={}) {
       for(const [k,v] of Object.entries(values)) this.setExport(k,v);
     },{context,identifier:name}));
   }
-  inject('@minecraft/server',{system,world,LiquidType:{Water:'Water'},CommandPermissionLevel:{Any:0,GameDirectors:1},CustomCommandStatus:{Success:0,Failure:1},BlockVolume:class {},BlockPermutation:{resolve:(id,states={})=>({type:{id},getAllStates:()=>({...states})})},MolangVariableMap:class {setColorRGB(k,v){this.color=v;}setVector3(k,v){this[k]=v;}setFloat(k,v){this[k]=v;}},EntityDamageCause:{lava:"lava",fire:"fire",override:"override",entityAttack:"entityAttack",entityExplosion:"entityExplosion"},ItemStack:f.ItemStack,ItemLockMode:{slot:"slot"},InputButton:{Jump:"Jump",Sneak:"Sneak"},ButtonState:{Pressed:"Pressed"},GameMode:{Spectator:"Spectator",Adventure:"Adventure",Survival:"Survival",Creative:"Creative"},EquipmentSlot:Object.fromEntries(['Mainhand','Offhand','Feet','Head','Chest','Legs'].map(k=>[k,k]))});
+  f.weather=[];
+  f.dim.setWeather=v=>f.weather.push(v);
+  inject('@minecraft/server',{system,world,WeatherType:{Clear:'Clear',Rain:'Rain',Thunder:'Thunder'},BlockTypes:{getAll:()=>[]},StructureSaveMode:{Memory:'Memory',World:'World'},LiquidType:{Water:'Water'},CommandPermissionLevel:{Any:0,GameDirectors:1},CustomCommandStatus:{Success:0,Failure:1},CustomCommandParamType:{Float:"Float",Integer:"Integer"},BlockVolume:class {constructor(from,to){this.from=from;this.to=to;}},BlockPermutation:{resolve:(id,states={})=>({type:{id},getAllStates:()=>({...states})})},MolangVariableMap:class {setColorRGB(k,v){this.color=v;}setVector3(k,v){this[k]=v;}setFloat(k,v){this[k]=v;}},EntityDamageCause:{sonicBoom:"sonicBoom",lava:"lava",fire:"fire",override:"override",entityAttack:"entityAttack",entityExplosion:"entityExplosion"},EnchantmentTypes:{get:id=>({id,maxLevel:id==="protection"?4:5})},ItemStack:f.ItemStack,ItemLockMode:{slot:"slot"},InputButton:{Jump:"Jump",Sneak:"Sneak"},ButtonState:{Pressed:"Pressed"},GameMode:{Spectator:"Spectator",Adventure:"Adventure",Survival:"Survival",Creative:"Creative"},EquipmentSlot:Object.fromEntries(['Mainhand','Offhand','Feet','Head','Chest','Legs'].map(k=>[k,k]))});
+  f.dim.getBiome=()=>({id:'minecraft:plains'});
+  f.colors=[];
+  const graphics=new Proxy({},{get:(_,k)=>value=>f.colors.push([k,value])});
+  inject('@minecraft/server-graphics',{getPlayerLighting:()=>graphics,getPlayerAtmospherics:()=>graphics});
   inject('@minecraft/server-ui',{ActionFormData:f.ActionFormData,ModalFormData:f.ModalFormData,FormCancelationReason:{UserClosed:"UserClosed",UserBusy:"UserBusy"}});
   function source(id){
     if(!modules.has(id)) modules.set(id,new vm.SourceTextModule(readFileSync(id,'utf8'),{context,identifier:id}));

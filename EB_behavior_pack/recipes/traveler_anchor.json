@@ -8,19 +8,19 @@
       "crafting_table"
     ],
     "pattern": [
-      " D ",
+      "IDI",
       "DPD",
-      "DCD"
+      "IDI"
     ],
     "key": {
-      "D": {
-        "item": "minecraft:polished_deepslate"
-      },
       "P": {
         "item": "minecraft:ender_pearl"
       },
-      "C": {
-        "item": "minecraft:sculk_catalyst"
+      "I": {
+        "item": "minecraft:iron_block"
+      },
+      "D": {
+        "item": "minecraft:deepslate_bricks"
       }
     },
     "result": {

@@ -1,0 +1,47 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "enormousbedrock:anvil_king",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/anvil_king",
+        "rage": "textures/entity/anvil_king_rage"
+      },
+      "geometry": {
+        "default": "geometry.eb_anvil_king",
+        "far": "geometry.eb_anvil_king.longe"
+      },
+      "animations": {
+        "parado": "animation.eb_anvil_king.parado",
+        "andar": "animation.eb_anvil_king.andar",
+        "martelada": "animation.eb_anvil_king.martelada",
+        "atrair": "animation.eb_anvil_king.atrair",
+        "crescer": "animation.eb_anvil_king.crescer",
+        "morte": "animation.eb_anvil_king.morte"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "parado": "q.is_alive && q.modified_move_speed < 0.05"
+          },
+          {
+            "andar": "q.is_alive && q.modified_move_speed >= 0.05"
+          },
+          {
+            "morte": "!q.is_alive"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.eb_anvil_king"
+      ],
+      "spawn_egg": {
+        "base_color": "#48484E",
+        "overlay_color": "#CC3228"
+      }
+    }
+  }
+}

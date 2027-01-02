@@ -24,6 +24,19 @@
           ],
           "default": 0,
           "client_sync": true
+        },
+        "enormousbedrock:rust": {
+          "type": "int",
+          "range": [
+            0,
+            4
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "enormousbedrock:waxed": {
+          "type": "bool",
+          "default": false
         }
       }
     },

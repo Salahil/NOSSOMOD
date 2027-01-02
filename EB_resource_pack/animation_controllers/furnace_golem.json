@@ -1,0 +1,73 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.eb_furnace_golem": {
+      "initial_state": "initial",
+      "states": {
+        "initial": {
+          "transitions": [
+            {
+              "flight": "q.property('enormousbedrock:lit')"
+            },
+            {
+              "cold": "1.0"
+            }
+          ]
+        },
+        "flight": {
+          "animations": [
+            {
+              "parado": "q.ground_speed < 0.1"
+            },
+            {
+              "andar": "q.ground_speed >= 0.1"
+            }
+          ],
+          "transitions": [
+            {
+              "cooling": "!q.property('enormousbedrock:lit')"
+            }
+          ]
+        },
+        "cooling": {
+          "animations": [
+            "pousado",
+            "apagar"
+          ],
+          "transitions": [
+            {
+              "start": "q.property('enormousbedrock:lit')"
+            },
+            {
+              "cold": "q.any_animation_finished"
+            }
+          ]
+        },
+        "cold": {
+          "animations": [
+            "pousado"
+          ],
+          "transitions": [
+            {
+              "start": "q.property('enormousbedrock:lit')"
+            }
+          ]
+        },
+        "start": {
+          "animations": [
+            "parado",
+            "abastecer"
+          ],
+          "transitions": [
+            {
+              "cooling": "!q.property('enormousbedrock:lit')"
+            },
+            {
+              "flight": "q.any_animation_finished"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

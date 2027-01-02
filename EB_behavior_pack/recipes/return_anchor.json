@@ -8,19 +8,19 @@
       "crafting_table"
     ],
     "pattern": [
-      " D ",
+      "DED",
       "DPD",
-      "DSD"
+      "DED"
     ],
     "key": {
-      "D": {
-        "item": "minecraft:polished_deepslate"
-      },
       "P": {
         "item": "minecraft:ender_pearl"
       },
-      "S": {
-        "item": "minecraft:sculk_shrieker"
+      "E": {
+        "item": "minecraft:emerald_block"
+      },
+      "D": {
+        "item": "minecraft:deepslate_bricks"
       }
     },
     "result": {

@@ -1,3 +1,4 @@
+import { stages, oil, salt, verdigris, waxParticles } from "../../lib/copper.js";
 import { BlockPermutation, EntityDamageCause, GameMode, ItemStack, system, world } from "@minecraft/server";
 import { safeGetBlock } from "../../lib/blocks.js";
 
@@ -30,15 +31,11 @@ world.afterEvents.entitySpawn.subscribe(({entity}) => {
     catch (error) { drop.remove(); throw error; }
 });
 
-const oil = "enormousbedrock:oil";
 
 export function oilTarget(id) {
     if (id === "minecraft:campfire") return "enormousbedrock:smokeless_campfire";
     if (id === "minecraft:soul_campfire") return "enormousbedrock:smokeless_soul_campfire";
-    if (id === "minecraft:copper_block") return "minecraft:waxed_copper";
-    if (!id.startsWith("minecraft:") || !id.includes("copper") || id.startsWith("minecraft:waxed_")) return;
-    if (id.endsWith("_ore") || id === "minecraft:raw_copper_block" || id === "minecraft:copper_torch") return;
-    return id.replace("minecraft:", "minecraft:waxed_");
+    return stages.get(id)?.wax;
 }
 
 function prepare(block, target) {
@@ -55,15 +52,35 @@ function prepare(block, target) {
     if (target.endsWith("_chest") && (!inventory || inventory.size !== 27)) return;
     if (fire && (states.extinguished || block.isWaterlogged)) return;
     return blocks.map(part => ({
-        part, before:part.permutation,
+        part, before:part.permutation, water:part.isWaterlogged,
         after:BlockPermutation.resolve(target,fire ?
             {"minecraft:cardinal_direction":states["minecraft:cardinal_direction"]} :
             part.permutation.getAllStates())
     }));
 }
 
-world.beforeEvents.playerInteractWithBlock.subscribe(event => {
-    const itemId = event.itemStack?.typeId;
+// O uso do item também cobre blocos sem ação vanilla (barras, lajes, escadas).
+system.beforeEvents.startup.subscribe(({itemComponentRegistry})=>{
+    itemComponentRegistry.registerCustomComponent("enormousbedrock:copper_treatment",{
+        onUseOn({block,source,itemStack,usedOnBlockPermutation}){
+            if(source.typeId!=="minecraft:player" || usedOnBlockPermutation.type.id!==block.typeId) return;
+            interact({block,player:source,itemStack,isFirstEvent:true,cancel:false});
+        }
+    });
+});
+// O óleo também pode iniciar o uso como bebida sem acionar a interação do bloco.
+world.beforeEvents.itemUse.subscribe(event=>{
+    const {source:player,itemStack}=event;
+    if(event.cancel || ![oil,salt].includes(itemStack.typeId)) return;
+    const block=player.getBlockFromViewDirection({maxDistance:player.getGameMode()===GameMode.Creative?5:4.5,
+        includePassableBlocks:true})?.block;
+    if(!block || !stages.has(block.typeId)) return;
+    event.cancel=true;
+    interact({block,player,itemStack,isFirstEvent:true,cancel:false});
+});
+world.beforeEvents.playerInteractWithBlock.subscribe(interact);
+function interact(event) {
+    const itemId = (event.itemStack??event.player.getComponent("minecraft:equippable")?.getEquipment("Mainhand"))?.typeId;
     if (event.cancel || !itemId) return;
     const {block,player} = event;
     const {dimension,location:{x,y,z},typeId} = block;
@@ -73,11 +90,11 @@ world.beforeEvents.playerInteractWithBlock.subscribe(event => {
         if (!ignite && !itemId.endsWith("_shovel")) return;
         event.cancel = true;
         if (ignite !== typeId.endsWith("_off")) return;
-    } else if (itemId !== oil) return;
-    const target = toggle ?? oilTarget(typeId);
+    } else if (itemId !== oil && itemId !== salt) return;
+    const target = toggle ?? (itemId===salt ? stages.get(typeId)?.next : oilTarget(typeId));
     if (!target) return;
     event.cancel = true;
-    if (!event.isFirstEvent) return;
+    if (event.isFirstEvent===false) return;
     const slot = player.selectedSlotIndex;
     system.run(() => {
         if (!player.isValid || player.dimension.id !== dimension.id || player.selectedSlotIndex !== slot) return;
@@ -88,7 +105,7 @@ world.beforeEvents.playerInteractWithBlock.subscribe(event => {
         const held = bag?.getItem(slot);
         if (live?.typeId !== typeId || held?.typeId !== itemId) return;
         const changes = toggle ? [{
-            part:live, before:live.permutation,
+            part:live, before:live.permutation, water:live.isWaterlogged,
             after:BlockPermutation.resolve(target,live.permutation.getAllStates())
         }] : prepare(live,target);
         if (!changes) return;
@@ -97,6 +114,7 @@ world.beforeEvents.playerInteractWithBlock.subscribe(event => {
             for (const change of changes) {
                 change.part.setPermutation(change.after);
                 done.push(change);
+                if (change.water && !change.part.isWaterlogged) change.part.setWaterlogged(true);
             }
             if (mode === GameMode.Survival && toggle) {
                 const durability = held.getComponent("minecraft:durability");
@@ -116,9 +134,14 @@ world.beforeEvents.playerInteractWithBlock.subscribe(event => {
             for (const {part,before} of done.reverse()) part.setPermutation(before);
             throw error;
         }
+        if(itemId===salt){
+            verdigris(dimension,{x:x+.5,y,z:z+.5});
+            return;
+        }
+        if(itemId===oil && !target.endsWith("campfire")) waxParticles(dimension,{x:x+.5,y,z:z+.5});
         dimension.playSound(toggle ? "use.wood" : "copper.wax.on",live.center());
     });
-});
+}
 
 world.afterEvents.itemCompleteUse.subscribe(({source,itemStack}) => {
     if (itemStack.typeId !== oil) return;

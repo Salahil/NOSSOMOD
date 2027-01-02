@@ -1,0 +1,65 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "enormousbedrock:lodestone_golem",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/lodestone_golem"
+      },
+      "geometry": {
+        "default": "geometry.eb_lodestone_golem",
+        "far": "geometry.eb_lodestone_golem.longe"
+      },
+      "animations": {
+        "parado": "animation.eb_lodestone_golem.parado",
+        "heroi": "animation.eb_lodestone_golem.heroi",
+        "campeao": "animation.eb_lodestone_golem.campeao",
+        "reverencia": "animation.eb_lodestone_golem.reverencia",
+        "apontar": "animation.eb_lodestone_golem.apontar",
+        "pensador": "animation.eb_lodestone_golem.pensador",
+        "bailarina": "animation.eb_lodestone_golem.bailarina",
+        "continencia": "animation.eb_lodestone_golem.continencia",
+        "receber": "animation.eb_lodestone_golem.receber",
+        "carregar": "animation.eb_lodestone_golem.carregar"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "parado": "q.property('enormousbedrock:pose') == 0"
+          },
+          {
+            "heroi": "q.property('enormousbedrock:pose') == 1"
+          },
+          {
+            "campeao": "q.property('enormousbedrock:pose') == 2"
+          },
+          {
+            "reverencia": "q.property('enormousbedrock:pose') == 3"
+          },
+          {
+            "apontar": "q.property('enormousbedrock:pose') == 4"
+          },
+          {
+            "pensador": "q.property('enormousbedrock:pose') == 5"
+          },
+          {
+            "bailarina": "q.property('enormousbedrock:pose') == 6"
+          },
+          {
+            "continencia": "q.property('enormousbedrock:pose') == 7"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.eb_lodestone_golem"
+      ],
+      "spawn_egg": {
+        "base_color": "#656976",
+        "overlay_color": "#59E2EB"
+      }
+    }
+  }
+}

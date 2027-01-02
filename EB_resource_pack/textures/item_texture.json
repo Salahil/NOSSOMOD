@@ -2,6 +2,11 @@
   "resource_pack_name": "enormousbedrock",
   "texture_name": "atlas.items",
   "texture_data": {
+    "enormousbedrock:redstone_engine": { "textures": "textures/blocks/redstone_engine_front" },
+    "enormousbedrock:fish_rod": { "textures": "textures/items/fish_rod" },
+    "enormousbedrock:machine_heart": { "textures": "textures/items/machine_heart" },
+    "enormousbedrock:wailing_heart": { "textures": "textures/items/wailing_heart" },
+    "enormousbedrock:nightmare_totem": { "textures": "textures/items/nightmare_totem" },
     "enormousbedrock:jackhammer": { "textures": "textures/items/jackhammer" },
     "alcohol": { "textures": "textures/items/alcohol" },
     "molotov": { "textures": "textures/items/molotov" },

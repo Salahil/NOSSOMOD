@@ -217,7 +217,14 @@ function celebrate(dimension, location) {
 }
 
 function capture(player, target) {
-    if (!target?.isValid || target.typeId === "enormousbedrock:copper_storage" || target.typeId === "enormousbedrock:copper_hopper_minecart" || target.typeId === "minecraft:player" || target.typeId === "minecraft:item") return;
+    if (!target?.isValid || target.typeId === "enormousbedrock:lodestone_golem" || target.typeId === "enormousbedrock:copper_storage" || target.typeId === "enormousbedrock:copper_hopper_minecart" || target.typeId === "minecraft:player" || target.typeId === "minecraft:item") return;
+    if (target.typeId === "enormousbedrock:chest_golem") {
+        const bag=target.getComponent("minecraft:inventory")?.container;
+        if(!bag || bag.emptySlotsCount!==bag.size){
+            player.onScreenDisplay.setActionBar({translate:"eb.capture_blocked"});
+            return;
+        }
+    }
     if (target.typeId === "enormousbedrock:ancient_copper_soldier" ||
         target.getDynamicProperty?.("eb:grave_owner") ||
         (target.typeId==="enormousbedrock:gravestone_golem" && target.getDynamicProperty?.("eb:grave_ended")!==undefined)) {

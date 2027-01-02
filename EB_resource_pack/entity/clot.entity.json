@@ -1,0 +1,43 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "enormousbedrock:clot",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/clot"
+      },
+      "geometry": {
+        "default": "geometry.eb_clot",
+        "far": "geometry.eb_clot.longe"
+      },
+      "animations": {
+        "parado": "animation.eb_clot.parado",
+        "andar": "animation.eb_clot.andar",
+        "pulsar": "animation.eb_clot.pulsar",
+        "pingar": "animation.eb_clot.pingar",
+        "cuspir_longe": "animation.eb_clot.cuspir_longe",
+        "morte": "animation.eb_clot.morte"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "parado": "q.modified_move_speed < 0.05"
+          },
+          {
+            "andar": "q.modified_move_speed >= 0.05"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.eb_clot"
+      ],
+      "spawn_egg": {
+        "base_color": "#550619",
+        "overlay_color": "#EC455A"
+      }
+    }
+  }
+}

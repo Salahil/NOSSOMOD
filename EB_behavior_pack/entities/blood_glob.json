@@ -1,0 +1,48 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "enormousbedrock:blood_glob",
+      "is_spawnable": false,
+      "is_summonable": true,
+      "spawn_category": "misc"
+    },
+    "components": {
+      "minecraft:collision_box": {
+        "width": 0.24,
+        "height": 0.24
+      },
+      "minecraft:physics": {},
+      "minecraft:projectile": {
+        "gravity": 0.005,
+        "inertia": 1,
+        "power": 1,
+        "on_hit": {
+          "remove_on_hit": {}
+        }
+      },
+      "minecraft:timer": {
+        "time": 4,
+        "looping": false,
+        "time_down_event": {
+          "event": "eb:expire",
+          "target": "self"
+        }
+      }
+    },
+    "component_groups": {
+      "eb:gone": {
+        "minecraft:instant_despawn": {}
+      }
+    },
+    "events": {
+      "eb:expire": {
+        "add": {
+          "component_groups": [
+            "eb:gone"
+          ]
+        }
+      }
+    }
+  }
+}

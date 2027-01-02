@@ -1,0 +1,109 @@
+{
+  "format_version": "1.26.10",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "enormousbedrock:wendigo",
+      "is_spawnable": true,
+      "is_summonable": true,
+      "properties": {
+        "enormousbedrock:alert": {
+          "type": "bool",
+          "client_sync": true,
+          "default": false
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "eb_moon",
+          "wendigo",
+          "mob"
+        ]
+      },
+      "minecraft:health": {
+        "value": 1200,
+        "max": 1200
+      },
+      "minecraft:physics": {
+        "has_gravity": false,
+        "has_collision": true
+      },
+      "minecraft:persistent": {},
+      "minecraft:collision_box": {
+        "width": 1.55,
+        "height": 4.5
+      },
+      "minecraft:fire_immune": {},
+      "minecraft:knockback_resistance": {
+        "value": 1
+      },
+      "minecraft:jump.static": {},
+      "minecraft:can_climb": {},
+      "minecraft:movement": {
+        "value": 0.45
+      },
+      "minecraft:movement.basic": {}
+    },
+    "component_groups": {
+      "enormousbedrock:free_hunter": {
+        "minecraft:physics": {
+          "has_gravity": true,
+          "has_collision": true
+        },
+        "minecraft:movement": {
+          "value": 0.31
+        },
+        "minecraft:navigation.walk": {
+          "can_path_over_water": true,
+          "avoid_water": true
+        },
+        "minecraft:variable_max_auto_step": {
+          "base_value": 1.0625,
+          "controlled_value": 1.0625,
+          "jump_prevented_value": 1.0625
+        },
+        "minecraft:attack": {
+          "damage": 9
+        },
+        "minecraft:follow_range": {
+          "value": 40
+        },
+        "minecraft:behavior.float": {
+          "priority": 0
+        },
+        "minecraft:behavior.random_stroll": {
+          "priority": 6,
+          "speed_multiplier": 0.65
+        },
+        "minecraft:loot": {
+          "table": "loot_tables/entities/eb_wendigo.json"
+        }
+      },
+      "enormousbedrock:storm": {
+        "minecraft:attack": {
+          "damage": 10
+        },
+        "minecraft:movement": {
+          "value": 0.32
+        }
+      }
+    },
+    "events": {
+      "enormousbedrock:free_hunter": {
+        "add": {
+          "component_groups": [
+            "enormousbedrock:free_hunter"
+          ]
+        }
+      },
+      "enormousbedrock:storm": {
+        "add": {
+          "component_groups": [
+            "enormousbedrock:storm"
+          ]
+        }
+      }
+    }
+  }
+}

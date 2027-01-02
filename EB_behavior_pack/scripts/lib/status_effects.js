@@ -1,3 +1,4 @@
+import {noticeVisible} from "./notice.js";
 import { graveCards } from "./graves.js";
 import { ActionFormData, FormCancelationReason } from "@minecraft/server-ui";
 import { system, world, InputButton, ButtonState, CommandPermissionLevel, CustomCommandStatus } from "@minecraft/server";
@@ -75,7 +76,7 @@ system.runInterval(() => {
     if (![...definitions.values()].some(def=>def.actionBar && def.states.size)) return;
     for (const player of world.getPlayers()) {
         const rawtext = hudStatuses(player);
-        if (rawtext.length) player.onScreenDisplay.setActionBar({rawtext});
+        if (rawtext.length && !noticeVisible()) player.onScreenDisplay.setActionBar({rawtext});
     }
 },10);
 

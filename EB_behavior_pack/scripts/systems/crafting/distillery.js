@@ -1,3 +1,4 @@
+import { oil, wax, rust, copperMobs, verdigris, waxParticles } from "../../lib/copper.js";
 import { paintFlame, indicators } from "../../lib/machine_flame.js";
 import { LiquidType, ItemStack, system, world } from "@minecraft/server";
 import { safeGetBlock } from "../../lib/blocks.js";
@@ -82,22 +83,35 @@ system.beforeEvents.startup.subscribe(({blockComponentRegistry})=>{
     blockComponentRegistry.registerCustomComponent("enormousbedrock:distillery",{onTick:distill,onBreak:({block})=>{cycles.delete(key(block));}});
 });
 
-export function canOxidize(entity) {
-    return entity.typeId==="minecraft:copper_golem" && !entity.getProperty("minecraft:is_waxed") &&
-        ["unoxidized","exposed","weathered"].includes(entity.getProperty("minecraft:oxidation_level"));
+function treatment(e,id){
+    if(id!==oil && id!==salt) return false;
+    if(e.typeId==="minecraft:copper_golem") return !e.getProperty("minecraft:is_waxed") &&
+        (id===oil || ["unoxidized","exposed","weathered"].includes(e.getProperty("minecraft:oxidation_level")));
+    const max=copperMobs.get(e.typeId);
+    return max && !e.getProperty(wax) && (id===oil || e.getProperty(rust)<max);
 }
+export const canOxidize=e=>treatment(e,salt);
 world.beforeEvents.playerInteractWithEntity.subscribe(event=>{
     const {player,target,itemStack}=event;
-    if(event.cancel || itemStack?.typeId!==salt || !canOxidize(target)) return;
+    const id=itemStack?.typeId;
+    if(event.cancel || !treatment(target,id)) return;
     event.cancel=true;
     const slot=player.selectedSlotIndex;
     system.run(()=>{
-        if(!player.isValid || !target.isValid || !canOxidize(target) || player.selectedSlotIndex!==slot) return;
+        if(!player.isValid || !target.isValid || !treatment(target,id) || player.selectedSlotIndex!==slot) return;
         const bag=player.getComponent("minecraft:inventory")?.container;
         const stack=bag?.getItem(slot);
-        if(stack?.typeId!==salt) return;
-        target.triggerEvent("minecraft:oxidize_copper");
+        if(stack?.typeId!==id) return;
+        if(target.typeId==="minecraft:copper_golem")
+            target.triggerEvent(id===oil?"minecraft:wax_on":"minecraft:oxidize_copper");
+        else if(id===oil) target.setProperty(wax,true);
+        else target.setProperty(rust,Number(target.getProperty(rust))+1);
         if(!isCreative(player)) bag.setItem(slot,consume(stack));
+        if(id===salt) verdigris(target.dimension,target.location,target.typeId.includes("soldier")?4:1);
+        else {
+            waxParticles(target.dimension,target.location,target.typeId.includes("soldier")?4:1);
+            target.dimension.playSound("copper.wax.on",target.location);
+        }
     });
 });
 

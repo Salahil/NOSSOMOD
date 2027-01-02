@@ -1526,7 +1526,7 @@
     },
     "animation.eb_scrap_golem.exhaust": {
       "loop": true,
-      "animation_length": 2.4,
+      "animation_length": 1.5,
       "particle_effects": {
         "0.45": {
           "effect": "exhaust",

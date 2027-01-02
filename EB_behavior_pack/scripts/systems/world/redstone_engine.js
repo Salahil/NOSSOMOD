@@ -29,8 +29,8 @@ function poweredInput(input, facing) {
     }
 }
 
-// Cada fase dura dois ticks. A lâmpada Bedrock leva seis para apagar.
-const sequence = {idle:"high", high:"low", low:"low2", low2:"low3", low3:"low4", low4:"high"};
+// O próprio bloco agenda a pausa de oito ticks. Fases low2..4 de saves antigos
+// entram no ciclo novo na primeira leitura, sem regravar estados intermediários.
 
 function tick({block}) {
     const perm = block.permutation;
@@ -40,7 +40,7 @@ function tick({block}) {
     const input = safeGetBlock(block.dimension,x+dx,y,z+dz);
     const powered = poweredInput(input,facing);
     const state = perm.getState(phase);
-    const next = powered ? sequence[state] : "idle";
+    const next = powered ? (state === "high" ? "low" : "high") : "idle";
     if (state !== next) block.setPermutation(perm.withState(phase,next));
 }
 

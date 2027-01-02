@@ -4,7 +4,7 @@ import { CONFIG } from "../config.js";
 import { equipped, gearType, hasRune } from "../lib/rune_rules.js";
 import { weaken, weakened, family, living, status, wear, bonusDrop } from "../lib/rune_actions.js";
 import { consumeMana, reserveDefense } from "./mana.js";
-import { blockCategory, isCreative } from "../lib/durability.js";
+import { ideal, isCreative } from "../lib/durability.js";
 import { weaponFor, markImpact } from "./rune_projectiles.js";
 
 const R = CONFIG.runes, B = CONFIG.runeBalance;
@@ -73,17 +73,6 @@ world.afterEvents.entityDie.subscribe(({ deadEntity, damageSource }) => {
         bonusDrop(deadEntity.dimension, deadEntity.location);
     }
 });
-
-function ideal(block, kind) {
-    const id = block.type.id;
-    if (block.hasTag?.("minecraft:is_" + kind + "_item_destructible")) return true;
-    const category = blockCategory(id);
-    if (kind === "pickaxe") return category === "stone" || /:(stone|deepslate|basalt|blackstone|end_stone|bricks|iron_bars|copper_block)$/.test(id);
-    if (kind === "hoe") return category === "plant" || /:(hay_block|sponge|wet_sponge|sculk.*|.*wart_block|shroomlight|target)$/.test(id);
-    if (kind === "axe") return category === "wood";
-    if (kind === "shovel") return category === "dirt" || category === "sand";
-    return (kind === "sword" || kind === "shears") && (id === "minecraft:web" || category === "plant");
-}
 
 // Inscrito após o desgaste normal. Use o item anterior inclusive no último uso.
 world.afterEvents.playerBreakBlock.subscribe(({player, block, brokenBlockPermutation: old, itemStackBeforeBreak: tool}) => {

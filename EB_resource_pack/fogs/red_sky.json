@@ -1,0 +1,22 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:fog_settings": {
+    "description": {
+      "identifier": "enormousbedrock:red_sky"
+    },
+    "distance": {
+      "air": {
+        "fog_start": 16,
+        "fog_end": 67,
+        "fog_color": "#75091A",
+        "render_distance_type": "fixed"
+      },
+      "weather": {
+        "fog_start": 16,
+        "fog_end": 67,
+        "fog_color": "#75091A",
+        "render_distance_type": "fixed"
+      }
+    }
+  }
+}

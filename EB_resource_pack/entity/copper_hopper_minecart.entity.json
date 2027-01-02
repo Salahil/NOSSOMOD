@@ -9,7 +9,11 @@
       },
       "textures": {
         "default": "textures/entity/minecart",
-        "copper": "textures/blocks/copper_hopper"
+        "copper": "textures/blocks/copper_hopper",
+        "exposed": "textures/blocks/exposed_copper_hopper",
+        "tarnished": "textures/blocks/tarnished_copper_hopper",
+        "weathered": "textures/blocks/weathered_copper_hopper",
+        "oxidized": "textures/blocks/oxidized_copper_hopper"
       },
       "geometry": {
         "default": "geometry.minecart.v1.8",

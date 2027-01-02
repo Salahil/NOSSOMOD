@@ -1,0 +1,42 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "enormousbedrock:shadow_figure",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/shadow_figure"
+      },
+      "geometry": {
+        "default": "geometry.eb_shadow_figure",
+        "far": "geometry.eb_shadow_figure.longe"
+      },
+      "animations": {
+        "parado": "animation.eb_shadow_figure.parado",
+        "andar": "animation.eb_shadow_figure.andar",
+        "encarar": "animation.eb_shadow_figure.encarar",
+        "espiar": "animation.eb_shadow_figure.espiar",
+        "apontar": "animation.eb_shadow_figure.apontar",
+        "sorrir": "animation.eb_shadow_figure.sorrir",
+        "sumir": "animation.eb_shadow_figure.sumir",
+        "surgir": "animation.eb_shadow_figure.surgir",
+        "ocultar": "animation.eb_shadow_figure.ocultar"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "parado": "q.modified_move_speed < 0.05"
+          },
+          {
+            "andar": "q.modified_move_speed >= 0.05"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.eb_shadow_figure"
+      ]
+    }
+  }
+}

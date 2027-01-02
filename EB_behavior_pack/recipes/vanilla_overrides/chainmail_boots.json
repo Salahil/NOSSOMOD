@@ -1,5 +1,5 @@
 {
-  "format_version": "1.20.10",
+  "format_version": "1.26.10",
   "minecraft:recipe_shaped": {
     "description": {
       "identifier": "minecraft:chainmail_boots"
@@ -8,16 +8,12 @@
       "crafting_table"
     ],
     "pattern": [
-      "   ",
       "E E",
-      "F F"
+      "E E"
     ],
     "key": {
       "E": {
-        "item": "minecraft:chain"
-      },
-      "F": {
-        "item": "minecraft:rabbit_hide"
+        "item": "minecraft:iron_chain"
       }
     },
     "result": {
@@ -25,10 +21,7 @@
     },
     "unlock": [
       {
-        "item": "minecraft:chain"
-      },
-      {
-        "item": "minecraft:rabbit_hide"
+        "item": "minecraft:iron_chain"
       }
     ]
   }

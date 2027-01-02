@@ -4,6 +4,7 @@
     1,
     0
   ],
+  "enormousbedrock:moth_glow": { "sound": "glass" },
   "enormousbedrock:distillery": { "sound": "metal" },
   "enormousbedrock:redstone_engine": { "sound": "metal" },
   "enormousbedrock:wood_cutter": { "sound": "wood" },

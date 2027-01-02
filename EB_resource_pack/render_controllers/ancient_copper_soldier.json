@@ -18,7 +18,13 @@
       ],
       "textures": [
         "Texture.default"
-      ]
+      ],
+      "color": {
+        "r": "1.0 - q.property('enormousbedrock:rust') * 0.15",
+        "g": 1,
+        "b": 1,
+        "a": 1
+      }
     }
   }
 }

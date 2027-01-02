@@ -1,3 +1,4 @@
+param([switch]$MotorOnly)
 # Compile the supplied motor atlas and MERS maps and compile the supplied wood cutter sheet.
 $ErrorActionPreference = 'Stop'
 Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @"
@@ -44,38 +45,38 @@ public static class MachineTiles {
             strip.Save(Path.Combine(dir,"wood_cutter_spin.png"),ImageFormat.Png);
         }
     }
-    // Native 32 px tiles. Keep the contact, cooling fins and side lamps distinct.
-    // The four 1024px cells have transparent margins. Sample inside their stone frames.
+    // Same 31 x 31 source samples per pixel as Pixel32 with a 992 px crop.
     static void Motor(Bitmap src,string dir,int index,string face) {
-        const int n=128;
+        const int n=32;
         string stem=Path.Combine(dir,"redstone_engine_"+face);
         using(var tile=new Bitmap(n,n))
         using(var tga=new BinaryWriter(File.Create(stem+"_mers.tga"))) {
-            // Uncompressed BGRA, top-left origin, 8 alpha bits. A = subsurface.
             tga.Write(new byte[]{0,0,2,0,0,0,0,0,0,0,0,0,n,0,n,0,32,40});
-            int left=index*1024+116, top=index==3?114:106;
             for(int y=0;y<n;y++) for(int x=0;x<n;x++) {
-                int r=0,g=0,b=0;
-                for(int j=0;j<4;j++) for(int i=0;i<4;i++) {
-                    Color c=Solid(src.GetPixel(left+(8*x+2*i+1)*792/(8*n),
-                        top+(8*y+2*j+1)*(1024-2*top)/(8*n)));
-                    r+=c.R; g+=c.G; b+=c.B;
+                int r=0,g=0,b=0,count=0;
+                for(int j=0;j<31;j++) for(int i=0;i<31;i++){
+                    Color c=src.GetPixel(index*1024+16+x*31+i,20+y*31+j);
+                    if(c.A<128) continue;
+                    r+=c.R; g+=c.G; b+=c.B; count++;
                 }
-                r/=16; g/=16; b/=16;
+                if(count*2<961){tga.Write(new byte[]{97,0,191,0}); continue;}
+                r/=count; g/=count; b/=count;
+                bool lit=face=="on" && r>48 && r>g*2.5 && b<55;
+                if(lit){r=Math.Min(255,r+112); g+=22; b+=9;}
                 tile.SetPixel(x,y,Color.FromArgb(r,g,b));
-                // Include hot orange cores, leave brown stone and the dormant jewel dark.
-                int glow=face!="off" && r>g+38 && r>b+48 ? Math.Min(255,Math.Max(0,(r-70)*2)) : 0;
-                tga.Write(new byte[]{185,(byte)glow,0,0});
+                tga.Write(new byte[]{97,(byte)(lit?205:0),191,0});
             }
             tile.Save(stem+".png",ImageFormat.Png);
         }
     }
-    public static void Build(string src,string dir) {
-        using(var engine=new Bitmap(Path.Combine(src,"redstone engine new exemples.png"))) {
+    public static void Build(string src,string dir,bool motorOnly) {
+        using(var engine=new Bitmap(Path.Combine(src,"redstone engine new new new exemple.png"))) {
             if(engine.Width!=4096 || engine.Height!=1024)throw new InvalidDataException("motor");
             int index=0;
-            foreach(string face in new[]{"front","off","on","back"})Motor(engine,dir,index++,face);
+            foreach(string face in new[]{"front","back","side","top"})Motor(engine,dir,index++,face);
+            foreach(string face in new[]{"off","on"})Motor(engine,dir,0,face);
         }
+        if(motorOnly)return;
         using(var wood=new Bitmap(Path.Combine(src,"wood cutter exemples.png"))){
             if(wood.Width!=3456 || wood.Height!=1152)throw new InvalidDataException("wood");
             Face(wood,Path.Combine(dir,"wood_cutter_top"),129,129,895,895,64);
@@ -86,4 +87,4 @@ public static class MachineTiles {
 }
 "@
 [MachineTiles]::Build((Resolve-Path "$PSScriptRoot/../../material - imagens base").Path,
-                      (Resolve-Path "$PSScriptRoot/../EB_resource_pack/textures/blocks").Path)
+                      (Resolve-Path "$PSScriptRoot/../EB_resource_pack/textures/blocks").Path, $MotorOnly.IsPresent)

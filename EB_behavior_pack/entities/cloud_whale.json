@@ -1,0 +1,139 @@
+{
+  "format_version": "1.26.10",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "enormousbedrock:cloud_whale",
+      "is_spawnable": true,
+      "is_summonable": true,
+      "properties": {
+        "enormousbedrock:rain": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "enormousbedrock:bound": {
+          "type": "bool",
+          "default": false
+        },
+        "enormousbedrock:clear": {
+          "type": "bool",
+          "default": true
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "cloud_whale",
+          "animal",
+          "mob"
+        ]
+      },
+      "minecraft:health": {
+        "value": 80,
+        "max": 80
+      },
+      "minecraft:physics": {
+        "has_gravity": false,
+        "has_collision": true
+      },
+      "minecraft:persistent": {},
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "fall",
+            "deals_damage": "no"
+          }
+        ]
+      },
+      "minecraft:collision_box": {
+        "width": 3.6,
+        "height": 3.55
+      },
+      "minecraft:knockback_resistance": {
+        "value": 1
+      },
+      "minecraft:pushable_by_block": {},
+      "minecraft:rideable": {
+        "seat_count": 1,
+        "family_types": [
+          "player"
+        ],
+        "interact_text": "action.interact.ride.horse",
+        "seats": [
+          {
+            "position": [
+              0,
+              3.55,
+              -0.45
+            ]
+          }
+        ],
+        "dismount_mode": "on_top_center"
+      },
+      "minecraft:leashable": {
+        "on_leash": {
+          "event": "enormousbedrock:bound",
+          "target": "self"
+        }
+      },
+      "minecraft:leashable_to": {},
+      "minecraft:nameable": {},
+      "minecraft:environment_sensor": {
+        "triggers": [
+          {
+            "event": "enormousbedrock:sun",
+            "filters": {
+              "all_of": [
+                {
+                  "test": "bool_property",
+                  "domain": "enormousbedrock:clear",
+                  "value": false
+                },
+                {
+                  "test": "weather",
+                  "operator": "==",
+                  "value": "clear"
+                }
+              ]
+            }
+          },
+          {
+            "event": "enormousbedrock:overcast",
+            "filters": {
+              "all_of": [
+                {
+                  "test": "bool_property",
+                  "domain": "enormousbedrock:clear",
+                  "value": true
+                },
+                {
+                  "test": "weather",
+                  "operator": "!=",
+                  "value": "clear"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "events": {
+      "enormousbedrock:bound": {
+        "set_property": {
+          "enormousbedrock:bound": true
+        }
+      },
+      "enormousbedrock:sun": {
+        "set_property": {
+          "enormousbedrock:clear": true
+        }
+      },
+      "enormousbedrock:overcast": {
+        "set_property": {
+          "enormousbedrock:clear": false
+        }
+      }
+    }
+  }
+}

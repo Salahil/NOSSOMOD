@@ -1,0 +1,49 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "enormousbedrock:clockmaker_golem",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/clockmaker_golem",
+        "active": "textures/entity/clockmaker_golem_acelerado",
+        "rust": "textures/entity/clockmaker_golem_oxidado"
+      },
+      "geometry": {
+        "default": "geometry.eb_clockmaker_golem",
+        "far": "geometry.eb_clockmaker_golem.longe"
+      },
+      "animations": {
+        "parado": "animation.eb_clockmaker_golem.parado",
+        "andar": "animation.eb_clockmaker_golem.andar",
+        "travado": "animation.eb_clockmaker_golem.travado",
+        "acelerar": "animation.eb_clockmaker_golem.acelerar",
+        "dar_corda": "animation.eb_clockmaker_golem.dar_corda",
+        "oxidar": "animation.eb_clockmaker_golem.oxidar",
+        "encerar": "animation.eb_clockmaker_golem.encerar"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "parado": "q.property('enormousbedrock:clock_phase') == 0 && q.modified_move_speed < 0.05"
+          },
+          {
+            "andar": "q.property('enormousbedrock:clock_phase') == 0 && q.modified_move_speed >= 0.05"
+          },
+          {
+            "travado": "q.property('enormousbedrock:clock_phase') == 2"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.eb_clockmaker_golem"
+      ],
+      "spawn_egg": {
+        "base_color": "#BE6646",
+        "overlay_color": "#F6D068"
+      }
+    }
+  }
+}

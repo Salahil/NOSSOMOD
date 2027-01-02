@@ -1,0 +1,43 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.eb_chest_lid": {
+      "initial_state": "closed",
+      "states": {
+        "closed": {
+          "transitions": [
+            {
+              "opening": "q.property('enormousbedrock:open')"
+            }
+          ],
+          "blend_transition": 0.15
+        },
+        "opening": {
+          "animations": [
+            "mostrar"
+          ],
+          "transitions": [
+            {
+              "closed": "!q.property('enormousbedrock:open')"
+            },
+            {
+              "open": "q.any_animation_finished"
+            }
+          ],
+          "blend_transition": 0.15
+        },
+        "open": {
+          "animations": [
+            "aberto"
+          ],
+          "transitions": [
+            {
+              "closed": "!q.property('enormousbedrock:open')"
+            }
+          ],
+          "blend_transition": 0.25
+        }
+      }
+    }
+  }
+}

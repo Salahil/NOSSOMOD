@@ -1,5 +1,228 @@
 # Enormous Bedrock
 
+## 10.53.0 — Marco do Reino do Pesadelo, Lua de Sangue e Lixão
+
+**Marco de 22 features desde a versão 9.32.0. Acumulado pós-marco reiniciado em 0.**
+
+- Consolida a progressão, os golens, a exploração das ilhas, o Reino do Pesadelo, a Lua de Sangue e as batalhas de chefes da série 9.
+- Passos mais graves, curtos e discretos para o Rei Bigorna nas duas fases. A vida continua persistindo ao recarregar o combate.
+- Guia visual em Markdown e CMD. O gerador de faces e MERS volta a reproduzir a textura aprovada do Motor de Redstone.
+
+## 9.53.2 — Motor em bloco e piso do Lixão
+
+**Correções. Acumulado pós-marco de 22.**
+
+- Carcaça com oito quinas em relevo, quatro faces de 32 pixels, mapas MERS e visor aceso. A pausa do motor usa um agendamento de oito ticks sem três atualizações intermediárias.
+- Piso elevado em um bloco nas novas arenas, segunda drenagem gradual nos rebaixos e busca de arenas antigas menos frequente.
+- Vida de 500 gravada no Rei da estrutura e inicializada uma vez na chegada.
+
+## 9.53.1 — Ajustes do Lixão e da Lua de Sangue
+
+**Correções e balanceamento. Acumulado pós-marco de 22.**
+
+- Motor com ícone explícito, formato de colocação atualizado e material aceso ajustado.
+- Rei Bigorna incluído na estrutura. Passo normal mais rápido, segundo ímã abaixo de 125, choques por balde e uma única animação de morte sem barra. Sons distintos de fornalha, rangido, bigorna e quebra.
+- Chuva contínua com variação nas gotas e reação sonora dos três coagulados.
+
+## 9.53.0 — Noite eterna
+
+**Uma feature nova. Acumulado pós-marco de 22.**
+
+- A fuga pelo portal do Pesadelo salta o dia até o próximo anoitecer. O perdão interrompe os saltos.
+- Rei Bigorna com 500 de vida, guarda da arena, passos e ações industriais, ímã ampliado, reação ao balde solto e queda antes do saque.
+- Correção da camada líquida no lixão, item explícito do motor, chuva mais densa e ondas mais frequentes.
+- Passos e ruídos no Pesadelo e novo grito no bramido.
+
+## 9.52.0 — Rei Bigorna
+
+**Uma feature nova. Acumulado pós-marco de 21.**
+
+- Rei Bigorna no centro do lixão, com martelo, ímã, vulnerabilidade à água, fúria e Coração Maquinal.
+- Motor de Redstone com duas poses do Pulsador Britadeira e receita com ouro e pedra lisa.
+- Perdão até 1%, saque dos Coagulados, Lua manual após perdão e supressão da chuva comum durante a Lua.
+
+## 9.51.0 — Lixão do Rei Bigorna
+
+**Uma feature nova. Acumulado pós-marco de 20.**
+
+- Arena Jigsaw de planície com 46 recipientes, descarte e tesouros. Sem chefe ou lacaios nesta etapa.
+- Coagulados admitem luar fraco e o comando da Lua de Sangue permite testar no Criativo.
+- Totem aceita resíduos até 0,01% e os comandos de equipamento aceitam qualidade zero.
+
+## 9.50.2 — Avisos das relíquias
+
+**Correções. Acumulado pós-marco de 19.**
+
+- Aviso global para saída individual pelo Totem do Pesadelo e tradução da mensagem do Coração. Testes com um segundo jogador nos quatro casos.
+
+## 9.50.1 — Céu, iluminação e moradores das ilhas
+
+**Correções. Acumulado pós-marco de 19.**
+
+- Lua nativa com iluminação e atmosfera temporárias nos Visuais Vibrantes. Removida a partícula quadrada. Visitantes e crias da chuva exigem luz total zero.
+- Avisos globais na barra de ação com prioridade sobre mana e efeitos.
+- Registro da fauna pela altura do marcador Jigsaw, com reposição após carregamento parcial.
+
+## 9.50.0 — Lua de Sangue e ilhas Jigsaw
+
+**Duas features novas nesta entrega. Acumulado pós-marco de 19.**
+
+- Lua de Sangue na Superfície com chuva visual, névoa e lua vermelhas, Coágulos, Brutamontes e chance de Colossal. Separação dos comandos do Reino do Pesadelo.
+- Geração nativa dos jardins e da fortaleza em oceanos, dois destinos de /locate, baús nativos e registro da fauna.
+- Baleias consultam clima local, com primeira chuva mais cedo. Chicote mais curto e controle da orientação do Brutamontes durante os ataques.
+
+## 9.49.0 — Coágulo Colossal e Brutamontes Coagulado
+
+**Duas criaturas em uma feature nova. Acumulado pós-marco de 17.**
+
+- Chefe voador e lacaio terrestre com ovos, sete animações por criatura, quatro efeitos sonoros e ataques sincronizados. Coágulos comuns temporários na animação de soltar crias.
+- Corrigido o vetor de direção ao verificar água para ilhas naturais. Baleia imune a quedas e fertilização em faixas até 144 blocos abaixo.
+- A Consciência avisa todos após a fuga e repete o aviso individualmente a cada entrada.
+
+## 9.48.0 — Tesouro da Fortaleza dos Ventos
+
+**Uma feature nova nesta entrega. Acumulado pós-marco de 16.**
+
+- Baú sob o piso central com provisões e um Núcleo de Golem.
+- Novas ilhas naturais exigem água sob toda a reserva. O comando de teste continua livre para uso em terra.
+- Baleia das Nuvens protegida contra dano de contato.
+
+## 9.47.0 — Fortaleza dos Ventos
+
+**Uma feature nova nesta entrega. Acumulado pós-marco de 15.**
+
+- Castelo suspenso em nove partes, com geração natural, retomada da construção e guardas de ferro e sucata. Variante 5 de ilha_nuvens.
+- Ataques do Wendigo compartilhados entre dimensões. Reação de proximidade, garradas repetidas contra criaturas, cegueira local e saída do visitante ao fim da trovoada.
+- Chuva com fertilização volumétrica independente das partículas. Espiráculo azul-claro e corações ao alimentar a Baleia.
+- Animais silvestres expiram e as ilhas voltam a receber Mariposas e Baleias. Animais alimentados, laçados ou nomeados ficam protegidos.
+
+## 9.46.0 — Vara com Peixe e jardins das nuvens
+
+**Uma feature nova nesta entrega. Acumulado pós-marco de 14.**
+
+- Baleia guiada pela vara, compatível com laço e livre para vaguear. Jato de água, novo canto e sons de alimentação, chuva e espiráculo.
+- Quatro variantes de ilhas. A segunda traz um baú de provisões no gazebo. O comando aceita o número da variante.
+- Mariposa sem vínculo inicial, atraída pelo farelo, com corações maiores, quatro sons e geometria própria para a luz de alerta.
+- Coração da Lamúrea protegido na morte fora do pesadelo. Wendigo livre mais agressivo contra monstros, inclusive Soldado e Warden.
+- Correção de interpolação no pouso e proteção contra descarregamento de chunks na chuva e no saque animal.
+
+## 9.45.0 — Ilhas das nuvens e saídas do pesadelo
+
+**Uma feature nova nesta entrega. Acumulado pós-marco de 13.**
+
+- Ilhas suspensas com Mariposas e Baleia das Nuvens. Passeio, chuva fértil, arco-íris, canto e comando de teste.
+- Mariposa com asas animadas, cura por farelo de osso, vínculo com o último cuidador, defesa contra Creepers e alerta de dimensão.
+- Vulto itinerante, provocações privadas, bramido com arremesso, transição de câmera vermelha e retorno à Sobrevivência dentro do pesadelo.
+- Baús de Coração da Lamúrea, efeito na progressão e conservação das duas relíquias na morte e na saída.
+
+## 9.44.0 — Reino do Pesadelo persistente
+
+**Uma feature nova nesta entrega. Acumulado pós-marco de 12.**
+
+- Relevo próprio pela seed, construção e extração livres, sem cópia da Superfície. Céu encoberto, cegueira contínua e interrupção de música.
+- Reentrada após morte, recuperação de sessões e remoção de efeitos fora da dimensão.
+- Wendigo sozinho, bramidos frequentes, recuo ao ser ferido e visitas durante trovoadas após fuga pelo portal.
+- Mariposa com voo variável e saque de um lampião. Os dois voadores continuam disponíveis pelos ovos.
+
+## 9.43.0 — Criaturas da Lua na Superfície
+
+**Uma feature nova nesta entrega. Acumulado pós-marco de 11.**
+
+- Ovos de Mariposa-Lanterna, Coágulo e Wendigo. Comportamentos independentes da Lua, com voo, luz, projéteis e caça na Superfície.
+- Mariposa vulnerável. Sua morte apaga a luz pelo restante da sessão. O Wendigo livre deixa o Totem comum.
+- Iluminação do bioma por quadros-chave, cópia em faixas de até 16.384 blocos e Vulto manual disponível durante o intervalo entre Luas.
+
+## 9.42.0 — Dimensão do pesadelo
+
+**Uma feature nova nesta entrega. Acumulado pós-marco de 10.**
+
+- Dimensão própria da Lua de Sangue, bioma, iluminação local, terreno da Superfície por estruturas e expansão horizontal.
+- Morte real, nova região ao reaparecer, inventário salvo no mundo e retorno à posição inicial.
+- Miasma por sessão, gargalhada do Vulto, Mariposa em órbita, projétil dos Coágulos e Wendigo de tocaia.
+- Encantamentos sorteados e armaduras nas montarias de cavaleiros esqueletos e lanceiros zumbis.
+
+## 9.41.0 — Lua de Sangue
+
+**Features novas nesta entrega: 1. Acumulado pós-marco: 9.**
+
+- Evento de 20 minutos com Vulto da Sombra, Coágulos, Mariposa-Lanterna, Wendigo, Medo, Miasma e Totem do Pesadelo.
+- Cópia local isolada no End, retorno ao mundo, redução de dificuldade e comandos de teste.
+- Quinze níveis de qualidade e melhoria, materiais por criatura, inclusão dos Gélidos, sorteio de runas e descrição da têmpera.
+
+## 9.40.0 — Comandos de equipamento e livro de receitas
+
+**Features novas nesta entrega: 1. Acumulado pós-marco: 8.**
+
+- Equipamento gerado após o nascimento, com segunda via por tabela de saque e controles de chance, qualidade, aprimoramento e saque.
+- Comando para liberar receitas. Totem da Impermanência com Totem Quebrado e quatro pérolas.
+- Motor com cubo nativo e bordas compiladas nas texturas e no MERS. Partículas douradas de cera e corrosão na água por material.
+
+## 9.39.0 — Sal contra slimes e progressão de equipamento
+
+**Features novas nesta entrega: 1. Acumulado pós-marco: 7.**
+
+- Sal solto causa dano a slimes. Uso de óleo e sal nos blocos de cobre e retirada da oxidação de equipamentos.
+- Dano triplo no dia 161, aviso de aumento, armamento progressivo, saque decrescente e comandos de diagnóstico.
+- Revisão das receitas, Forja fabricável, bordas do Motor, Mineradora com 140 usos, Baú com seis corações e Relojoeiro com lâmpada e moldura brilhante.
+
+## 9.38.0 — Progressão e balanceamento
+
+**Features novas nesta entrega: 1. Acumulado pós-marco: 6.**
+
+- Dano dos monstros e chance de equipamento com runas e têmpera aumentam com os dias. Comandos permitem consultar e ajustar a progressão.
+- Soldado sem restrição de bioma em retornos a chunks antigos. Combate contra criaturas, inclusive o Warden.
+- Relojoeiro com moldura e cobre cinzelado, crescimento máximo, pausa sem alvos, corda e partículas. Óleo e sal em cobre, inclusive equipamentos.
+- Britadeira com 59 usos, cobrança por bloco e novo recuo. Desgaste por material, corrosão, calor, explosões e ferramenta inadequada. Malha feita de correntes.
+- Fornalha com combustível e 5 corações. Sino com dano e vida reduzidos, som ao apanhar e invisibilidade para aldeões. Sucata só escava comuns e planta mais.
+- Motor com três repetidores e novo atlas com mapas MERS.
+
+## 9.37.0 — Golem Relojoeiro
+
+**Features novas nesta entrega: 1. Acumulado pós-marco: 5.**
+
+- Relojoeiro com pulsos de crescimento e oxidação em até 15 blocos, travamento e proteção por favo de mel.
+- Magnetita com base de ouro, orientação ao interagir, seletor de raio, quatro feixes configuráveis e animações distintas de carga e desmontagem.
+- Baú tenta alcançar o guia por teleporte a partir de 16 blocos. Britadeira recuada em primeira pessoa sem alterar a escala.
+
+## 9.36.0 — Golem de Magnetita
+
+**Features novas nesta entrega: 1. Acumulado pós-marco: 4.**
+
+- Magnetita mantém 1, 9 ou 25 chunks em simulação, acompanha correntezas, troca de pose e devolve os blocos ao desmontar.
+- Baú nasce sentado, segue quem o levanta, perde a etiqueta automática e procura caminhos com piso durante coleta, fuga e retorno.
+- Sucata também repara Baú e Fornalha.
+
+## 9.35.1 — Movimento e carga dos golens
+
+**Features novas nesta entrega: 0. Acumulado pós-marco: 3.**
+
+- Baú com 27 espaços visíveis, recuperação gradual de pilhas antigas, nome padrão, tampa animada, prioridade de coleta e pausa após fugir. Cabe sob o Funil de Cobre e descarrega nele quando sentado. Levanta durante quedas e não sofre dano de queda.
+- Sucata, Sino, Mausoléu e Baú sobem degraus de um bloco. A hélice da Fornalha continua audível na plataforma.
+
+## 9.35.0 — Golem de Baú
+
+**Features novas nesta entrega: 1. Acumulado pós-marco: 3.**
+
+- Golem de Baú com 54 espaços, coleta por amostra, acompanhamento do último jogador, fuga, postura manual e automática, descarga em funil comum e bloqueio da captura com carga.
+- A Fornalha perde os componentes de voo ao apagar, afunda na água e acompanha o jogador mais próximo quando livre. Sons de chama, hélice e resfriamento.
+- Rodada anterior confirmou montagem, plataforma, combustível, loot e ausência de agressão da Fornalha, além da cura do Sino pela Sucata, aceno, bônus e frequência das batidas.
+
+## 9.34.0 — Golem de Fornalha
+
+**Features novas nesta entrega: 1. Acumulado pós-marco: 2.**
+
+- Montaria aérea com um assento, plataforma, pouso por resfriamento e reacendimento. Usa as duas geometrias, duas texturas e seis animações do modelo fornecido.
+- O Sino mede 3 blocos, acompanha a saudação com o olhar, soa o alarme e repete as sequências em 4,5 segundos. Bônus com partículas visíveis.
+- A Sucata mede 1,5 bloco, anda mais devagar, usa três blocos na montagem e repara o Sino. Ambos passeiam até 48 blocos da origem.
+
+## 9.33.0 — Golem de Sino e patrulha da Sucata
+
+**Features novas nesta entrega: 1. Acumulado pós-marco: 1.**
+
+- Golem de Sino com montagem de três toras, sino e abóbora, ovo, surgimento em vilas, alerta aos Golens de Ferro, saudação e três batidas com dano sônico e apoio aos aliados.
+- A Sucata passeia até 24 blocos da origem, procura aliados a 18 blocos e ganha emissor próprio no escapamento.
+- Os dois golens têm tabelas de saque ao morrer.
+
 ## 9.32.0 — Marco de máquinas e golens
 
 **Features novas nesta entrega: 0. Acumulado pós-marco: 0.**

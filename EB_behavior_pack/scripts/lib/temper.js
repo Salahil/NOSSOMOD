@@ -8,7 +8,7 @@ export function material(item) {
     if (!match) return;
     return match[1]==="chainmail" ? "iron" : match[1]==="golden" ? "gold" : match[1];
 }
-export const level = item => material(item) ? Number(item?.getDynamicProperty?.(key) ?? 0) : 0;
+export const level = item => material(item) || item?.getDynamicProperty?.("enormousbedrock:temper_format")===1 ? Number(item?.getDynamicProperty?.(key) ?? 0) : 0;
 export const armor = item => /_(helmet|chestplate|leggings|boots|horse_armor)$|:shield$/.test(baseId(item));
 // Bônus totais compartilhados pelo combate e pela descrição.
 export const attackBonus = rank => rank>=5 ? 5 : rank>=3 ? 3 : rank>=1 ? 1 : 0;

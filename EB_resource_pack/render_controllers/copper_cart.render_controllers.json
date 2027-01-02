@@ -9,8 +9,19 @@
         }
       ],
       "textures": [
-        "Texture.copper"
-      ]
+        "Array.skins[q.property('enormousbedrock:rust')]"
+      ],
+      "arrays": {
+        "textures": {
+          "Array.skins": [
+            "Texture.copper",
+            "Texture.exposed",
+            "Texture.tarnished",
+            "Texture.weathered",
+            "Texture.oxidized"
+          ]
+        }
+      }
     },
     "controller.render.eb.copper_band": {
       "geometry": "Geometry.band",
@@ -20,8 +31,19 @@
         }
       ],
       "textures": [
-        "Texture.copper"
-      ]
+        "Array.skins[q.property('enormousbedrock:rust')]"
+      ],
+      "arrays": {
+        "textures": {
+          "Array.skins": [
+            "Texture.copper",
+            "Texture.exposed",
+            "Texture.tarnished",
+            "Texture.weathered",
+            "Texture.oxidized"
+          ]
+        }
+      }
     }
   }
 }

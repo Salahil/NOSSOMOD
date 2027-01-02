@@ -1,0 +1,51 @@
+{
+  "format_version": "1.26.10",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "enormousbedrock:colossal_clot",
+      "is_spawnable": true,
+      "is_summonable": true
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "colossal_clot",
+          "coagulated",
+          "monster",
+          "mob"
+        ]
+      },
+      "minecraft:health": {
+        "value": 420,
+        "max": 420
+      },
+      "minecraft:collision_box": {
+        "width": 3.6,
+        "height": 4.5
+      },
+      "minecraft:physics": {
+        "has_gravity": false,
+        "has_collision": true
+      },
+      "minecraft:knockback_resistance": {
+        "value": 1
+      },
+      "minecraft:persistent": {},
+      "minecraft:nameable": {},
+      "minecraft:pushable_by_block": {},
+      "minecraft:movement": {
+        "value": 0.23
+      },
+      "minecraft:movement.basic": {},
+      "minecraft:jump.static": {},
+      "minecraft:boss": {
+        "name": "entity.enormousbedrock:colossal_clot.name",
+        "hud_range": 48,
+        "should_darken_sky": false
+      },
+      "minecraft:loot": {
+        "table": "loot_tables/entities/colossal_clot.json"
+      }
+    }
+  }
+}

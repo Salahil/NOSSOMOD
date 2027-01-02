@@ -1,3 +1,4 @@
+import {noticeVisible} from "../lib/notice.js";
 import { world, system } from "@minecraft/server";
 import { CONFIG } from "../config.js";
 
@@ -43,7 +44,7 @@ function setMana(player, previous, value, max) {
     player.setDynamicProperty("mana_current", current);
     const filled = max > 0 ? Math.floor(current / max * 10) : 0;
     const bar = CONFIG.mana.symbol_full.repeat(filled) + CONFIG.mana.symbol_empty.repeat(10 - filled);
-    player.onScreenDisplay.setActionBar({rawtext:[{translate:"eb.mana"},{text:` ${bar} §f(${current}/${max})`}]});
+    if(!noticeVisible()) player.onScreenDisplay.setActionBar({rawtext:[{translate:"eb.mana"},{text:` ${bar} §f(${current}/${max})`}]});
 }
 
 export function addMana(player, amount) {

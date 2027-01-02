@@ -42,15 +42,14 @@ function eligible(block) {
     return !protectedBlocks.has(id) && !/^light_block_\d+$/.test(id);
 }
 
-function charge(player, eq, tool) {
+function charge(player, eq, tool, amount=1) {
     const durability = tool.getComponent("minecraft:durability");
-    const level = tool.getComponent("minecraft:enchantable")?.getEnchantment("unbreaking")?.level ?? 0;
-    if (!durability || Math.random() >= 1 / (level + 1)) return;
-    if (durability.damage + 1 >= durability.maxDurability) {
+    if (!durability || !amount) return;
+    if (durability.damage + amount >= durability.maxDurability) {
         eq.setEquipment(main, undefined);
         player.playSound("random.break");
     } else {
-        durability.damage++;
+        durability.damage+=amount;
         eq.setEquipment(main, tool);
     }
 }
@@ -104,20 +103,22 @@ world.beforeEvents.playerInteractWithBlock.subscribe(event => {
         const held = eq?.getEquipment(main);
         if (held?.typeId !== toolId || safeGetBlock(dimension,x,y,z)?.typeId !== typeId) return;
         const creative = mode === GameMode.Creative;
+        const dur=held.getComponent("minecraft:durability");
+        const remaining=creative ? Infinity : Math.max(1,dur.maxDurability-dur.damage);
         let count = 0;
         // Só o alvo direto pode abrir uma interface. Minerar de cima
         // para baixo evita fazer a coluna de areia cair antes do corte.
-        for (let dy=1; dy>=-1; dy--) for (let dx=-1; dx<=1; dx++) for (let dz=-1; dz<=1; dz++) {
+        cut: for (let dy=1; dy>=-1; dy--) for (let dx=-1; dx<=1; dx++) for (let dz=-1; dz<=1; dz++) {
             const cell = safeGetBlock(dimension, x+dx, y+dy, z+dz);
             if (!eligible(cell)) continue;
             try {
-                if (mine(cell, held, creative)) count++;
+                if (mine(cell, held, creative) && ++count>=remaining) break cut;
             } catch (error) {
                 console.warn("Britadeira: " + error);
             }
         }
         if (!count) return;
-        if (!creative) charge(player, eq, held);
+        if (!creative) charge(player, eq, held, count);
         player.startItemCooldown("eb_jackhammer", 14);
         const pos = {x:x+.5,y:y+.5,z:z+.5};
         dimension.playSound("tile.piston.out", pos, {volume:1.25,pitch:.72});

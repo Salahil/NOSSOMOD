@@ -4,6 +4,12 @@
  */
 
 // Combate e progressão
+import "./systems/survival/blood_moon.js";
+import "./systems/survival/clot_combat.js";
+import "./systems/survival/anvil_king.js";
+import "./systems/survival/blood_rain.js";
+import "./systems/world/cloud_island.js";
+import "./systems/world/cloud_whale.js";
 import "./systems/mana.js";
 import "./systems/passive.js";
 
@@ -36,7 +42,15 @@ import "./systems/world/soul_ashes.js";
 import "./systems/world/soul_bridge.js";
 import "./systems/world/junk.js";
 import "./systems/world/oil.js";
+import "./systems/world/salt_slime.js";
 import "./systems/world/animal_drops.js";
 import "./systems/jackhammer.js";
 import "./systems/crafting/distillery.js";
 import "./systems/world/scrap_golem.js";
+import "./systems/world/bell_golem.js";
+import "./systems/world/furnace_golem.js";
+import "./systems/world/chest_golem.js";
+import "./systems/world/lodestone_golem.js";
+import "./systems/world/clockmaker_golem.js";
+import "./systems/survival/progression.js";
+import "./systems/world/ancient_soldier.js";

@@ -5,6 +5,8 @@
     "distillery_clear": { "textures": "textures/blocks/distillery_clear" },
     "distillery_bubbles": { "textures": "textures/blocks/distillery_bubbles" },
     "distillery_side": {"textures": "textures/blocks/distillery_side"}, "distillery_top": {"textures": "textures/blocks/distillery_top"}, "distillery_bottom": {"textures": "textures/blocks/distillery_bottom"}, "distillery_side_full": {"textures": "textures/blocks/distillery_side_full"}, "distillery_top_full": {"textures": "textures/blocks/distillery_top_full"}, "distillery_bottom_full": {"textures": "textures/blocks/distillery_bottom_full"},
+    "enormousbedrock:redstone_engine_side": { "textures": "textures/blocks/redstone_engine_side" },
+    "enormousbedrock:redstone_engine_top": { "textures": "textures/blocks/redstone_engine_top" },
     "enormousbedrock:redstone_engine_front": { "textures": "textures/blocks/redstone_engine_front" },
     "enormousbedrock:redstone_engine_off": { "textures": "textures/blocks/redstone_engine_off" },
     "enormousbedrock:redstone_engine_on": { "textures": "textures/blocks/redstone_engine_on" },

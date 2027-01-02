@@ -56,6 +56,7 @@ const SHEARS = "shears";
 export function getToolKind(typeId) {
     if (!typeId) return null;
     if (typeId === "minecraft:shears") return "shears";
+    if (typeId.endsWith("_spear") || typeId==="minecraft:mace" || typeId==="minecraft:trident") return "sword";
     if (typeId.includes(AXE)) return "axe";
     if (typeId.includes(SWORD)) return "sword";
     if (typeId.includes(PICKAXE)) return "pickaxe";
@@ -157,28 +158,13 @@ export function isSlimeFamily(typeId) {
     return typeId === "minecraft:slime" || typeId === "minecraft:magma_cube";
 }
 
-export function snapshotArmor(player) {
-    const equip = player.getComponent("equippable");
-    if (!equip) return {};
-    const snap = {};
-    for (const slot of ["Head", "Chest", "Legs", "Feet"]) {
-        const item = equip.getEquipment(slot);
-        if (item && hasDurability(item)) snap[slot] = getDamage(item);
-    }
-    return snap;
-}
-
-export function applyArmorSnapReduction(player, beforeSnap, multiplier) {
-    const equip = player.getComponent("equippable");
-    if (!equip || !beforeSnap) return;
-    for (const slot of ["Head", "Chest", "Legs", "Feet"]) {
-        if (beforeSnap[slot] === undefined) continue;
-        const item = equip.getEquipment(slot);
-        if (!item || !hasDurability(item)) continue;
-        const after = getDamage(item);
-        const delta = after - beforeSnap[slot];
-        if (delta <= 0) continue;
-        setDamage(item, beforeSnap[slot] + delta * multiplier);
-        equip.setEquipment(slot, item);
-    }
+export function ideal(block, kind) {
+    const id = block.type.id;
+    if (block.hasTag?.("minecraft:is_" + kind + "_item_destructible")) return true;
+    const category = blockCategory(id);
+    if (kind === "pickaxe") return category === "stone" || /:(stone|deepslate|basalt|blackstone|end_stone|bricks|iron_bars|copper_block)$/.test(id);
+    if (kind === "hoe") return category === "plant" || /:(hay_block|sponge|wet_sponge|sculk.*|.*wart_block|shroomlight|target)$/.test(id);
+    if (kind === "axe") return category === "wood" || /:(chest|trapped_chest|barrel|bookshelf|crafting_table|.*_fence|.*_sign)$/.test(id);
+    if (kind === "shovel") return category === "dirt" || category === "sand" || /:(snow|snow_layer|clay|concrete_powder|.*_concrete_powder)$/.test(id);
+    return (kind === "sword" || kind === "shears") && (id === "minecraft:web" || category === "plant" || (kind==="shears" && id.endsWith("_wool")));
 }

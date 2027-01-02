@@ -26,7 +26,12 @@ world.afterEvents.entityDie.subscribe(({deadEntity}) => {
         const table = manager.getLootTable(path);
         if (!table) continue;
         for (const item of manager.generateLootFromTable(table) ?? []) {
-            deadEntity.dimension.spawnItem(item,deadEntity.location);
+            const d=deadEntity.dimension,pos=deadEntity.location;
+            if(d.isChunkLoaded && !d.isChunkLoaded(pos)) return;
+            try{d.spawnItem(item,pos);}catch(error){
+                if(error.name!=="LocationInUnloadedChunkError") throw error;
+                return;
+            }
         }
     }
 });

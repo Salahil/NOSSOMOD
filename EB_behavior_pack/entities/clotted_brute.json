@@ -1,0 +1,99 @@
+{
+  "format_version": "1.26.10",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "enormousbedrock:clotted_brute",
+      "is_spawnable": true,
+      "is_summonable": true
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "clotted_brute",
+          "coagulated",
+          "monster",
+          "mob"
+        ]
+      },
+      "minecraft:health": {
+        "value": 72,
+        "max": 72
+      },
+      "minecraft:collision_box": {
+        "width": 1.7,
+        "height": 2.8
+      },
+      "minecraft:physics": {
+        "has_gravity": true,
+        "has_collision": true
+      },
+      "minecraft:knockback_resistance": {
+        "value": 0.55
+      },
+      "minecraft:persistent": {},
+      "minecraft:nameable": {},
+      "minecraft:pushable_by_block": {},
+      "minecraft:movement": {
+        "value": 0.23
+      },
+      "minecraft:movement.basic": {},
+      "minecraft:jump.static": {},
+      "minecraft:navigation.walk": {
+        "avoid_water": true,
+        "can_pass_doors": true
+      },
+      "minecraft:follow_range": {
+        "value": 32
+      },
+      "minecraft:loot": {
+        "table": "loot_tables/entities/clotted_brute.json"
+      }
+    },
+    "component_groups": {
+      "enormousbedrock:pursue": {
+        "minecraft:behavior.move_towards_target": {
+          "priority": 2,
+          "speed_multiplier": 1.1,
+          "within_radius": 32
+        },
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 1,
+          "must_see": true,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "player"
+              },
+              "max_dist": 32
+            }
+          ]
+        }
+      }
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "add": {
+          "component_groups": [
+            "enormousbedrock:pursue"
+          ]
+        }
+      },
+      "enormousbedrock:pursue": {
+        "add": {
+          "component_groups": [
+            "enormousbedrock:pursue"
+          ]
+        }
+      },
+      "enormousbedrock:windup": {
+        "remove": {
+          "component_groups": [
+            "enormousbedrock:pursue"
+          ]
+        }
+      }
+    }
+  }
+}

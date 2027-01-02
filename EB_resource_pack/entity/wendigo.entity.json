@@ -1,0 +1,49 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "enormousbedrock:wendigo",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/wendigo"
+      },
+      "geometry": {
+        "default": "geometry.eb_wendigo",
+        "far": "geometry.eb_wendigo.longe"
+      },
+      "animations": {
+        "parado": "animation.eb_wendigo.parado",
+        "andar": "animation.eb_wendigo.andar",
+        "parado_de_quatro": "animation.eb_wendigo.parado_de_quatro",
+        "andar_de_quatro": "animation.eb_wendigo.andar_de_quatro",
+        "levantar": "animation.eb_wendigo.levantar",
+        "investida": "animation.eb_wendigo.investida",
+        "bramido": "animation.eb_wendigo.bramido",
+        "garrada": "animation.eb_wendigo.garrada",
+        "morte": "animation.eb_wendigo.morte"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "parado": "q.modified_move_speed < 0.05"
+          },
+          {
+            "andar": "q.modified_move_speed >= 0.05"
+          },
+          {
+            "garrada": "q.is_delayed_attacking"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.eb_wendigo"
+      ],
+      "spawn_egg": {
+        "base_color": "#201D21",
+        "overlay_color": "#C2B599"
+      }
+    }
+  }
+}

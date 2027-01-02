@@ -14,10 +14,10 @@
     ],
     "key": {
       "P": {
-        "item": "minecraft:ender_pearl"
+        "item": "enormousbedrock:broken_totem"
       },
       "E": {
-        "item": "minecraft:echo_shard"
+        "item": "minecraft:ender_pearl"
       }
     },
     "result": {
@@ -26,7 +26,7 @@
     },
     "unlock": [
       {
-        "item": "minecraft:echo_shard"
+        "item": "minecraft:ender_pearl"
       }
     ]
   }

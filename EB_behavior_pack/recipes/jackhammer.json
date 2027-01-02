@@ -8,22 +8,22 @@
       "crafting_table"
     ],
     "pattern": [
-      "XXX",
+      "X  ",
       "ABC",
-      "XXX"
+      "X  "
     ],
     "key": {
-      "X": {
-        "item": "minecraft:copper_ingot"
-      },
       "A": {
         "item": "enormousbedrock:redstone_engine"
       },
       "B": {
-        "item": "minecraft:piston"
+        "item": "minecraft:sticky_piston"
       },
       "C": {
         "item": "minecraft:iron_block"
+      },
+      "X": {
+        "item": "minecraft:gold_ingot"
       }
     },
     "result": {

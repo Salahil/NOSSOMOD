@@ -2,15 +2,17 @@
 
 Enormous Bedrock é o add-on de Minecraft Bedrock Edition desenvolvido no projeto NOSSOMOD. Ele reúne ideias de combate, progressão, exploração e sobrevivência para jogar em conjunto com outros mods.
 
-## Instalação da versão 9.32.0
+O [guia visual](docs/PADROES_VISUAIS.md) reúne medidas, paletas e exemplos de pedidos para gerar texturas e conceitos. A [versão CMD](docs/PADROES_VISUAIS.cmd) mostra o mesmo conteúdo no terminal do Windows.
+
+## Instalação da versão 10.53.0
 
 **Se ainda estiver na 6.19.0**, esvazie os trituradores antigos. O novo inventário tem apenas um espaço e o jogo pode descartar o conteúdo dos oito espaços removidos. Faça a primeira prova das explosões em uma cópia do mundo.
 
 A 6.21.0 retirou o Dejeto do pacote. Use os antigos antes de atualizar. A Sucata passa a cumprir as duas funções.
 
 1. Abra o [teste.mcaddon](teste.mcaddon) no Minecraft Bedrock 1.26.50 ou superior. O arquivo inclui o pacote de comportamento (BP) e o pacote de recursos (RP).
-2. Nas configurações do mundo, confira se os dois pacotes **Enormous Bedrock 9.32.0** estão ativos. O add-on inclui os próprios recursos visuais e dispensa pacotes de textura e animação de terceiros.
-3. Ative **Recursos de Criador Futuros** (*Upcoming Creator Features*) para usar os inventários de bloco. Antes de ativar experimentos em um mundo existente, faça uma cópia.
+2. Nas configurações do mundo, confira se os dois pacotes **Enormous Bedrock 10.53.0** estão ativos. O add-on inclui os próprios recursos visuais e dispensa pacotes de textura e animação de terceiros.
+3. Ative **Recursos de Criador Futuros** (*Upcoming Creator Features*) para usar os inventários de bloco. Se o jogo oferecer **Biomas Personalizados**, ative a opção para o Reino do Pesadelo. Para a geração natural das ilhas, ative **Data-Driven Jigsaw Structures** se essa opção aparecer. Antes de ativar experimentos em um mundo existente, faça uma cópia.
 
 Para consultar os efeitos, olhe para os pés e agache duas vezes rapidamente ou digite `/enormousbedrock:efeitos`. Veja [Efeitos de status](#efeitos-de-status) e o [histórico de versões](CHANGELOG.md).
 
@@ -37,32 +39,152 @@ Todos dispensam cheats e modo Criativo. Os três comandos de limpeza são para o
 | `/enormousbedrock:lapides_sem_nome` | Remover apenas Lápides sem nome |
 | `/enormousbedrock:mausoleus` | Remover todos os Mausoléus |
 
+## Progressão dos monstros
+
+Ataques de criaturas contra jogadores começam com **+20% no dia 1**. A cada dia entram 1,125 ponto percentual até **+200% no dia 161**, ou três vezes o dano. Depois o bônus sobe 1 ponto percentual a cada dez dias, começando no dia 171. Quando sobe, aparece “e o mundo te odeia um pouco mais...” na barra de ação. Queda, fogo, afogamento, cacto e PvP ficam fora.
+
+No dia 1 os inimigos mantêm o equipamento do jogo. A chance de reforço cresce até 100% no dia 200. A qualidade vai de 1 a 15 e acrescenta uma posição a cada três níveis. Em 13–15 há quatro peças de armadura e uma arma. Os materiais podem variar entre peças vizinhas até o nível máximo.
+
+| Inimigo | Materiais de armadura em ordem de progressão |
+|---|---|
+| Piglins, brutos e piglins zumbificados | Couro, ouro, netherita |
+| Saqueadores e vindicadores | Couro, malha, ferro |
+| Esqueleto Wither | Couro, malha |
+| Zumbis, Gélidos, esqueletos e demais variantes compatíveis | Ouro, cobre, malha, ferro, diamante |
+
+O sistema só equipa os tipos registrados. Bruxas, ghasts, cubos de magma, slimes, aranhas, vexes, hoglins, endermen, shulkers, blazes, breezes, guardiões, creepers, devastadores e rangentes preservam o comportamento normal.
+
+O aprimoramento vai de zero a 15 e determina, por peça, o grau de encantamento e têmpera até V. As runas são sorteadas entre as compatíveis, uma por grau no máximo. Cada peça sorteia um de três encantamentos compatíveis, limitado ao máximo da magia. O saque conserva o sorteio, as inscrições e a têmpera. Cavaleiros esqueletos e lanceiros zumbis selecionados pela progressão equipam a montaria com armadura de couro a diamante conforme a qualidade. A barda gerada não entra no saque. O pacote adapta a entidade e o modelo de cliente do cavalo esqueleto da base local 1.26.20.4. Outros pacotes que substituem esse cavalo podem conflitar. A chance de saque de cada peça gerada cai de 25% a zero até o dia 200. A regra de saque do mundo continua valendo.
+
+Comandos de operador para teste. Os ajustes persistem no mundo e só afetam novos inimigos. Aguarde meio segundo após usar o ovo.
+
+| Comando | Efeito |
+|---|---|
+| `/enormousbedrock:receitas` | Solicita todas as receitas do livro para o próprio jogador. Abra a bancada e desative o filtro de receitas criáveis |
+| `/enormousbedrock:progressao` | Consulta os valores e inspeciona as peças do alvo na mira até 24 blocos |
+| `/enormousbedrock:dano 200` | Define +200% (×3). Aceita de 0 a 1000 e mostra o dano antes e depois do multiplicador |
+| `/enormousbedrock:equipamento 100 15 15 100` | Chance, qualidade, aprimoramento e saque. Se omitir os dois últimos, usa o nível da qualidade e saque zero |
+| `/enormousbedrock:chance 100` | Chance de equipar de 0 a 100% |
+| `/enormousbedrock:qualidade 15` | Quantidade e material de 1 a 15. Zero desativa o reforço |
+| `/enormousbedrock:aprimoramento 0` | Nível de melhoria de 0 a 15 |
+| `/enormousbedrock:saque 50` | Chance de obter cada peça gerada de 0 a 100% |
+| `/enormousbedrock:progressao_auto` | Restaura todas as curvas automáticas |
+
+## Reino do Pesadelo
+
+À noite ou abaixo de Y 50, o Vulto da Sombra pode surgir na escuridão total da Superfície. Há uma tentativa a cada 30 segundos com chance de 1,2% por jogador elegível e intervalo mínimo de cinco dias de jogo entre eventos naturais. O Vulto acompanha o jogador com o olhar. O teste usa um cone de visão de aproximadamente 94 graus e verifica obstruções. Depois do sorriso, continuar olhando ou voltar a vê-lo durante o gesto faz o Vulto apontar, gargalhar e desaparecer. Outro jogador pode completar o gatilho.
+
+O pesadelo dura 20 minutos de relógio, mesmo durante uma pausa do servidor. Na dimensão `enormousbedrock:blood_moon`, a cegueira permanece durante a caçada, com névoa vermelho-escura e música interrompida a cada dois segundos. O céu fica encoberto por uma camada opaca em Y 160. A dimensão não tem nuvens. A luz vermelha depende dos Visuais Vibrantes e a aparência varia com o modo gráfico.
+
+Como o [gerador de dimensões do Bedrock](https://learn.microsoft.com/en-us/minecraft/creator/documents/scripting/custom-dimension-api-tutorial?view=minecraft-bedrock-stable) começa vazio, o script usa a seed do mundo para calcular colinas, árvores secas e pilares de ladrilhos de ardósia nos novos trechos. Prepara nove chunks para o pouso e continua em torno dos jogadores, até um novo chunk por tick na fila de exploração. Cada trecho fica salvo. É possível extrair recursos, construir, usar recipientes e montar golens. Construções, itens largados e danos ao terreno podem permanecer entre visitas. Na saída, o inventário volta ao estado de entrada, com exceção dos Corações e Totens do Pesadelo.
+
+A caçada não gera Mariposas nem Coágulos. Cada participante enfrenta um Wendigo com 1.200 pontos de vida. Ele observa, ruge ao surgir e a cada 4,5 a 8 segundos em cena, investe, pode escolher outra criatura como alvo e rompe obstáculos. Ao receber um golpe, brame e recua por dois segundos antes de sumir. Reaparece após cerca de 3 a 7 segundos. A chegada da presa a até sete blocos interrompe a espreita. Abaixo de 3,6 blocos já pode atacar com as garras. Também recua após uma garrada. O golpe sobe de 5 a 7 pontos com a perda de vida, antes da defesa e sem o multiplicador de dificuldade.
+
+Ao entrar, há uma transição vermelha de câmera. A tela nativa de carregamento continua compartilhada com a Superfície. Durante a caçada, cada jogador recebe provocações particulares de **<o pesadelo>** no chat, inclusive após morrer. Quem entrar no Criativo dentro do reino volta à Sobrevivência. A menos de 2,65 blocos, o Wendigo pode dar um bramido que arremessa a presa. O intervalo entre esses ataques é de 20 segundos.
+
+- **Saída pelo Vulto** — Após 35 a 70 segundos ele pode surgir de 3 a 13 blocos de um participante, inclusive sobre um pilar. Interaja antes que ele se esconda. Ele ri, libera apenas o primeiro jogador que o usar e muda de lugar. Essa saída não libera o Wendigo nem concede o prêmio coletivo.
+- **Coração da Lamúrea** — Cerca de 12% dos novos chunks do pesadelo têm um baú com um Coração. Empilha até quatro e permanece no inventário após a morte também fora do pesadelo, mesmo sem Totem da Ganância ou Núcleo de Golem. É comestível mesmo com Miasma. Reduz em 15% o bônus de dano e a progressão automática dos equipamentos inimigos. O custo é um minuto de Fraqueza, Lentidão, Fome e Fadiga de Mineração III, além de 20 segundos de Decomposição. Ajustes manuais de dificuldade continuam prevalecendo.
+- **Fuga pelo portal** — Acender uma moldura válida de obsidiana com pederneira ou carga de fogo provoca a fuga imediatamente. O pacote busca um local seguro no Nether, sem criar portal de retorno. Se não encontrar, devolve o jogador à origem. A fuga libera o Wendigo e inicia a noite eterna no mundo, inclusive para quem já tinha liberado o Wendigo. Ao chegar ao tick 23000, o relógio avança até o tick 13000 do dia seguinte. Isso mantém o avanço da dificuldade e os sorteios da Lua de Sangue com o intervalo habitual. Dormir também devolve o mundo ao anoitecer. Obter o perdão permanente com o Totem restaura o ciclo normal. No Pesadelo há passos próximos e distantes, ruídos ocasionais e um grito agudo sobre o bramido. Depois do retorno, **&lt;A Consciência&gt;** avisa o mundo no chat. Cada jogador volta a receber o aviso ao entrar, inclusive em mundos já amaldiçoados. Cada início de trovoada na Superfície tem 20% de chance de provocar uma visita até o fim da trovoada a um jogador em Sobrevivência ou Aventura, inclusive no End ou Nether. O visitante causa cegueira em jogadores de Sobrevivência e Aventura em até 40 blocos, ataca jogadores com 10 pontos e preserva construções. A cegueira expira em até três segundos após o afastamento ou fim da visita.
+- **Miasma** — Dura o tempo restante do evento. Tentar comer alimentos comuns causa três segundos de veneno e um aviso. A barra de comida não aumenta.
+- **Morte** — A morte é real, sujeita às regras de reaparecimento e de manter inventário do mundo. Após reaparecer, o jogador é levado a outra região do pesadelo, escolhida entre 500 e 2.950 blocos do ponto de nascimento. O personagem perde o direito de aplacar o mundo nessa caçada. A Lápide e o Totem da Ganância ficam fora da recuperação do pesadelo.
+- **Retorno** — Antes de entrar, cada jogador tem uma cópia do inventário, armaduras e mão secundária salva no mundo. Ao sair, o pacote devolve os itens, XP, vida, fome e saturação originais e retorna à posição e direção de entrada. Se o ponto estiver obstruído, procura um espaço seguro próximo. A cópia é removida após a devolução. Corações e Totens no inventário ficam protegidos da morte no pesadelo. Na volta, as quantidades carregadas substituem as originais. O pacote tenta manter a posição na barra e deixa o excesso aos pés do jogador. Itens guardados em baús ficam no reino. A morte do Wendigo abre uma janela de 20 segundos para coletá-lo antes da saída individual.
+- **Vitória** — Coletar o Totem recém-derrubado encerra o pesadelo para todos e concede 10.000 XP a cada jogador conectado. Se alguém participou da caçada natural inteira sem morrer, o bônus de dano e a progressão de equipamento caem pela metade uma vez. Resíduos menores que seis unidades de bônus ou dias de progressão são zerados. A progressão volta a crescer no dia seguinte.
+- **Totem guardado** — Usar um Totem durante o evento libera somente seu portador e preserva a peça. Fora do pesadelo, usá-lo na Superfície com bônus de dano e chance de equipamento de até 1% cada e aprimoramento zero (qualidade e saque livres) desativa para sempre o aumento da dificuldade e novos pesadelos e Luas de Sangue neste mundo. Caso contrário, a tentativa preserva o Totem. Confira com `/enormousbedrock:progressao`. O Coração zera resíduos de até 1% na progressão natural. Os valores fixados por comando prevalecem até usar `/enormousbedrock:progressao_auto`.
+
+### Ovos e invocações na Superfície
+
+No Criativo, procure os ovos da Mariposa-Lanterna, do Coágulo e do Wendigo. Também aceitam invocação por comando. As Mariposas também surgem nas ilhas das nuvens.
+
+- `/summon enormousbedrock:lantern_moth` — A Mariposa nasce sem dono e vagueia. Segure farelo de osso a menos de 12 blocos para atraí-la até o rosto. Cada porção recupera dois corações e faz a criatura seguir quem a alimentou por último em até 40 blocos. Ela emite sons de repouso e medo, um alerta ao perceber o Wendigo e um clarão sonoro que afasta Creepers em até nove blocos sem dano direto. Quando há um Wendigo carregado na mesma dimensão, agita-se e acende a lanterna vermelha. A luz projetada em vermelho requer Visuais Vibrantes. Deixa um lampião se o saque de criaturas estiver ativo.
+- `/summon enormousbedrock:clot` — Voa atrás de jogadores em Sobrevivência ou Aventura, mantém distância e cospe sangue que causa fome e Medo por seis segundos. Medo reduz o dano causado em 25% e a velocidade em 20%. Não deixa itens.
+- `/summon enormousbedrock:wendigo` — O Wendigo livre usa a mesma espreita, investida, garrada e bramido do pesadelo. Ele revida e pode repetir garradas a cada 1,3 segundo contra o Warden, o Soldado Ancião e o Golem de Ferro. A garrada causa 9 pontos em jogadores e 12 em criaturas, antes da defesa. Fora da caçada, preserva as construções e deixa um Totem do Pesadelo comum se o saque de criaturas estiver ativo. Só o prêmio do caçador do evento concede XP coletivo ao ser recolhido.
+
+Para testar, use `/summon enormousbedrock:shadow_figure` na Superfície, inclusive durante o intervalo entre pesadelos, ou `/enormousbedrock:pesadelo` para iniciar diretamente. `/enormousbedrock:pesadelo_fim` encerra a sessão sem premiação e tenta recuperar retornos pendentes, inclusive de versões anteriores. A sessão iniciada pelo comando direto ou por um Vulto invocado durante o intervalo não reduz os modificadores. Ajustes em `CONFIG.bloodMoon`.
+
+## Lixão do Rei Bigorna
+
+Localize com `/locate structure enormousbedrock:lixao` em regiões novas de planície, com as mesmas opções de estruturas Jigsaw das ilhas. Para uma cópia de teste em uma área descartável e livre, use `/structure load enormousbedrock:lixao ~5 ~-5 ~5`. A cópia substitui blocos num volume de 63 × 26 × 63. O comando posiciona o piso central na altura dos pés.
+
+O portão abre para uma arena octogonal com gruas, caminhos de cobre exposto encerado e uma tribuna com o brasão da bigorna. Há 46 baús e barris. Cada um traz de uma a nove sucatas e tem 20% de chance de incluir um prêmio entre fragmentos de eco, discos, minérios, varas do End, cascas de shulker, armaduras, ferramentas e totens quebrados. O saque já está acessível. O arquivo da estrutura inclui o Rei no centro. Se o gerador omitir a entidade ou a arena for antiga, a detecção do piso a até 28 blocos por eixo pode criá-lo com o surgimento de criaturas ativo. Ele retorna ao centro caso passe do limite. O piso das estruturas novas fica um bloco acima da projeção anterior para proteger os rebaixos. Ao chegar perto do centro, uma migração gradual seca os recipientes encharcados e limpa o líquido residual nos vãos do piso. O Rei da estrutura recebe 500 de vida na primeira carga e mantém a vida restante ao recarregar. O Rei Bigorna aparece uma vez por arena, inclusive em lixões anteriores com o X intacto e espaço central livre. Não há lacaios.
+
+Para testar separadamente, use o ovo ou `/summon enormousbedrock:anvil_king`. O Rei tem 500 pontos de vida. A martelada atinge o chão em 1,1 segundo, causa 12 de dano base e arremessa 5 a 10 sucatas e três ferramentas de ferro com um uso restante. Abaixo de 250 de vida ele liga o ímã por 10 segundos. Itens soltos em até 26 blocos são atraídos. Pilhas absorvidas desaparecem e curam dois pontos por unidade até 140 de cura por ativação. Mesmo no limite de cura ele continua consumindo as pilhas do chão. Guarde os itens de valor. Interagir com um balde de água ou deixar o ímã puxar o balde cheio durante a atração interrompe a cura, causa 100 de dano e devolve o balde vazio em Sobrevivência. Cada balde cheio adicional também causa 100 de dano, até o golpe fatal. Depois do primeiro ímã ele cresce 20%, acelera, bate por 17 e recebe 50% mais dano. Em fúria, abaixo de 125 de vida, há uma segunda e última ativação de 10 segundos, com cura e vulnerabilidade a baldes renovadas. O tamanho, a velocidade e a força permanecem iguais. Ouça os passos metálicos graves, os sopros da fornalha e o impacto de bigorna. O golpe fatal retira a barra e inicia cinco segundos de quebra mecânica antes do desaparecimento e do saque. Derrotá-lo rende um Coração Maquinal com saque de criaturas ativo. Recompile com `python -B tests/build_lixao.py`.
+
+## Lua de Sangue na Superfície
+
+Durante a noite, entre os ticks 13000 e 23000, ocorre um sorteio de 15% por noite, com intervalo mínimo de três dias entre eventos. A Lua de Sangue mantém os jogadores na Superfície, com seus inventários e regras normais. A névoa avermelha o horizonte. A céu aberto as gotas caem continuamente, com velocidade, tamanho e intensidade variáveis. Coágulo, Brutamontes e Colossal emitem sons ao tomar dano. O evento suprime temporariamente a precipitação comum. A chuva vermelha usa partículas e não hidrata lavouras. Uma chuva ou trovoada interrompida pode voltar no fim com duração nova. O início manual funciona mesmo depois do perdão permanente, que continua bloqueando eventos naturais. Com Visuais Vibrantes, o módulo estável `@minecraft/server-graphics` 1.0.0 avermelha a iluminação da lua nativa, o horizonte e o alto do céu por bioma visitado. A fase da lua é preservada. Em modos clássicos, a lua mantém a aparência do pacote ativo. A névoa e as gotas continuam disponíveis. As cores são restauradas ao sair da dimensão ou ao terminar a chuva.
+
+Os avisos de início e fim da chuva, progressão de dificuldade, miasma, Coração e Totem do Pesadelo aparecem na barra de ação de todos os jogadores conectados, inclusive em outras dimensões. O uso do Totem dentro do Pesadelo anuncia a saída a todos, mas só quem o usou sai. Mana e efeitos deixam a linha livre por três segundos. Indicadores de equipamento e de interação local continuam individuais.
+
+A chuva tem 215 gotas por emissão. A cada oito segundos, perto de jogadores em Sobrevivência ou Aventura, podem surgir até nove Coágulos e quatro Brutamontes em 56 blocos. Há um sorteio de 25% para um único Colossal por evento. A geração depende da regra de surgimento de criaturas e de espaço livre. Os visitantes e as crias do Colossal exigem luz zero em locais sem iluminação do céu. Com claridade do céu, toleram até nível 4 de luz total, limitado pela leitura de luz celeste. Luz artificial fraca misturada ao luar pode passar nessa verificação. A busca inclui áreas cobertas próximas à altura do jogador. No evento iniciado por comando também surgem perto de jogadores no Criativo. As criaturas podem se deslocar para áreas iluminadas depois de nascer. Ao amanhecer, os efeitos e os visitantes desse evento desaparecem. Ajustes em `CONFIG.bloodRain`.
+
+Use `/enormousbedrock:lua_sangue` para iniciar o evento. Se necessário, o comando avança o relógio para a noite. Use `/enormousbedrock:lua_fim` para encerrar. A partir da 9.50.0, os comandos do Reino do Pesadelo são `/enormousbedrock:pesadelo` e `/enormousbedrock:pesadelo_fim`.
+
+## Coágulo Colossal e Brutamontes Coagulado
+
+Os três coagulados soltam ossos e carne podre ao morrer com saque habilitado. O comum solta de 1 a 2 de cada, o Brutamontes de 2 a 5 e o Colossal de 12 a 24, mais 1 ou 2 Corações da Lamúrea. O desaparecimento ao amanhecer não concede saque.
+
+Use os ovos no Criativo ou os comandos abaixo. Teste em Sobrevivência ou Aventura, em espaço aberto. Os dois detectam jogadores visíveis em até 32 blocos e podem surgir na Lua de Sangue. Os valores de dano são anteriores à defesa e à progressão do mundo.
+
+- `/summon enormousbedrock:colossal_clot` — Chefe voador com 420 pontos de vida. Abre a bocarra e grita ao avistar a presa e de tempos em tempos. Aproxima-se para dar uma chicotada de 9 pontos com alcance máximo de 3,5 blocos. Os três bicos cospem em sequência. Cada projétil aplica Fome, Medo e cinco segundos de Veneno. Ao soltar as crias, chama até dois Coágulos comuns por vez, respeitando quatro em 36 blocos. As crias temporárias somem após 90 segundos de jogo.
+- `/summon enormousbedrock:clotted_brute` — Brutamontes terrestre com 72 pontos de vida. A estocada de osso causa 5 pontos, a pancada lenta no chão causa 13 em até 4,5 blocos e a trombada em linha reta causa 8 e Fadiga de Mineração II por oito segundos. Saia da trajetória durante a preparação.
+- `/summon enormousbedrock:clot` — O Coágulo comum também ganhou som de cuspe. Seu projétil continua causando apenas Fome e Medo.
+
+## Ilhas das nuvens e Baleia das Nuvens
+
+Os quatro jardins e a Fortaleza dos Ventos passam a ser gerados pelo sistema [Jigsaw do Bedrock](https://learn.microsoft.com/en-us/minecraft/creator/documents/structures/jigsawtutorial?view=minecraft-bedrock-experimental) em chunks novos de biomas oceânicos. O filtro considera o bioma de origem, então uma borda pode ficar sobre a costa. Lagos em outros biomas ficam de fora. As construções antigas permanecem no mundo. O localizador procura as estruturas nativas e não indexa construções antigas ou criadas pelo comando de teste.
+
+- `/locate structure enormousbedrock:ilha_nuvens` procura um jardim.
+- `/locate structure enormousbedrock:fortaleza_ventos` procura o palácio.
+
+Procure o piso em Y 192. Os arquivos nativos incluem a construção e os baús. Ao se aproximar, o script identifica a altura pelo marcador de magnetita sob o piso e adiciona os moradores com o surgimento de criaturas habilitado. Se só parte da ilha estiver carregada, tenta completar a população a cada cinco segundos. Preserve a magnetita para a reposição. Cada conjunto pode abrigar três Mariposas-Lanterna e uma Baleia. Para recompilar os cinco modelos depois de alterar os desenhos, execute `python tests/build_sky.py` na raiz do projeto.
+
+**Fortaleza dos Ventos** — Use `/enormousbedrock:ilha_nuvens 5` em uma planície livre e permaneça perto até a conclusão. A variante também aparece naturalmente em cerca de um oitavo dos locais candidatos. Ocupa uma reserva de 63 × 63 blocos em nove seções. A montagem pelo comando grava o progresso e pode continuar quando a área voltar a ficar carregada. Há quatro torres, muralhas, jardins, uma cúpula de vidro e cobre, dois Golens de Ferro e dois de Sucata. Nas novas fortalezas, quebre a lanterna marinha central do piso para acessar o baú em Y 191. Ele contém as provisões do gazebo e um Núcleo de Golem garantido.
+
+**População** — Mariposas e Baleias silvestres, inclusive as invocadas, desaparecem depois de 15 minutos de jogo. O prazo também é verificado ao recarregar a criatura. Alimentar, laçar ou nomear protege o animal permanentemente. O registro anterior do cuidador da Mariposa é aceito. Baleias alimentadas antes da 9.47.0 não tinham esse registro e precisam receber um peixe, laço ou nome para garantir a proteção. Em ilhas carregadas próximas a jogadores, a reposição respeita a regra de geração de criaturas, o espaço disponível, o limite local em 64 blocos e o prazo de 15 minutos de cada vaga.
+
+- **Teste** — Em uma planície, use `/enormousbedrock:ilha_nuvens`. O comando dispensa a exigência de água e constrói um conjunto permanente acima do jogador se houver espaço. Acrescente um número de 1 a 5 para escolher os jardins originais, o gazebo central, a ponte sobre a lagoa, as quatro ilhotas laterais ou a Fortaleza dos Ventos. Na variante 2, o baú do gazebo contém um laço, peixes, farelo de osso e, em 50% dos casos, um Totem Quebrado. A Baleia é imune a quedas e a dano de contato, inclusive de cactos. Também tem ovo e aceita `/summon enormousbedrock:cloud_whale`.
+- **Passeio** — A Baleia vagueia livremente. Pode ser laçada e continua onde foi solta. Segure bacalhau, salmão, peixe tropical ou baiacu a até 36 blocos para atraí-la. Ela aceita bacalhau e salmão assados também. Ofereça um peixe e interaja novamente durante os 7,4 segundos do pouso. Os corações indicam que a Baleia aceitou o peixe. Ela não se reproduz. Para desmontar, use o controle habitual.
+- **Vara com Peixe** — Combine uma vara de pesca e um bacalhau, salmão, peixe tropical ou baiacu cru, em qualquer posição. Monte e segure a vara para guiar a Baleia na direção da câmera, inclusive para subir ou descer. Use a vara para acionar o jato azul-claro pelo espiráculo. O laço tem prioridade sobre a direção da vara.
+- **Canto e chuva** — Toque um chifre de cabra a até 40 blocos para ouvir a resposta. A Baleia também emite sons próprios ao engolir peixe, chover e soltar o jato. Em dias claros, a primeira chuva fica programada para 10 a 20 segundos após o carregamento da Baleia. Depois, ela faz chover por 12 segundos em intervalos de 45 a 100 segundos. A cada três segundos de chuva, a Baleia percorre em faixas uma área de 11 × 11 blocos até 144 blocos abaixo de si. Os cultivos comuns avançam até duas fases por aplicação e blocos de grama com espaço livre têm 40% de chance por passagem de gerar grama baixa, samambaias e flores. O crescimento independe de contato com partículas. As gotas visíveis alcançam até 48 blocos e param sobre os obstáculos. O clima do mundo permanece igual.
+
+## Desgaste e cota de malha
+
+As quatro receitas de cota de malha usam somente correntes de ferro no desenho normal da armadura. São 5 para o capacete, 8 para o peitoral, 7 para a calça e 4 para as botas.
+
+O antigo desconto automático de desgaste foi removido. A têmpera da Forja, as runas e os encantamentos continuam independentes.
+
+- Ferramenta inadequada ao bloco perde 4 pontos extras. Por exemplo, evite picareta na madeira ou nas folhas.
+- Na água, a cada dois segundos, cada peça de cobre perde 6 pontos e cada peça de ferro perde 1. Netherita perde 1 ponto a cada oito segundos. Ouro não sofre corrosão na água. Esse desgaste não cria estágios de oxidação.
+- Em chamas, armaduras perdem 2 pontos a cada meio segundo. Lava, ghast, blaze e cubo de magma também provocam desgaste térmico. Atacar o cubo ou rebater a bola de fogo do ghast desgasta a arma ou ferramenta. Ouro perde o triplo por calor e netherita é imune a esse extra.
+- Slimes corroem 4 pontos por golpe na armadura atingida e na ferramenta ou arma usada contra eles, inclusive netherita.
+- Explosões cobram mais 10 pontos por peça de netherita, 16 de diamante, 24 de ferro ou malha, 30 de cobre e 36 dos demais materiais.
+
 ## Soldado de Cobre Ancião
 
-O chefe surge raramente na superfície de planícies e florestas de pinheiros gigantes, com luz de 0 a 7 e dificuldade Fácil ou superior. Aparece sozinho, com peso de surgimento 1 e limite local de um na superfície. Não tem ovo. O Ovo Dourado avisa que o Soldado não pode ser capturado e permanece na mão. As versões atuais de aldeão e aldeão zumbi podem ser capturadas normalmente. Para testar, use `/summon enormousbedrock:ancient_copper_soldier` em uma área aberta. A colisão mede 2,6 blocos de largura e 4,4 de altura.
+O pacote observa chunks carregados até quatro chunks ao redor dos jogadores e acompanha seu descarregamento nas três dimensões. Depois de sete dias do mundo sem carga, cada retorno tem 0,5% de chance de trazer um Soldado, em qualquer bioma. O histórico começa ao instalar esta versão. A primeira visita registra o chunk. O surgimento exige espaço, distância de pelo menos 24 blocos dos jogadores, criaturas ativas e dificuldade acima de Pacífico. Não tem ovo. O Ovo Dourado avisa que o Soldado não pode ser capturado e permanece na mão. As versões atuais de aldeão e aldeão zumbi podem ser capturadas normalmente. Para testar, use `/summon enormousbedrock:ancient_copper_soldier` em uma área aberta. A colisão mede 2,6 blocos de largura e 4,4 de altura.
 
-O Soldado tem 1.300 pontos de vida e barra de chefe visível até 55 blocos. Ele persegue jogadores a até 32 blocos (velocidade base 0,17, multiplicada por 1,15 na perseguição) e resiste à repulsão. O golpe de dois punhos causa de 32 a 48 de dano base. Afaste-se durante a preparação de 1,1 segundo. A animação completa dura dois segundos. A cada 16 segundos o Soldado verifica se tem alvo. Durante o grito de 3,2 segundos ele repele jogadores a até cinco blocos e causa seis pontos de dano. Em seguida recebe Força I e Velocidade II por oito segundos. Pode desaparecer quando os jogadores se afastam.
+O Soldado tem 1.300 pontos de vida e barra de chefe visível até 55 blocos. Ele persegue jogadores e criaturas à vista, inclusive o Warden, a até 32 blocos (velocidade base 0,17, multiplicada por 1,15 na perseguição) e resiste à repulsão. O golpe de dois punhos causa de 32 a 48 de dano base. Afaste-se durante a preparação de 1,1 segundo. A animação completa dura dois segundos. A cada 16 segundos o Soldado verifica se tem alvo. Durante o grito de 3,2 segundos ele repele jogadores e criaturas a até cinco blocos e causa seis pontos de dano. Em seguida recebe Força I e Velocidade II por oito segundos. Pode desaparecer quando os jogadores se afastam.
 
 Com os drops de criaturas ativos, ele deixa um Núcleo de Golem, 3 a 6 blocos de cobre, 2 a 5 blocos de musgo e 4 a 8 blocos de tijolos de ardósia. A derrota pelo jogador rende 100 pontos de experiência.
 
-## Britadeira
+## Mineradora
 
-Use a bancada ou obtenha a ferramenta com `/give @s enormousbedrock:jackhammer`. Preencha a primeira e a última fileira com três barras de cobre (`minecraft:copper_ingot`) cada. No meio, da esquerda para a direita, coloque um Motor de Redstone, um pistão comum ou grudento e um bloco de ferro.
+Use `/give @s enormousbedrock:jackhammer` ou monte na bancada com barras de ouro (O), Motor de Redstone (M), pistão aderente (P) e bloco de ferro (I). O ponto indica espaço vazio.
 
 ```text
-XXX
-ABC
-XXX
+O..
+MPI
+O..
 ```
 
 - Minere normalmente para quebrar um bloco com velocidade 6, equivalente à de ferro. A dureza de cada material continua influindo no tempo. Use a interação para abrir um cubo de 3×3×3 centrado no alvo, com um bloco de alcance em cada sentido.
 - **Atenção aos baús vizinhos.** Em pé, clicar diretamente em um bloco interativo reconhecido mantém a interação dele. Agache para quebrá-lo diretamente. Se o alvo for outro bloco, o corte inclui os recipientes e máquinas vizinhos mesmo em pé. O script preserva água, lava e a água contida em blocos encharcados. Blocos de interação de outros packs podem precisar de integração.
-- A ferramenta fornece +9 de dano na mão, tem 4.096 de durabilidade e gasta um uso por corte bem-sucedido, mesmo quebrando 27 blocos. Golpes usam o desgaste nativo de ferramenta. Na bigorna, cada pistão comum ou grudento repara até 1.024 pontos.
+- A ferramenta fornece +9 de dano na mão, tem 140 de durabilidade e cobra um ponto por bloco efetivamente quebrado no corte em área, inclusive com Inquebrável. O corte para quando a ferramenta quebra. A posição em primeira pessoa deixa mais espaço junto à mira. Golpes usam o desgaste nativo de ferramenta. Na bigorna, cada pistão comum ou grudento repara até 35 pontos. Cinco cortes completos deixam cinco pontos.
 - A classe interna é própria. A compatibilidade de picareta permite Inquebrável, Reparação, Eficiência, Fortuna e Toque de Seda. Eficiência vale para a mineração individual. No 3×3×3 o script consulta o saque com a ferramenta equipada antes de remover cada bloco. Recipientes e algumas estruturas compostas usam a destruição do jogo. O corte por script não reproduz todos os eventos da mineração manual, como a geração de experiência por minério.
 
 ## Forja
 
-Obtenha a Forja no Criativo ou com `/give @s enormousbedrock:forge`. A receita fica para a revisão de fabricação. Ela começa apagada. Use um balde de lava para acender ou um balde de água para apagar. No Sobrevivência o balde volta vazio. A lava permanece até o resfriamento. Enquanto acesa, a Forja anima a grade, as frestas e o braseiro e causa quatro pontos de dano de lava a cada meio segundo a quem pisar dentro, além de atear fogo por oito segundos.
+Na bancada, coloque um caldeirão no meio da primeira fileira, grades de ferro no centro e tijolos de ardósia nas outras sete posições. Ela começa apagada. Use um balde de lava para acender ou um balde de água para apagar. No Sobrevivência o balde volta vazio. A lava permanece até o resfriamento. Enquanto acesa, a Forja anima a grade, as frestas e o braseiro e causa quatro pontos de dano de lava a cada meio segundo a quem pisar dentro, além de atear fogo por oito segundos.
 
 Encoste um caldeirão cheio de água e uma bigorna intacta ou com desgaste intermediário na Forja. A bigorna mais desgastada e blocos em diagonal não contam. O caldeirão permanece cheio após o uso.
 
@@ -105,7 +227,7 @@ O script poupa um ponto a cada três de desgaste observado com a peça equipada 
 
 ## Funil de Ouro
 
-Na bancada, use `O O / OBO /  O ` com cinco barras de ouro e um baú no centro. No Criativo, use `/give @s enormousbedrock:gold_hopper`. Ative os recursos experimentais de criador indicados na instalação para usar o inventário do bloco.
+Use `OEO / OBO / .O.` com cinco barras de ouro, uma esmeralda acima do baú central e os cantos inferiores vazios. No Criativo, use `/give @s enormousbedrock:gold_hopper`. Ative os recursos experimentais de criador indicados na instalação para usar o inventário do bloco.
 
 Agache e coloque o funil contra o recipiente de destino. O bico aponta para a face clicada e a boca fica no lado oposto. O corpo inteiro gira nas seis direções. Para transportar para cima, coloque o funil sob o destino e o baú de origem embaixo do funil.
 
@@ -117,15 +239,15 @@ A interface separa os dois espaços com uma seta. Outros add-ons com contêinere
 
 ## Motor de Redstone
 
-Na bancada, use `.F. / RPR / CCC`. F é barra de ferro, R é pó de redstone, P é repetidor e C é pedregulho. O ponto é um espaço vazio. No Criativo, use `/give @s enormousbedrock:redstone_engine`.
+Use `.R. / GPG / SSS`. O ponto indica espaço vazio, R é bloco de redstone, G é barra de ouro, P é repetidor e S é pedra lisa. Procure Motor de Redstone na categoria Itens do Criativo pelo ícone da face frontal e use sobre o chão. O motor ocupa um bloco inteiro. A carcaça recua um pixel da textura em relação às oito quinas de latão. O visor vermelho indica a frente e a grade marca a entrada traseira. No Criativo, use `/give @s enormousbedrock:redstone_engine`.
 
-O cubo vermelho marca a saída e fica voltado para você na colocação. Alimente apenas a grade traseira com uma alavanca ligada, pó energizado ou bloco de redstone. As duas laterais, o topo e a base acendem enquanto houver energia na traseira. A saída frontal alterna entre força 15 por dois ticks e zero por oito ticks, dois pulsos por segundo a 20 TPS. A pausa permite que uma lâmpada de redstone se apague entre pulsos. Com Visuais Vibrantes, as partes vermelhas da frente e da grade brilham mesmo em repouso. O brilho das outras quatro faces acompanha a alimentação traseira.
+A saída frontal fica voltada para você ao colocar o motor. Alimente pela traseira com alavanca ligada, pó energizado ou bloco de redstone. A saída alterna entre força 15 por dois ticks e zero por oito ticks. O visor acende com alimentação traseira ou repouso de força 5. Durante a pausa de oito ticks, o motor aguarda até o próximo pulso para consultar a entrada.
 
 Interaja com o motor de mão vazia ou com um item para escolher o sinal quando a entrada estiver desligada. O padrão é apagado, com força zero. No modo aceso, a força 5 alimenta até cinco pós em linha à frente. Agache para colocar blocos sem mudar o modo.
 
 ## Cortador de Madeira
 
-Na bancada, coloque uma barra de ferro centralizada sobre uma fileira de três tábuas. No Criativo, use `/give @s enormousbedrock:wood_cutter`. Abra o bloco com **Recursos de Criador Futuros** ativos. A tela usa o inventário do jogador e a barra rápida. Arraste a madeira até a entrada, escolha um corte à esquerda e pegue o produto à direita da seta. É possível reorganizar as pilhas enquanto a estação está aberta.
+Na bancada, coloque uma barra de ferro centralizada sobre uma tábua entre duas toras. Pode misturar espécies. No Criativo, use `/give @s enormousbedrock:wood_cutter`. Abra o bloco com **Recursos de Criador Futuros** ativos. A tela usa o inventário do jogador e a barra rápida. Arraste a madeira até a entrada, escolha um corte à esquerda e pegue o produto à direita da seta. É possível reorganizar as pilhas enquanto a estação está aberta.
 
 A escolha reserva o material de um lote e coloca o produto no espaço de saída. Clique no mesmo corte para desfazer ou escolha outro para trocar. Retirar parte do lote confirma o corte. Depois de esvaziar a saída, o próximo lote fica pronto se houver material. Fechar a tela devolve a madeira restante e a reserva intacta ao inventário. O excedente cai junto ao bloco. Esses espaços usam itens reais também no Criativo.
 
@@ -249,7 +371,7 @@ Urso-polar, panda, porco, lhama, bacalhau, salmão, baiacu e peixe tropical deix
 
 - **Velas.** Ponha uma linha diretamente acima de uma unidade de óleo na bancada para obter uma vela.
 - **Combustível.** Uma unidade de óleo alimenta a fornalha por 80 segundos, o equivalente a oito operações comuns.
-- **Cobre.** Use o óleo no bloco para encerar sem alterar a oxidação. Para o funil de cobre do pacote, agache ao aplicar. Para baús de cobre, use um baú simples vazio. Baús duplos ou com itens ficam intactos.
+- **Cobre.** Use o óleo no bloco para encerar sem alterar a oxidação. Partículas douradas confirmam a aplicação. Óleo e sal funcionam nos blocos oxidáveis, inclusive para-raios, estátuas e funis, no carrinho de funil de cobre, no Golem de Cobre, no Relojoeiro e no Soldado. Sal avança uma fase e produz partículas verdes. A cera impede o avanço. Armas, ferramentas e armaduras de cobre dispensam cera. Para baús de cobre, use um baú simples vazio. Baús duplos ou com itens ficam intactos.
 - **Fogueiras.** Use o óleo em uma fogueira comum ou das almas acesa e vazia. A **Fogueira Ensebada** e a **Fogueira de Alma Ensebada** mantêm a chama e a iluminação sem fumaça. Use a pá para apagar e a pederneira para reacender, preservando a direção. O machado não alterna a chama. Só as acesas causam dano ao pisar e emitem luz. Com Vibrant Visuals, a luz é laranja na comum e azul na de alma. Nenhuma cozinha alimentos. O tempo de quebra configurado é de 0,5 segundo nas quatro variantes. Quebrar rende dois carvões vegetais ou, com Toque Suave, a fogueira vanilla correspondente.
 - **Consumo.** Beber óleo causa náusea por 10 segundos e veneno por 5 segundos, sem devolver frasco.
 
@@ -283,15 +405,15 @@ Use o totem no ar para abrir a lista com quatro faixas por página. O ícone ind
 
 Só o Totem atravessa dimensões. O retorno mede a distância horizontal do jogador à Fundação pelas coordenadas locais, sem conversão do Nether nem limite de alcance. Sem Pilar, vale a mesma tarifa da ida. Com um ou mais Pilares, custa 1 XP a cada 100 blocos ou fração, mínimo de 1. O jogo verifica a coluna novamente e procura um piso com dois blocos de ar até dois blocos ao redor da Fundação e até dois de desnível. Se não encontrar, tenta o topo da Ponte. Alterar a altura da coluna preserva o registro. Falha de carregamento, chegada obstruída ou teleporte recusado não consomem XP. Ajustes em `CONFIG.soulBridge` em `EB_behavior_pack/scripts/config.js`.
 
-Na bancada, cada barra separa uma linha. Use **D** para ardósia polida, **P** para pérola do End, **C** para catalisador de sculk, **S** para gritador de sculk, **E** para fragmento de eco e ponto para espaço vazio.
+Na bancada, cada barra separa uma linha. Use **D** para tijolos de ardósia, **I** para bloco de ferro, **B** para bloco de esmeralda, **K** para sculk, **R** para ardósia reforçada, **P** para pérola do End, **C** para catalisador de sculk, **S** para gritador de sculk, **T** para Totem Quebrado e ponto para espaço vazio.
 
 | Peça | Receita |
 | --- | --- |
-| Porta da Criação | `.D. / DPD / DCD` |
-| Fundação da Criação | `.D. / DPD / DSD` |
-| Pilar da Criação | `.D. / .E. / .D.` |
-| Ponte da Criação | `DPD / .S. / .D.` |
-| Totem da Impermanência | `.E. / EPE / .E.` |
+| Porta da Criação | `IDI / DPD / IDI` |
+| Fundação da Criação | `DBD / DPD / DBD` |
+| Pilar da Criação | `DCD / DKD / DCD` |
+| Ponte da Criação | `KPK / DSD / DRD` |
+| Totem da Impermanência | `.P. / PTP / .P.` |
 
 ## Fornalha do Diabo
 
@@ -299,13 +421,13 @@ A receita fica sempre desbloqueada. No livro da bancada, selecione todas as rece
 
 Com **Visuais Vibrantes**, a fornalha ilumina os arredores em azul-ciano. A intensidade permanece em 12 em todos os modos gráficos.
 
-Na bancada, use seis blocos de tijolos vermelhos do Nether, dois blocos de cobre cinzelado e uma areia das almas.
+Use quatro blocos de tijolos vermelhos do Nether, quatro blocos de cobre e uma areia das almas.
 
 | Esquerda | Centro | Direita |
 |---|---|---|
-| Tijolos vermelhos do Nether | Tijolos vermelhos do Nether | Tijolos vermelhos do Nether |
-| Cobre cinzelado | Areia das almas | Cobre cinzelado |
-| Tijolos vermelhos do Nether | Tijolos vermelhos do Nether | Tijolos vermelhos do Nether |
+| Bloco de cobre | Tijolos vermelhos do Nether | Bloco de cobre |
+| Tijolos vermelhos do Nether | Areia das almas | Tijolos vermelhos do Nether |
+| Bloco de cobre | Tijolos vermelhos do Nether | Bloco de cobre |
 
 A Fornalha do Diabo (`enormousbedrock:devils_furnace`) trabalha sem combustível. Cada item leva 100 ticks (5 segundos a 20 TPS) a partir da detecção da entrada, verificada a cada 5 ticks. Saída bloqueada pausa a contagem. Trocar o tipo de material ou recarregar o mundo reinicia a contagem do item em andamento e preserva as pilhas.
 
@@ -351,7 +473,7 @@ Se a interface continuar ocupada, o jogo envia os efeitos do mod e os prazos no 
 
 Rancor e Coragem do Imperador compartilham o registro em `scripts/lib/status_effects.js`. Sistemas podem consultar `getStatuses(entity)` e a tag `enormousbedrock:ancient_grudge`. São status geridos pelo BP. A API de efeitos nativos não registra novos tipos para a tecla F ou o comando vanilla `/effect`.
 
-A resolução padrão é 32×32 pixels. Os golens de Lápide e Mausoléu usam os atlas originais de 128×256 e 256×256, respectivamente. O Soldado usa o atlas de 256×256 do modelo original. A Britadeira usa ícone de 32×32 e textura de mão de 128×128. O Motor usa 128×128 com mapas MERS e o Cortador usa 64×64, inclusive nos 32 quadros da serra. Veja a [frente](EB_resource_pack/textures/blocks/redstone_engine_front.png) e a [grade traseira](EB_resource_pack/textures/blocks/redstone_engine_back.png). A Forja usa 64×64 com 16 quadros nas faces animadas. A frente da fornalha usa 16 quadros de 32×32. Os painéis da interface conservam as dimensões próprias.
+A resolução padrão é 32×32 pixels. Os golens de Lápide e Mausoléu usam os atlas originais de 128×256 e 256×256, respectivamente. O Soldado usa o atlas de 256×256 do modelo original. A Mineradora usa ícone de 32×32 e textura de mão de 128×128. O Motor usa 128×128 com mapas MERS e o Cortador usa 64×64, inclusive nos 32 quadros da serra. A Forja usa 64×64 com 16 quadros nas faces animadas. A frente da fornalha usa 16 quadros de 32×32. Os painéis da interface conservam as dimensões próprias.
 
 ### Elixires e idiomas
 
@@ -383,29 +505,100 @@ Execute `python tests/build_test.py` na raiz do projeto. O comando valida os pac
 
 Para atualizar no mesmo mundo, importe diretamente o novo teste.mcaddon. Os UUIDs são preservados e a versão dos dois manifests aumenta. Confira uma única entrada ativa de cada tipo, com a mesma versão no nome do BP e do RP. Se houver duplicatas, feche o mundo e rode `python tests/check_world.py "<pasta do mundo>"` para comparar as listas e cópias locais com o ZIP. Esse diagnóstico é somente leitura.
 
+## Golem Relojoeiro
+
+Monte um **bloco de cobre comum** no chão, uma **lâmpada de cobre** nova sobre ele e uma **moldura brilhante** numa face lateral da lâmpada. Coloque a **abóbora esculpida** por último. O relógio dentro da moldura é decorativo. A remoção do suporte solta a moldura e o conteúdo conforme as regras do jogo. Também há ovo no Criativo.
+
+O Relojoeiro procura alvos em uma esfera de **15 blocos** a partir de sua posição. A primeira tentativa ocorre após 10 segundos. Sem mudanças possíveis, ele não anima nem oxida e espera 30, 60 e depois 120 segundos entre buscas. Depois de um pulso útil, o próximo ciclo é dedicado a dar corda. No seguinte, volta a tentar acelerar. Há 30 segundos de espera entre ciclos ativos.
+
+- Trigo, cenoura, batata, beterraba, caules de melancia e abóbora, frutas doces, cacau e fungos do Nether amadurecem. Cana cresce até três blocos e bambu até dezesseis, limitados pelo espaço e pela esfera. Terra iluminada junto à grama pode virar grama.
+- Mudas com espaço formam uma árvore compacta da espécie. Carvalho escuro e pálido exigem quatro mudas em quadrado. Sem espaço, o golem adianta o estágio da muda para o jogo tentar o crescimento normal.
+- Filhotes vanilla com evento de crescimento tornam-se adultos, exceto variantes de zumbis. Colmeias e ninhos ficam cheios de mel. As faces disponíveis de uma drusa de ametista formam cristais maduros.
+- Cobre oxidável sem cera chega à oxidação máxima. O pulso preserva blocos alagados, baús duplos e baús com conteúdo.
+
+Depois de uma mudança, o Relojoeiro sem cera oxida com partículas e trava. Use **um favo de mel ou óleo** para destravá-lo e protegê-lo dos pulsos seguintes. Também é possível encerar antes da primeira aceleração. O sal provoca a oxidação imediata quando não há cera. A Sucata repara a vida do Relojoeiro.
+
+## Golem de Magnetita
+
+Empilhe **um bloco de ouro, uma magnetita e uma abóbora esculpida**, nessa ordem de baixo para cima. O golem vira para quem o montou, anima o carregamento e começa no raio 0. Também há ovo no Criativo.
+
+- Ele se vira para quem interage. De pé, arraste o controle de raio e aplique. O raio 0 mantém o chunk atual, o 1 mantém 3×3 e o 2 mantém 5×5, incluindo o centro. Mudar o raio repete a animação de carregamento. Fechar sem mudar o raio não aciona gesto.
+- Escolha os feixes dos quatro cantos desligados, por 10 segundos ou sempre visíveis. Aplique de novo para rever a marcação temporária.
+- Para remover, marque **Desmontar** e aplique. Após o gesto de entrega, ele libera a área e devolve ouro, magnetita e abóbora.
+- Interaja agachado para percorrer sete poses e voltar à inicial. Ele não anda, combate ou sofre dano. Afunda na água e na lava. Ao cruzar uma divisa por correnteza, recentraliza a área. O Ovo Dourado não o captura.
+- A área de simulação é restaurada ao reabrir o mundo. Animais, itens e circuitos continuam sujeitos às regras normais de simulação, inclusive desaparecimento de itens. Farms que dependem da presença de um jogador podem parar. O golem não cria jogadores nem mantém o mundo aberto.
+- O limite de chunks da Script API é compartilhado pelo pacote e inclui sobreposições. Aumentar o raio pode reduzir o desempenho. Se faltar capacidade, o menu avisa. Áreas inativas voltam a tentar a cada 10 segundos.
+
+## Golem de Baú
+
+Coloque **uma abóbora esculpida sobre um baú simples vazio**. Um baú duplo, com conteúdo ou de armadilha não ativa a montagem. Também há ovo no Criativo.
+
+- Interaja de pé para abrir os 27 espaços. O golem para, olha para você e abre a tampa. O inventário é compartilhado. Ele nasce sentado e segue quem o levanta, mantendo cerca de 2,5 blocos de distância. Abrir o inventário não muda o guia. Foge de monstros sem atacar e procura passagem pelo chão, com desníveis de até um bloco. A partir de 16 blocos, tenta se teleportar para um piso seguro perto do guia na mesma dimensão. Se não encontrar onde pousar, tenta novamente depois. Sentado, lotado ou com o inventário aberto, permanece no lugar.
+- Interaja agachado para alternar entre sentar e levantar. O golem senta automaticamente quando os 27 espaços estão ocupados. Não volta a andar enquanto estiver lotado.
+- Deixe uma amostra de cada tipo de item que deseja recolher. Antes de seguir o jogador, ele procura itens do mesmo tipo em até 6 blocos e recolhe a até 2,6 blocos. Faz uma coleta por animação, inclusive sentado manualmente fora do funil. A coleta pausa durante a consulta ao inventário.
+- Faça-o sentar sobre um funil comum ou sob um Funil de Cobre para descarregar. Ele cabe em um vão de um bloco. Redstone trava a transferência. Se a lotação iniciar a descarga, ele espera até o fim, mesmo depois de liberar o primeiro espaço. Se você mandou sentar, ele espera outro comando para levantar.
+- Ao cair, ele se levanta e não sofre dano de queda. Se continuar lotado ao aterrissar, volta a sentar. Tem 12 pontos de vida (6 corações). O conteúdo acompanha o golem ao salvar o mundo e cai ao morrer. O Ovo Dourado só pode capturá-lo vazio.
+
+Nos golens antigos, as pilhas salvas além dos 27 espaços visíveis passam para vagas livres ao fechar o inventário. Se o baú voltar a encher, retire os itens e reabra ou use um funil para descarregar tudo.
+
+## Golem de Fornalha
+
+Coloque uma abóbora esculpida sobre uma **fornalha comum ou potente vazia**. A montagem preserva fornalhas com itens e ignora a Fornalha do Diabo. O golem também tem ovo no Criativo.
+
+- Interaja com a mão vazia para pilotar. Use a direção da câmera e os controles de movimento para voar. Há um assento. Desmonte sobre o golem ou pule em cima dele para usá-lo como plataforma enquanto estiver sobre ele. Sem piloto e com a plataforma livre, acompanha o jogador mais próximo e desacelera a cerca de 3,5 blocos. A chama e a hélice continuam audíveis mesmo enquanto o golem serve de plataforma.
+- Para estacionar, acerte uma bola de neve ou interaja com gelo comum, compacto ou azul, bloco ou camada de neve, balde de água ou balde de neve em pó. Entrar na água também apaga o golem. Ao apagar, emite um chiado, recolhe a hélice e desce até o chão, inclusive debaixo da água.
+- Fora da água, use pederneira, bloco de magma ou balde de lava para reacender. Em Sobrevivência, cada troca consome um bloco, o conteúdo do balde ou um uso da pederneira. O balde vazio fica na mão.
+- Aceso e sem combustível, fica até um bloco acima do chão. Para subir mais, use carvão (60 segundos), bloco de carvão (10 minutos) ou balde de lava (12 minutos). Os tempos acumulam e só são descontados durante voo alto.
+- Tem 10 pontos de vida, não aceita laço e não tem ataques. Ao morrer, deixa de 1 a 2 carvões e de 1 a 5 pedregulhos.
+
+## Golem de Sino
+
+Coloque uma tora no chão, um sino sobre ela e uma tora de cada lado do sino. Deixe ar sob os braços e coloque a abóbora esculpida por último. A montagem funciona nos dois eixos e aceita mistura de toras comuns, descascadas e caules carmesins ou distorcidos. Também há um ovo no Criativo.
+
+```text
+          Abóbora
+Tora       Sino       Tora
+           Tora
+```
+
+O Golem de Sino mede 3 blocos, tem 64 pontos de vida e passeia em um raio de 48 blocos. Para e olha para jogadores e aldeões ao acenar. Quando detecta um monstro a até 16 blocos, toca um alarme rápido de oito badaladas e alerta os Golens de Ferro a até 20 blocos para ajudarem no combate. Ele se aproxima e toca o sino três vezes, com intervalo mínimo de 4,5 segundos entre sequências. Não foge nem revida contra jogadores.
+
+- Ao ser atingido, o golem toca o sino. Cada batida de combate causa 1 ponto de dano sônico aos monstros a até 7 blocos.
+- A até 10 blocos, jogadores e golens aliados recebem Força I. Aldeões recebem Regeneração I, Velocidade I e Invisibilidade. Cada batida renova os bônus por 6 segundos, com partículas visíveis.
+- Ao morrer, deixa 2 a 4 barras de ouro e tem 25% de chance de deixar 1 a 3 gravetos.
+
+Com o surgimento de criaturas ativo, o jogo verifica periodicamente vilas próximas de jogadores na superfície. O mod reconhece uma vila pela presença de um sino, uma cama e pelo menos dois aldeões próximos. Cada posição de sino tem uma tentativa de 25% quando há espaço livre e nenhum outro Golem de Sino a até 48 blocos. Recarregar a área não repete o sorteio.
+
 ## Golem de Sucata
 
-Monte um T vertical de quatro **Blocos de Sucata**, com três blocos na horizontal e um embaixo do centro. Deixe ar sob os braços. Coloque uma abóbora esculpida por último, sobre o centro. Os dois eixos funcionam. O golem tem 60 pontos de vida e velocidade 0,32. Ele tende a ficar a até 12 blocos do ponto de montagem. Golens já existentes adotam a primeira posição carregada após a atualização.
+Use três **Blocos de Sucata**. Coloque um na base e dois no andar de cima, um de cada lado do espaço central. Deixe ar sob os braços e termine com a abóbora esculpida entre eles. Os dois eixos funcionam.
 
-Ele busca aliados em até 12 blocos. Cada conserto restaura até 15 pontos de vida ou raspa um estágio de oxidação de um Golem de Cobre sem cera. O Golem de Ferro ferido tem prioridade até durante conflitos. Fora disso, a Sucata foge de monstros e agressões, depois trata outras Sucatas e limpa o cobre. Atacá-la provoca os Golens de Ferro em até 16 blocos por até 15 segundos.
+```text
+Sucata   Abóbora   Sucata
+          Sucata
+```
 
-Quando está livre, tenta plantar flores ou cavar a cada 20 a 50 segundos. Deixe chão de terra ou grama e espaço livre em volta. Plantar depende de `mobGriefing` e cavar respeita `doMobLoot`. Cada escavação bem-sucedida traz um item, sem remover o chão.
+O golem mede 1,5 bloco, tem 60 pontos de vida e velocidade 0,22. Ele passeia em um raio de 48 blocos e mantém a origem ao recarregar. Até 24 blocos da câmera, o escapamento solta uma pequena baforada a cada 1,5 segundo. Ao morrer, deixa 3 a 5 Sucatas e tem 25% de chance de deixar um carvão.
+
+Ele busca aliados a até 18 blocos e aceita consertos até 48 blocos da origem. Cada conserto restaura até 15 pontos de vida ou raspa um estágio de oxidação de um Golem de Cobre sem cera. O Golem de Ferro ferido tem prioridade até durante conflitos. Fora disso, a Sucata foge de monstros e agressões, depois trata Golens de Sino, Baú, Fornalha, Relojoeiro, outras Sucatas e limpa o cobre. Atacá-la provoca os Golens de Ferro em até 16 blocos por até 15 segundos.
+
+Quando está livre, tenta plantar flores (70%) ou cavar (30%) a cada 20 a 50 segundos se o terreno permitir. Deixe chão de terra ou grama e espaço livre em volta. Plantar depende de `mobGriefing` e cavar respeita `doMobLoot`. Cada escavação bem-sucedida traz um item, sem remover o chão.
 
 | Grupo | Chance total | Itens com chances iguais no grupo |
 |---|---:|---|
-| Comum | 84% | Graveto, barra de cobre, ferro bruto, sílex, pena, sementes de trigo, batata, beterraba, bola de argila, agregado de resina |
-| Raro | 14,4% | Quartzo, fragmento de ametista, pepita de ouro, pérola do End |
-| Muito raro | 1,6% | Livro com encantamento aleatório, vagem de planta ancestral |
+| Comum | 100% | Graveto, barra de cobre, ferro bruto, sílex, pena, sementes de trigo, batata, beterraba, bola de argila, agregado de resina |
 
 ## Destilaria, Sal, Álcool e Molotov
 
 Na bancada, cerque um vidro comum com oito blocos de cobre. Na Destilaria, coloque um frasco de água comum e uma cana-de-açúcar nas entradas à esquerda. Cada preparo leva 10 segundos com a região carregada. A chama acende na interface e o líquido âmbar borbulha sob a tampa de cobre. Retirar um ingrediente ou bloquear uma saída interrompe o preparo e reinicia a contagem, sem gasto. Retire um Álcool e um Sal à direita. A produção aguarda espaço nas duas saídas. O conteúdo fica no bloco ao fechar. Ingredientes incompatíveis e excedentes caem sobre a máquina.
 
+Jogue sal no chão. Quando um slime toca a pilha, ele recebe 100 pontos de dano e consome uma unidade.
+
 - Use Sal em um Golem de Cobre sem cera para avançar um estágio de oxidação. Em Sobrevivência custa uma unidade. O último estágio pode virar estátua pelas regras do jogo.
 - Beba o Álcool para receber Náusea e Lentidão por 8 segundos e Coragem por 60 segundos. O frasco volta vazio.
 - Combine Álcool, Óleo e Linha sem ordem na bancada. O Molotov quebra no primeiro impacto e acende fogo na face da parede e no chão em um raio de dois blocos. O alvo direto queima por 6 segundos e criaturas a até 2,5 blocos por 4 segundos. Em paredes sem material inflamável o fogo pode apagar rapidamente. O fogo pode se espalhar conforme as regras do mundo.
 
-## Uso das mecânicas na versão 9.32.0
+## Uso das mecânicas na versão 10.53.0
 
 [Prévia dos menus rúnicos](tests/previa-estacoes.png) com dados de exemplo e fonte simulada.
 
@@ -414,6 +607,7 @@ Na bancada, cerque um vidro comum com oito blocos de cobre. Na Destilaria, coloq
 - **Altar de runas** — A transformação da mesa toca uma sequência de lamentos. A transformação é irreversível. Remover o núcleo, minerar o altar com qualquer ferramenta (inclusive Toque Suave) ou empurrá-lo com um pistão estilhaça a estação. Nenhuma dessas ações devolve a mesa ou o altar.
 - **Runas** — Cada espaço comporta até quatro runas vazias ou uma única runa encantada.
 - **Menus rúnicos** — Para sair, use o **X no canto superior esquerdo**. Esc ou Voltar reabre o painel. Clicar sem requisitos mantém a seleção e não consome itens. Após uma operação, o painel atualiza os materiais e as opções. Se o jogador perder acesso à estação ou o cliente estiver ocupado, a sessão termina.
+- **Runa Vazia** — Preencha as nove posições da bancada com fragmentos de morganita.
 - **Altar roxo** — Leve uma runa vazia e uma areia das almas na mochila. O painel confere os materiais e o nível atual. Terra das almas não serve. Escolha entre cinco ofertas distintas, uma de 5 níveis, duas de 15 e duas de 30. Confira o custo e pressione **Encantar runa**. Só a confirmação consome os materiais e os níveis. Fechar e reabrir durante a sessão mantém as ofertas. Após o encantamento, o altar sorteia outra lista.
 - **Bigorna rúnica** — Coloque a bigorna diretamente sobre o núcleo e interaja sem agachar. No painel turquesa, o botão esquerdo alterna os equipamentos da mochila, começando pelo item na mão quando válido. O número identifica a posição na mochila, contando primeiro a barra rápida. O direito alterna as runas compatíveis disponíveis. Confira o tier e a prévia do efeito e pressione **Infundir equipamento**. A infusão consome uma runa, mantém nome e descrição, não cobra XP e recusa um tier já ocupado. Sair pelo X descarta apenas a prévia. Também é possível soltar a runa e o equipamento no topo. A estação é indestrutível enquanto ativa. Se perder o núcleo, volta a ser uma bigorna comum.
 - **Britadeira** — O contato direto com o núcleo já ativa o pistão comum ou grudento. Deixe a frente livre ao montar. A máquina tritura blocos na frente da base ou do braço estendido, inclusive obsidiana e rocha matriz. Preserva inventários com conteúdo, núcleos, bigornas rúnicas e blocos sem item válido.
@@ -446,7 +640,7 @@ Na bancada, use cinco lingotes de cobre e um baú.
 
 ## Carrinho com funil de cobre
 
-- Na bancada, coloque um funil de cobre novo, exposto, manchado ou desgastado acima de um carrinho comum. As quatro fases aceitam cera. Funis totalmente oxidados não servem, mesmo encerados. As oito receitas produzem o mesmo carrinho com um ícone de 32×32 que mostra o bico quadrado para cima. Uma faixa de cobre contorna os quatro lados do carrinho no mundo.
+- Na bancada, coloque um funil de cobre novo, exposto, manchado ou desgastado acima de um carrinho comum. Coloque uma barra de cobre de cada lado do carrinho. As quatro fases aceitam cera. Funis totalmente oxidados não servem, mesmo encerados. As oito receitas produzem o mesmo carrinho com um ícone de 32×32 que mostra o bico quadrado para cima. Uma faixa de cobre contorna os quatro lados do carrinho no mundo.
 - Use o item em um trilho. O carrinho tem cinco espaços e mantém a aparência de cobre novo. O carrinho não oxida e não herda a cera nem a oxidação do ingrediente. A carroceria, a faixa e o funil seguem o mesmo ângulo. No trecho curvo, o carrinho usa a diagonal de 45° entre as duas retas.
 - Coleta pilhas na via ou na célula inferior e retira uma unidade do recipiente logo abaixo do trilho. Descarrega uma unidade no recipiente imediatamente acima da via. Entrada e saída têm intervalos independentes de 8 ticks após cada transferência. Para carregar ou descarregar várias unidades, pare o carrinho na estação.
 - O trilho ativador energizado pausa as transferências enquanto o carrinho estiver sobre ele. Desligue o sinal ou saia do trilho para retomar.
@@ -512,4 +706,4 @@ A branch `main` contém o Enormous Bedrock. A branch `teste-de-implementação-c
 
 ## Referências de desenvolvimento
 
-O [mapa de modelos e animações](MAPA_MOBS.md) registra a Britadeira, as duas fontes de Urgrath e os demais modelos previstos para integração futura.
+O [mapa de modelos e animações](MAPA_MOBS.md) registra a Mineradora, as duas fontes de Urgrath e os demais modelos previstos para integração futura.

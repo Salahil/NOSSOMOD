@@ -12,11 +12,11 @@
         "max": 60
       },
       "minecraft:movement": {
-        "value": 0.32
+        "value": 0.22
       },
       "minecraft:collision_box": {
         "width": 0.85,
-        "height": 1.65
+        "height": 1.5
       },
       "minecraft:type_family": {
         "family": [
@@ -37,20 +37,31 @@
         "priority": 0
       },
       "minecraft:home": {
-        "restriction_radius": 12,
+        "restriction_radius": 48,
         "restriction_type": "random_movement"
       },
       "minecraft:behavior.move_towards_home_restriction": {
         "priority": 3
       },
       "minecraft:pushable_by_entity": {},
-      "minecraft:pushable_by_block": {}
+      "minecraft:pushable_by_block": {},
+      "minecraft:loot": {
+        "table": "loot_tables/entities/scrap_golem.json"
+      },
+      "minecraft:variable_max_auto_step": {
+        "base_value": 1.0625,
+        "controlled_value": 1.0625,
+        "jump_prevented_value": 1.0625
+      }
     },
     "component_groups": {
       "eb:roam": {
         "minecraft:behavior.random_stroll": {
           "priority": 5,
-          "speed_multiplier": 0.8
+          "speed_multiplier": 0.8,
+          "xz_dist": 22,
+          "y_dist": 5,
+          "interval": 65
         },
         "minecraft:behavior.look_at_player": {
           "priority": 6,

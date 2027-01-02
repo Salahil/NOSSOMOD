@@ -18,6 +18,168 @@
       "sounds": [
         "sounds/ancient_roar"
       ]
+    },
+    "enormousbedrock.furnace_rotor": {
+      "category": "neutral",
+      "sounds": [
+        "sounds/furnace_rotor"
+      ]
+    },
+    "enormousbedrock.furnace_hiss": {
+      "category": "neutral",
+      "sounds": [
+        "sounds/furnace_hiss"
+      ]
+    },
+    "enormousbedrock.whale_call": {
+      "category": "neutral",
+      "sounds": [
+        "sounds/whale_call"
+      ]
+    },
+    "enormousbedrock.wendigo_scream": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/wendigo_scream"
+      ]
+    },
+    "enormousbedrock.moth_fear": {
+      "category": "neutral",
+      "sounds": [
+        "sounds/moth_fear"
+      ]
+    },
+    "enormousbedrock.moth_idle": {
+      "category": "neutral",
+      "sounds": [
+        "sounds/moth_idle"
+      ]
+    },
+    "enormousbedrock.moth_radiance": {
+      "category": "neutral",
+      "sounds": [
+        "sounds/moth_radiance"
+      ]
+    },
+    "enormousbedrock.moth_startle": {
+      "category": "neutral",
+      "sounds": [
+        "sounds/moth_startle"
+      ]
+    },
+    "enormousbedrock.whale_gulp": {
+      "category": "neutral",
+      "sounds": [
+        "sounds/whale_gulp"
+      ]
+    },
+    "enormousbedrock.whale_rain": {
+      "category": "neutral",
+      "sounds": [
+        "sounds/whale_rain"
+      ]
+    },
+    "enormousbedrock.whale_spout": {
+      "category": "neutral",
+      "sounds": [
+        "sounds/whale_spout"
+      ]
+    },
+    "enormousbedrock.clot_brute": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/clot_brute"
+      ]
+    },
+    "enormousbedrock.clot_colossus": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/clot_colossus"
+      ]
+    },
+    "enormousbedrock.clot_spit": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/clot_spit"
+      ]
+    },
+    "enormousbedrock.clot_lash": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/clot_lash"
+      ]
+    },
+    "enormousbedrock.king_step": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/king_step"
+      ]
+    },
+    "enormousbedrock.king_rage": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/king_rage"
+      ]
+    },
+    "enormousbedrock.king_hurt": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/king_hurt"
+      ]
+    },
+    "enormousbedrock.king_hammer": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/king_hammer"
+      ]
+    },
+    "enormousbedrock.king_magnet": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/king_magnet"
+      ]
+    },
+    "enormousbedrock.king_grow": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/king_grow"
+      ]
+    },
+    "enormousbedrock.dream_step": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/dream_step"
+      ]
+    },
+    "enormousbedrock.dream_eerie": {
+      "category": "ambient",
+      "sounds": [
+        "sounds/dream_eerie"
+      ]
+    },
+    "enormousbedrock.dream_shriek": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/dream_shriek"
+      ]
+    },
+    "enormousbedrock.king_puff": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/king_puff"
+      ]
+    },
+    "enormousbedrock.king_wreck": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/king_wreck"
+      ]
+    },
+    "enormousbedrock.clot_hurt": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/clot_hurt"
+      ]
     }
   }
 }

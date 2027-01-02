@@ -10,6 +10,19 @@
           "type": "bool",
           "default": false,
           "client_sync": true
+        },
+        "enormousbedrock:rust": {
+          "type": "int",
+          "range": [
+            0,
+            3
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "enormousbedrock:waxed": {
+          "type": "bool",
+          "default": false
         }
       }
     },
@@ -99,9 +112,33 @@
         "entity_types": [
           {
             "filters": {
-              "test": "is_family",
-              "subject": "other",
-              "value": "player"
+              "any_of": [
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "player"
+                },
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "mob"
+                },
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "monster"
+                },
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "animal"
+                },
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "warden"
+                }
+              ]
             },
             "max_dist": 32
           }
@@ -149,14 +186,62 @@
           "knockback_vertical_strength": 1,
           "knockback_range": 5,
           "knockback_filters": {
-            "test": "is_family",
-            "subject": "other",
-            "value": "player"
+            "any_of": [
+              {
+                "test": "is_family",
+                "subject": "other",
+                "value": "player"
+              },
+              {
+                "test": "is_family",
+                "subject": "other",
+                "value": "mob"
+              },
+              {
+                "test": "is_family",
+                "subject": "other",
+                "value": "monster"
+              },
+              {
+                "test": "is_family",
+                "subject": "other",
+                "value": "animal"
+              },
+              {
+                "test": "is_family",
+                "subject": "other",
+                "value": "warden"
+              }
+            ]
           },
           "damage_filters": {
-            "test": "is_family",
-            "subject": "other",
-            "value": "player"
+            "any_of": [
+              {
+                "test": "is_family",
+                "subject": "other",
+                "value": "player"
+              },
+              {
+                "test": "is_family",
+                "subject": "other",
+                "value": "mob"
+              },
+              {
+                "test": "is_family",
+                "subject": "other",
+                "value": "monster"
+              },
+              {
+                "test": "is_family",
+                "subject": "other",
+                "value": "animal"
+              },
+              {
+                "test": "is_family",
+                "subject": "other",
+                "value": "warden"
+              }
+            ]
           },
           "cooldown_time": 4
         }

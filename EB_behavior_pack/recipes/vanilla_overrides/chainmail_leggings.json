@@ -1,5 +1,5 @@
 {
-  "format_version": "1.20.10",
+  "format_version": "1.26.10",
   "minecraft:recipe_shaped": {
     "description": {
       "identifier": "minecraft:chainmail_leggings"
@@ -8,19 +8,13 @@
       "crafting_table"
     ],
     "pattern": [
-      "EIE",
-      "ELE",
+      "EEE",
+      "E E",
       "E E"
     ],
     "key": {
       "E": {
-        "item": "minecraft:chain"
-      },
-      "I": {
-        "item": "minecraft:iron_ingot"
-      },
-      "L": {
-        "item": "minecraft:leather"
+        "item": "minecraft:iron_chain"
       }
     },
     "result": {
@@ -28,13 +22,7 @@
     },
     "unlock": [
       {
-        "item": "minecraft:chain"
-      },
-      {
-        "item": "minecraft:iron_ingot"
-      },
-      {
-        "item": "minecraft:leather"
+        "item": "minecraft:iron_chain"
       }
     ]
   }

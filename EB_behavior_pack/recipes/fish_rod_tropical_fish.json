@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "enormousbedrock:fish_rod_tropical_fish"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "minecraft:fishing_rod"
+      },
+      {
+        "item": "minecraft:tropical_fish"
+      }
+    ],
+    "result": {
+      "item": "enormousbedrock:fish_rod",
+      "count": 1
+    },
+    "unlock": [
+      {
+        "item": "minecraft:fishing_rod"
+      }
+    ]
+  }
+}

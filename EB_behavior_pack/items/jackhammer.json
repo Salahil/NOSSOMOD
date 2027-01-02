@@ -25,7 +25,7 @@
         ]
       },
       "minecraft:durability": {
-        "max_durability": 4096
+        "max_durability": 140
       },
       "minecraft:enchantable": {
         "slot": "pickaxe",
@@ -49,7 +49,7 @@
               "minecraft:piston",
               "minecraft:sticky_piston"
             ],
-            "repair_amount": 1024
+            "repair_amount": 35
           }
         ]
       }

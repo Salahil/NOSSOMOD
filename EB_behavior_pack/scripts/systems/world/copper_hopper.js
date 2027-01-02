@@ -1,3 +1,4 @@
+import { salt, verdigris } from "../../lib/copper.js";
 import { system, world, GameMode, EquipmentSlot, MolangVariableMap } from "@minecraft/server";
 import { CONFIG } from "../../config.js";
 import { safeGetBlock } from "../../lib/blocks.js";
@@ -29,7 +30,7 @@ export function tickCopper({ block }) {
 
 // setType derruba o conteúdo nativo. Esvazie antes da troca e devolva cada
 // ItemStack ao mesmo índice, inclusive se o motor recusar a nova definição.
-function changeVariant(block, id) {
+export function changeVariant(block, id) {
     const old = buffer(block);
     if (!old) throw new Error("Copper hopper requires Upcoming Creator Features");
     const saved = [];
@@ -85,6 +86,7 @@ function feedback(block, wax, waxed) {
 }
 
 function treatment(state, itemId) {
+    if(itemId===salt && !state.waxed && state.stage<4) return hopperId(state.stage+1,false);
     if ((itemId === "minecraft:honeycomb" || itemId === "enormousbedrock:oil") && !state.waxed) return hopperId(state.stage, true);
     if (itemId?.endsWith("_axe")) {
         if (state.waxed) return hopperId(state.stage, false);
@@ -102,7 +104,7 @@ function handleUse(event, block) {
     const state = variants.get(block.typeId);
     if (!state) return;
     const itemId = itemStack?.typeId;
-    const next = player.isSneaking && treatment(state, itemId);
+    const next = (player.isSneaking || itemId===salt || itemId==="enormousbedrock:oil") && treatment(state, itemId);
     if (!next || !buffer(block)) return;
     event.cancel = true;
     const { location, dimension, typeId } = block;
@@ -119,7 +121,7 @@ function handleUse(event, block) {
         if (mode === GameMode.Spectator) return;
         const changed = held.clone();
         let remove = false;
-        if (wax) {
+        if (wax || itemId===salt) {
             if (changed.amount > 1) changed.amount--;
             else remove = true;
         } else {
@@ -135,6 +137,7 @@ function handleUse(event, block) {
             changeVariant(live, typeId);
             throw err;
         }
-        feedback(live, wax, state.waxed);
+        if(itemId===salt) verdigris(dimension,{x:location.x+.5,y:location.y,z:location.z+.5});
+        else feedback(live, wax, state.waxed);
     });
 }
